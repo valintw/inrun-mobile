@@ -1,0 +1,1762 @@
+<title>Dolwyddelan Christmas Demo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@500;700&family=Inter:wght@400;600&display=swap">
+<style>
+/* Layout: one column — game screen, status line, dialogue, inventory, controls. Single dark look by choice: it's a winter night. */
+:root {
+  --bg: #0e1229;
+  --panel: #171d3d;
+  --line: #2c3566;
+  --fg: #eceff9;
+  --muted: #a6aed2;
+  --accent: #ffc96b;
+  --good: #7fd69a;
+  --font-display: "Grandstander", "Trebuchet MS", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.5; }
+.wrap { max-width: 980px; margin: 0 auto; padding-block: 16px 40px; padding-left: max(12px, env(safe-area-inset-left, 0px)); padding-right: max(12px, env(safe-area-inset-right, 0px)); display: grid; gap: 10px; }
+header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(22px, 4.5vw, 32px); margin: 0; line-height: 1.1; }
+.tag { color: var(--muted); font-size: 13px; }
+.stage { position: relative; border: 2px solid var(--line); border-radius: 14px; overflow: hidden; background: #000; }
+canvas { display: block; width: 100%; max-width: 100%; aspect-ratio: 16 / 9; cursor: pointer; transition: filter 0.5s ease; touch-action: manipulation; }
+canvas.mid { filter: grayscale(0.7) sepia(0.35) brightness(0.95); }
+canvas.past { filter: sepia(0.8) saturate(0.9) brightness(0.92) contrast(1.06); }
+.veil { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 16px; background: rgba(240, 236, 255, 0); color: #1c1733; font-family: var(--font-display); font-size: clamp(18px, 3.4vw, 28px); font-weight: 700; pointer-events: none; opacity: 0; transition: opacity 0.9s ease, background 0.9s ease, backdrop-filter 0.9s ease; }
+.veil.on { opacity: 1; background: rgba(240, 236, 255, 0.92); backdrop-filter: blur(6px); pointer-events: auto; }
+.veil.dark { color: var(--fg); }
+.veil.dark.on { background: rgba(10, 12, 30, 0.9); }
+.scene-name { position: absolute; left: 10px; top: 8px; font-family: var(--font-display); font-size: 13px; color: #fff; background: rgba(10, 12, 30, 0.55); padding: 3px 10px; border-radius: 999px; pointer-events: none; }
+.goal { font-family: var(--font-display); font-size: 16px; color: var(--fg); background: var(--panel); border: 2px solid var(--line); border-radius: 999px; padding: 6px 14px; justify-self: start; }
+.goal b { color: var(--accent); }
+.card-title { display: block; font-size: clamp(24px, 5vw, 40px); }
+.card-sub { display: block; font-size: clamp(14px, 2.6vw, 19px); font-weight: 500; margin-top: 6px; opacity: 0.85; }
+.status { min-height: 22px; font-size: 14px; color: var(--muted); }
+.status b { color: var(--accent); font-weight: 600; }
+.dialogue { background: var(--panel); border: 2px solid var(--line); border-radius: 14px; padding: 12px 16px 14px; min-height: 92px; display: grid; gap: 6px; cursor: pointer; }
+.speaker { font-family: var(--font-display); color: var(--accent); font-size: 16px; font-weight: 700; min-height: 1em; }
+.line { font-family: var(--font-display); font-size: clamp(16px, 2.6vw, 20px); line-height: 1.35; font-weight: 500; }
+.more { font-size: 12px; color: var(--muted); }
+.choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.inv { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-height: 40px; }
+.inv-label { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-right: 2px; }
+.inv-empty { font-size: 13px; color: var(--muted); }
+button, .linkbtn { font-family: var(--font-display); font-size: 15px; font-weight: 500; color: var(--fg); background: var(--panel); border: 2px solid var(--line); border-radius: 999px; padding: 6px 14px; cursor: pointer; text-decoration: none; display: inline-block; }
+button:hover, .linkbtn:hover { border-color: var(--accent); }
+button.sel { background: var(--accent); color: #1c1733; border-color: var(--accent); }
+button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; }
+.note { font-size: 13px; color: var(--muted); margin: 6px 0 0; max-width: 72ch; }
+.overlay { position: absolute; inset: 0; background: rgba(10, 12, 30, 0.88); display: grid; place-items: center; padding: 10px; }
+.overlay[hidden] { display: none !important; }
+.mg { width: min(560px, 100%); display: grid; gap: 8px; text-align: center; }
+.mg h2 { font-family: var(--font-display); margin: 0; font-size: clamp(18px, 3.6vw, 26px); color: var(--accent); }
+.mg p { margin: 0; font-family: var(--font-display); font-size: clamp(14px, 2.6vw, 18px); min-height: 1.4em; }
+.jaw { width: 100%; max-width: 520px; margin: 0 auto; display: block; overflow: visible; }
+.jaw .upper { transform-box: view-box; transform-origin: 40px 112px; transform: rotate(-26deg); transition: transform 0.12s ease-in; }
+.jaw.snap .upper { transform: rotate(0deg); }
+.jaw.tense .upper { animation: tremble 0.18s infinite; }
+@keyframes tremble { 0%, 100% { transform: rotate(-26deg); } 50% { transform: rotate(-23deg); } }
+.tooth { fill: #fbfbf2; stroke: #1b1832; stroke-width: 2.5; cursor: pointer; transition: transform 0.1s; transform-box: fill-box; }
+.tooth:hover { fill: #fff3b0; }
+.tooth.pressed { fill: #8d8b80; transform: translateY(8px); cursor: default; }
+.bar { height: 18px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.bar > div { height: 100%; width: 0; background: var(--good); transition: width 0.1s; }
+.bigbtn { font-size: 22px; padding: 14px 30px; background: var(--accent); color: #1c1733; border-color: var(--accent); }
+@media (prefers-reduced-motion: reduce) { .veil, canvas, .jaw .upper { transition: none; } .jaw.tense .upper { animation: none; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Dolwyddelan Christmas Demo</h1>
+    <span class="tag">Second draft · English only for now</span>
+  </header>
+
+  <div class="stage" id="stage">
+    <canvas id="scene" role="img" aria-label="Game scene"></canvas>
+    <div class="scene-name" id="sceneName">Y Sgwâr · The Square</div>
+    <div class="veil" id="veil"></div>
+    <div class="overlay" id="overlay" hidden><div class="mg" id="mg"></div></div>
+  </div>
+
+  <div class="goal" id="goal"><b>Goal:</b> light the Christmas tree</div>
+  <div class="status" id="status">Tap things in the picture to look, talk or pick them up.</div>
+
+  <div class="dialogue" id="dialogue" aria-live="polite">
+    <div class="speaker" id="speaker"></div>
+    <div class="line" id="line"></div>
+    <div class="choices" id="choices"></div>
+    <div class="more" id="more"></div>
+  </div>
+
+  <div class="inv" id="inv"></div>
+
+  <div class="controls">
+    <button id="mapBtn">Map</button>
+    <button id="hintBtn">Hint</button>
+    <button id="spotsBtn" aria-pressed="false">Show hotspots</button>
+    <button id="restartBtn">Start again</button>
+  </div>
+  <p class="note">Second draft of the working demo. The art, names and dialogue are drafts; the Welsh version comes later. Tap an item in your inventory to use it on something in the picture, or to drink it.</p>
+</div>
+
+<script>
+(function () {
+  var W = 320, H = 180, S = 5;
+  var cv = document.getElementById('scene');
+  cv.width = W * S; cv.height = H * S;
+  var ctx = cv.getContext('2d');
+  var bg = document.createElement('canvas'); bg.width = W * S; bg.height = H * S;
+  var g = bg.getContext('2d');
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var INK = '#1b1832';
+  function rng(seed) {
+    return function () {
+      seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+      var t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function setup(c) { c.setTransform(S, 0, 0, S, 0, 0); c.lineJoin = 'round'; c.lineCap = 'round'; }
+  function fs(c, fill, lw) { c.fillStyle = fill; c.fill(); if (lw) { c.lineWidth = lw; c.strokeStyle = INK; c.stroke(); } }
+  function poly(c, pts) { c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); for (var i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]); c.closePath(); }
+  function rect(c, x, y, w, h, fill, lw) { c.beginPath(); c.rect(x, y, w, h); fs(c, fill, lw); }
+  function rrect(c, x, y, w, h, rad, fill, lw) {
+    c.beginPath(); c.moveTo(x + rad, y); c.arcTo(x + w, y, x + w, y + h, rad); c.arcTo(x + w, y + h, x, y + h, rad);
+    c.arcTo(x, y + h, x, y, rad); c.arcTo(x, y, x + w, y, rad); c.closePath(); fs(c, fill, lw);
+  }
+  function circle(c, x, y, rad, fill, lw) { c.beginPath(); c.arc(x, y, rad, 0, Math.PI * 2); fs(c, fill, lw); }
+  function ellipse(c, x, y, rx, ry, fill, lw) { c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); fs(c, fill, lw); }
+  function glow(c, x, y, rad, rgb, a) {
+    var gr = c.createRadialGradient(x, y, 0, x, y, rad);
+    gr.addColorStop(0, 'rgba(' + rgb + ',' + a + ')'); gr.addColorStop(1, 'rgba(' + rgb + ',0)');
+    c.fillStyle = gr; c.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+  }
+  function vgrad(c, y0, y1, a, b) { var gr = c.createLinearGradient(0, y0, 0, y1); gr.addColorStop(0, a); gr.addColorStop(1, b); return gr; }
+
+  function sky() {
+    var gr = g.createLinearGradient(0, 0, 0, 140);
+    gr.addColorStop(0, '#0d1336'); gr.addColorStop(0.45, '#222a68'); gr.addColorStop(0.8, '#4b3b7c'); gr.addColorStop(1, '#8c5d80');
+    g.fillStyle = gr; g.fillRect(0, 0, W, 140);
+    var rs = rng(7);
+    for (var i = 0; i < 55; i++) { g.globalAlpha = 0.5 + rs() * 0.5; circle(g, rs() * W, rs() * 60, 0.25 + rs() * 0.45, '#e4eaff'); }
+    g.globalAlpha = 1;
+    glow(g, 268, 24, 34, '255,240,200', 0.28);
+    var mg = g.createRadialGradient(265, 21, 1, 268, 24, 9);
+    mg.addColorStop(0, '#fffcea'); mg.addColorStop(1, '#e6ddb6');
+    circle(g, 268, 24, 8.5, mg);
+    g.globalAlpha = 0.35; circle(g, 265, 21, 1.6, '#cfc49a'); circle(g, 271, 27, 2.1, '#cfc49a'); circle(g, 266, 28, 0.9, '#cfc49a'); g.globalAlpha = 1;
+  }
+
+  function mountain(base, amp, f, ph, top, bot, snowLine, seed) {
+    var pts = [];
+    for (var x = -10; x <= 330; x += 6) pts.push([x, base - amp * (0.5 + 0.5 * Math.sin(x * f + ph)) * (0.65 + 0.35 * Math.sin(x * f * 2.7 + ph * 1.3))]);
+    g.beginPath(); g.moveTo(-10, 142); g.lineTo(pts[0][0], pts[0][1]);
+    for (var i = 1; i < pts.length - 1; i++) { var mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2; g.quadraticCurveTo(pts[i][0], pts[i][1], mx, my); }
+    g.lineTo(330, 142); g.closePath();
+    g.fillStyle = vgrad(g, base - amp, 142, top, bot); g.fill();
+    g.save(); g.clip();
+    g.beginPath(); g.moveTo(-10, 0); g.lineTo(330, 0);
+    for (var x2 = 330; x2 >= -10; x2 -= 3) g.lineTo(x2, snowLine + 2.6 * Math.sin(x2 * 0.33 + seed) + 1.6 * Math.sin(x2 * 0.11));
+    g.closePath(); g.fillStyle = vgrad(g, snowLine - 30, snowLine + 4, '#f4f6ff', '#b9c3e8'); g.fill();
+    g.restore();
+  }
+
+  function church() {
+    var x0 = 98, b0 = 137, w = 40;
+    ellipse(g, x0 - 3, b0 - 15, 10, 15, '#1c3a2e'); ellipse(g, x0 + w + 6, b0 - 13, 9, 13, '#183326');
+    glow(g, x0 + w / 2, b0 - 7, 18, '255,200,110', 0.14);
+    rect(g, x0, b0 - 14, w, 14, '#d9d7cf', 0.4);
+    var st = rng(71);
+    for (var i = 0; i < 40; i++) { g.globalAlpha = 0.4; rrect(g, x0 + st() * (w - 3), b0 - 14 + st() * 12, 3, 1.1, 0.4, st() < 0.5 ? '#c4c1b6' : '#e6e4dc'); }
+    g.globalAlpha = 1;
+    poly(g, [[x0 - 2, b0 - 14], [x0 + w + 2, b0 - 14], [x0 + w - 1, b0 - 24], [x0 + 1, b0 - 24]]); fs(g, vgrad(g, b0 - 24, b0 - 14, '#566070', '#3f4754'), 0.4);
+    for (var m = 0; m < 25; m++) { g.globalAlpha = 0.5; circle(g, x0 + 2 + st() * (w - 4), b0 - 22 + st() * 7, 0.4, '#7a8a5a'); }
+    g.globalAlpha = 1;
+    snowCap(x0 + 0.5, x0 + w - 0.5, b0 - 24.5, b0 - 21.5, 72);
+    rect(g, x0 + w - 6, b0 - 31, 5.5, 8, '#c9c4b5', 0.35);
+    g.beginPath(); g.arc(x0 + w - 3.25, b0 - 27.6, 1.5, Math.PI, 0); g.lineTo(x0 + w - 1.75, b0 - 25); g.lineTo(x0 + w - 4.75, b0 - 25); g.closePath(); fs(g, '#1d2140');
+    circle(g, x0 + w - 3.25, b0 - 26.4, 0.8, '#d8b25a');
+    poly(g, [[x0 + w - 7, b0 - 31], [x0 + w + 0.5, b0 - 31], [x0 + w - 3.25, b0 - 33.4]]); fs(g, '#4b5462', 0.3);
+    g.strokeStyle = '#c9c4b5'; g.lineWidth = 0.9; g.beginPath(); g.moveTo(x0 + 3, b0 - 23); g.lineTo(x0 + 3, b0 - 28.5); g.moveTo(x0 + 1.4, b0 - 26.8); g.lineTo(x0 + 4.6, b0 - 26.8); g.stroke();
+    poly(g, [[x0 + 15, b0], [x0 + 15, b0 - 7], [x0 + 20, b0 - 13], [x0 + 25, b0 - 7], [x0 + 25, b0]]); fs(g, '#3a3d45', 0.4);
+    g.beginPath(); g.moveTo(x0 + 18, b0); g.lineTo(x0 + 18, b0 - 4); g.quadraticCurveTo(x0 + 20, b0 - 8, x0 + 22, b0 - 4); g.lineTo(x0 + 22, b0); g.closePath(); fs(g, '#ffcf6b');
+    g.beginPath(); g.moveTo(x0 + 14.5, b0 - 7); g.lineTo(x0 + 20, b0 - 13.6); g.lineTo(x0 + 25.5, b0 - 7); g.lineWidth = 0.8; g.strokeStyle = '#f5f8ff'; g.stroke();
+    rrect(g, x0 + 6, b0 - 11, 2.2, 6, 0.6, '#ffcf6b'); rrect(g, x0 + 31, b0 - 11, 2.2, 6, 0.6, '#ffcf6b');
+    var gs = [[-6, 1], [-1, 3], [5, 2], [10, 4], [28, 3], [34, 1.5], [39, 4], [44, 2.5]];
+    gs.forEach(function (p) { var gx = x0 + p[0], gy = b0 + p[1]; g.beginPath(); g.moveTo(gx - 1.4, gy + 1); g.lineTo(gx - 1.4, gy - 2.6); g.arc(gx, gy - 2.6, 1.4, Math.PI, 0); g.lineTo(gx + 1.4, gy + 1); g.closePath(); fs(g, '#3a3f4a', 0.3); ellipse(g, gx, gy - 3.9, 1.3, 0.45, '#f5f8ff'); });
+  }
+
+  function ground(era) {
+    g.fillStyle = vgrad(g, 134, 180, '#d7e0f4', '#f1f5fd'); g.fillRect(0, 134, W, 46);
+    var rs = rng(21);
+    g.globalAlpha = 0.55;
+    for (var i = 0; i < 9; i++) ellipse(g, rs() * W, 150 + rs() * 30, 18 + rs() * 22, 2 + rs() * 2, '#e7edfa');
+    g.globalAlpha = 1;
+    for (var j = 0; j < 60; j++) { g.globalAlpha = 0.6; circle(g, rs() * W, 140 + rs() * 40, 0.3, '#ffffff'); }
+    g.globalAlpha = 1;
+    if (era === 'none') {
+      g.strokeStyle = '#6f8a6a'; g.lineWidth = 0.45;
+      for (var k = 0; k < 45; k++) { var gx = rs() * W, gy = 142 + rs() * 36; g.beginPath(); g.moveTo(gx, gy); g.quadraticCurveTo(gx - 0.5, gy - 1.2, gx - 1, gy - 2); g.moveTo(gx, gy); g.quadraticCurveTo(gx + 0.4, gy - 1.4, gx + 0.8, gy - 2.2); g.stroke(); }
+      return;
+    }
+    if (era === 'today') {
+      g.fillStyle = vgrad(g, 156, 180, '#a3aecb', '#bfc8e0'); g.fillRect(0, 156, W, 24);
+      rect(g, 0, 155, W, 1.2, '#8f9abb');
+      g.fillStyle = 'rgba(255,255,255,0.85)';
+      for (var x = 6; x < W; x += 14) g.fillRect(x, 167, 7, 0.9);
+      g.beginPath(); g.moveTo(150, 180); g.lineTo(168, 158); g.moveTo(154, 180); g.lineTo(172, 158); g.lineWidth = 0.9; g.strokeStyle = 'rgba(255,255,255,0.85)'; g.stroke();
+      g.globalAlpha = 0.5; for (var s = 0; s < 14; s++) ellipse(g, rs() * W, 158 + rs() * 22, 6 + rs() * 10, 0.8, '#eef3fc'); g.globalAlpha = 1;
+    } else {
+      g.fillStyle = vgrad(g, 156, 180, '#cbc3b1', '#ddd6c6'); g.fillRect(0, 156, W, 24);
+      g.strokeStyle = 'rgba(120,105,80,0.35)'; g.lineWidth = 0.6; g.beginPath(); g.moveTo(0, 165); g.quadraticCurveTo(160, 163, 320, 166); g.moveTo(0, 172); g.quadraticCurveTo(160, 170, 320, 173); g.stroke();
+    }
+  }
+
+  function win(x, y, w, h, lit) {
+    if (lit) glow(g, x + w / 2, y + h / 2, w * 1.6, '255,190,95', 0.32);
+    rect(g, x - 1, y - 1, w + 2, h + 2, '#e9ebf4', 0.45);
+    if (lit) { var gr = g.createLinearGradient(x, y, x, y + h); gr.addColorStop(0, '#fff0b8'); gr.addColorStop(1, '#ffb24a'); rect(g, x, y, w, h, gr); }
+    else { rect(g, x, y, w, h, '#2b3359'); g.strokeStyle = 'rgba(200,210,255,0.25)'; g.lineWidth = 0.5; g.beginPath(); g.moveTo(x + 1, y + h - 2); g.lineTo(x + w * 0.45, y + 1); g.stroke(); }
+    g.fillStyle = '#e9ebf4'; g.fillRect(x + w / 2 - 0.35, y, 0.7, h); g.fillRect(x, y + h / 2 - 0.35, w, 0.7);
+    rrect(g, x - 2, y + h + 0.6, w + 4, 1.6, 0.8, '#f4f7ff', 0.3);
+  }
+
+  function snowCap(x0, x1, yTop, yFront, seed) {
+    var rs = rng(seed);
+    g.beginPath(); g.moveTo(x0, yTop + 1);
+    for (var x = x0; x <= x1; x += 4) g.quadraticCurveTo(x + 2, yTop - 1.4 - rs() * 1.2, Math.min(x + 4, x1), yTop);
+    g.lineTo(x1 + 0.5, yFront);
+    for (var x2 = x1; x2 >= x0; x2 -= 3) {
+      if (rs() < 0.22) { g.lineTo(x2 + 0.6, yFront + 0.3); g.quadraticCurveTo(x2, yFront + 2.2 + rs() * 1.5, x2 - 0.6, yFront + 0.3); }
+      else g.quadraticCurveTo(x2 - 1.5, yFront + 0.9, x2 - 3, yFront);
+    }
+    g.closePath(); fs(g, '#f5f8ff', 0.4);
+  }
+
+  function icicles(x0, x1, y, seed) {
+    var rs = rng(seed);
+    for (var x = x0; x < x1; x += 2.5 + rs() * 3) { poly(g, [[x - 0.5, y], [x + 0.5, y], [x, y + 1 + rs() * 2.2]]); fs(g, 'rgba(235,244,255,0.9)'); }
+  }
+
+  function chimney(x, y, w, h, seed) {
+    rect(g, x, y, w, h, '#5a5f79', 0.45);
+    rrect(g, x - 0.8, y - 1.6, w + 1.6, 2.4, 1.1, '#f5f8ff', 0.35);
+  }
+
+  var BLACK = '#1f2230';
+  function bwin(x, y, w, h, lit) {
+    if (lit) glow(g, x + w / 2, y + h / 2, w * 1.5, '255,190,95', 0.3);
+    rect(g, x - 1.8, y - 1.8, w + 3.6, h + 3.6, BLACK);
+    if (lit) { var gr = g.createLinearGradient(x, y, x, y + h); gr.addColorStop(0, '#fff0b8'); gr.addColorStop(1, '#ffb24a'); rect(g, x, y, w, h, gr); }
+    else rect(g, x, y, w, h, '#2b3359');
+    g.strokeStyle = '#f2f3f8'; g.lineWidth = 0.55; g.beginPath();
+    g.moveTo(x + w / 3, y); g.lineTo(x + w / 3, y + h); g.moveTo(x + 2 * w / 3, y); g.lineTo(x + 2 * w / 3, y + h); g.moveTo(x, y + h / 2); g.lineTo(x + w, y + h / 2); g.stroke();
+    rrect(g, x - 2.4, y + h + 1.6, w + 4.8, 1.5, 0.7, '#f4f7ff', 0.3);
+  }
+
+  function pubToday() {
+    var wall = '#dfe1ea';
+    var st = rng(12);
+    rect(g, 18, 34, 9, 14, '#d9d4c4', 0.45); rect(g, 17.4, 32, 10.2, 2.6, BLACK); ellipse(g, 22.5, 31.8, 5.2, 1, '#f5f8ff');
+    rect(g, 83, 34, 9, 14, '#d9d4c4', 0.45); rect(g, 82.4, 32, 10.2, 2.6, BLACK); ellipse(g, 87.5, 31.8, 5.2, 1, '#f5f8ff');
+    poly(g, [[2, 76], [108, 76], [99, 46], [11, 46]]); fs(g, vgrad(g, 46, 76, '#4a5173', '#30365a'), 0.6);
+    g.strokeStyle = 'rgba(15,15,35,0.3)'; g.lineWidth = 0.3;
+    for (var yy = 49; yy < 76; yy += 2.6) { var k = (yy - 46) / 30; g.beginPath(); g.moveTo(11 - 9 * k, yy); g.lineTo(99 + 9 * k, yy); g.stroke(); }
+    snowCap(10, 100, 45, 49, 3);
+    rect(g, 6, 75, 98, 65, wall);
+    g.save(); g.beginPath(); g.rect(6, 75, 98, 65); g.clip();
+    for (var i = 0; i < 150; i++) { g.globalAlpha = 0.35; circle(g, 6 + st() * 98, 75 + st() * 65, 0.3 + st() * 0.5, st() < 0.5 ? '#c8cad8' : '#eceef4'); }
+    g.globalAlpha = 1; g.restore();
+    rect(g, 6, 74, 98, 3, BLACK); rect(g, 6, 111, 98, 2.2, BLACK); rect(g, 6, 134, 98, 6, BLACK);
+    rect(g, 6, 74, 1.8, 66, BLACK); rect(g, 102.2, 74, 1.8, 66, BLACK);
+    poly(g, [[43, 77], [67, 77], [67, 67], [55, 56], [43, 67]]); fs(g, wall);
+    g.strokeStyle = BLACK; g.lineWidth = 1.2; g.beginPath();
+    g.moveTo(54.9, 58); g.lineTo(54.9, 66); g.moveTo(44, 67.5); g.lineTo(66, 67.5);
+    g.moveTo(46, 67.5); g.lineTo(54, 60); g.moveTo(64, 67.5); g.lineTo(56, 60); g.stroke();
+    g.beginPath(); g.moveTo(40.5, 69); g.lineTo(55, 55); g.lineTo(69.5, 69); g.lineWidth = 1.9; g.strokeStyle = BLACK; g.stroke();
+    g.beginPath(); g.moveTo(41, 67.8); g.lineTo(55, 54.1); g.lineTo(69, 67.8); g.lineWidth = 0.9; g.strokeStyle = '#f5f8ff'; g.stroke();
+    icicles(3, 41, 77, 4); icicles(69, 107, 77, 5);
+    bwin(20, 83, 11, 13, true); bwin(49.5, 70, 11, 13, true); bwin(79, 83, 11, 13, true);
+    var wr = [[13, '#c0392b'], [39, '#2f7a4c'], [71, '#2f7a4c'], [97, '#c0392b']];
+    wr.forEach(function (w) {
+      g.strokeStyle = BLACK; g.lineWidth = 0.3; g.beginPath(); g.moveTo(w[0], 77); g.lineTo(w[0], 85); g.stroke();
+      g.beginPath(); g.arc(w[0], 88.5, 2.7, 0, Math.PI * 2); g.lineWidth = 1.7; g.strokeStyle = w[1]; g.stroke();
+      circle(g, w[0], 91.4, 0.7, '#e2b65a');
+    });
+    g.textAlign = 'center'; g.font = '700 6.2px Georgia, "Times New Roman", serif';
+    g.fillStyle = 'rgba(30,25,10,0.5)'; g.fillText('GWYDYR', 25.8, 107.4); g.fillText('HOTEL', 85.3, 107.4);
+    g.fillStyle = '#d4ae55'; g.fillText('GWYDYR', 25.5, 107); g.fillText('HOTEL', 85, 107);
+    bwin(14, 118, 19, 12, true); bwin(77, 118, 19, 12, true);
+    rect(g, 45, 114, 20, 26, wall, 0.5);
+    poly(g, [[42, 115.5], [68, 115.5], [55, 104]]); fs(g, '#363c5e', 0.5);
+    g.beginPath(); g.moveTo(42, 115.5); g.lineTo(55, 104); g.lineTo(68, 115.5); g.lineWidth = 1.7; g.strokeStyle = BLACK; g.stroke();
+    g.beginPath(); g.moveTo(42.5, 114.3); g.lineTo(55, 103.2); g.lineTo(67.5, 114.3); g.lineWidth = 0.8; g.strokeStyle = '#f5f8ff'; g.stroke();
+    rect(g, 49, 119, 12, 21, '#1d2436', 0.45); circle(g, 59.2, 130, 0.55, '#e2b65a');
+    g.beginPath(); g.arc(55, 125, 2.6, 0, Math.PI * 2); g.lineWidth = 1.5; g.strokeStyle = '#2f7a4c'; g.stroke();
+    glow(g, 55, 112.5, 7, '255,200,110', 0.45);
+    poly(g, [[53.6, 110.5], [56.4, 110.5], [56, 114.5], [54, 114.5]]); fs(g, '#ffe3a0', 0.35); rect(g, 53.3, 109.6, 3.4, 1, BLACK);
+    var iv = rng(17);
+    for (var j = 0; j < 70; j++) circle(g, 5 + iv() * 7, 80 + Math.pow(iv(), 0.7) * 58, 1 + iv() * 1.4, iv() < 0.5 ? '#2c5638' : '#3b6c46');
+    for (var fx = 8; fx < 103; fx += 3.5) { if (fx > 40 && fx < 70) continue; circle(g, fx, 78.2, 0.45, '#ffe7a3'); }
+    for (var t = 0; t <= 1; t += 0.1) { circle(g, 41 + 14 * t, 69.5 - 14 * t, 0.45, '#ffe7a3'); circle(g, 69 - 14 * t, 69.5 - 14 * t, 0.45, '#ffe7a3'); }
+    [22, 82].forEach(function (bx) {
+      rect(g, bx - 0.4, 116, 0.8, 22, '#2a2f45');
+      poly(g, [[bx - 1.8, 128], [bx + 1.8, 128], [bx, 113]]); fs(g, '#23336a', 0.35);
+      rrect(g, bx - 8, 137, 16, 1.8, 0.6, '#6b4630', 0.35); rect(g, bx - 6.5, 138.8, 1, 4, '#4a3020'); rect(g, bx + 5.5, 138.8, 1, 4, '#4a3020');
+      rrect(g, bx - 9, 141, 18, 1.4, 0.5, '#6b4630', 0.3); ellipse(g, bx, 136.9, 7.6, 0.6, '#f5f8ff');
+    });
+  }
+
+  function pub(era) {
+    g.save(); g.translate(138, 0);
+    if (era === '1870') pubShape('1870'); else pubToday();
+    g.restore();
+  }
+
+  function pubShape(era) {
+    var old = era === '1870';
+    var wall = '#d6d7e0', wallShade = '#c4c5d3';
+    ellipse(g, 55, 141, 54, 2.5, 'rgba(60,70,120,0.18)');
+    rect(g, 10, 36, 9, 14, wall, 0.45); rect(g, 9.4, 34.6, 10.2, 2, '#3a3f58', 0.35); ellipse(g, 14.5, 34.4, 5.2, 1, '#f5f8ff');
+    rect(g, 91, 36, 9, 14, wall, 0.45); rect(g, 90.4, 34.6, 10.2, 2, '#3a3f58', 0.35); ellipse(g, 95.5, 34.4, 5.2, 1, '#f5f8ff');
+    poly(g, [[2, 74], [108, 74], [100, 48], [10, 48]]); fs(g, vgrad(g, 48, 74, '#4a5173', '#30365a'), 0.6);
+    g.strokeStyle = 'rgba(15,15,35,0.3)'; g.lineWidth = 0.3;
+    for (var yy = 51; yy < 74; yy += 2.6) { var k = (yy - 48) / 26; g.beginPath(); g.moveTo(10 - 8 * k, yy); g.lineTo(100 + 8 * k, yy); g.stroke(); }
+    snowCap(9, 101, 47, 51, 3);
+    rect(g, 6, 73, 98, 67, wall);
+    g.save(); g.beginPath(); g.rect(6, 73, 98, 67); g.clip();
+    var st = rng(11);
+    for (var i = 0; i < 140; i++) { g.globalAlpha = 0.35; circle(g, 6 + st() * 98, 73 + st() * 67, 0.3 + st() * 0.5, st() < 0.5 ? wallShade : '#e4e5ec'); }
+    g.globalAlpha = 1;
+    g.fillStyle = 'rgba(40,45,90,0.10)'; g.fillRect(6, 73, 98, 4);
+    g.restore();
+    g.beginPath(); g.rect(6, 73, 98, 67); g.lineWidth = 0.6; g.strokeStyle = INK; g.stroke();
+    rect(g, 6, 136, 98, 4, '#9a9cad', 0.4);
+    poly(g, [[43, 75], [67, 75], [67, 66], [55, 56], [43, 66]]); fs(g, wall);
+    g.beginPath(); g.moveTo(40.5, 67.5); g.lineTo(55, 54.5); g.lineTo(69.5, 67.5); g.lineWidth = 1.6; g.strokeStyle = '#30365a'; g.stroke();
+    g.beginPath(); g.moveTo(40.5, 67.5); g.lineTo(55, 54.5); g.lineTo(69.5, 67.5); g.lineWidth = 0.4; g.strokeStyle = INK; g.stroke();
+    g.beginPath(); g.moveTo(41, 66.3); g.lineTo(55, 53.6); g.lineTo(69, 66.3); g.lineWidth = 0.9; g.strokeStyle = '#f5f8ff'; g.stroke();
+    icicles(3, 42, 74.2, 4); icicles(68, 107, 74.2, 5);
+    win(16, 79, 12, 13, true); win(49, 65, 12, 13, !old); win(82, 79, 12, 13, true);
+    win(11, 106, 19, 19, true); win(80, 106, 19, 19, true);
+    g.fillStyle = '#262633'; g.textAlign = 'center'; g.font = '700 4.3px Georgia, "Times New Roman", serif';
+    if (old) { g.fillText('GWYDYR ARMS', 25.5, 101.3); g.fillText('HOTEL', 87, 101.3); } else { g.font = '700 5.2px Georgia, "Times New Roman", serif'; g.fillText('Y GWYDYR', 25.5, 101.6); }
+    rect(g, 45, 110, 20, 30, wall, 0.5);
+    poly(g, [[42.5, 111], [67.5, 111], [55, 100.5]]); fs(g, '#363c5e', 0.5);
+    g.beginPath(); g.moveTo(42.5, 111); g.lineTo(55, 100.5); g.lineTo(67.5, 111); g.lineWidth = 0.9; g.strokeStyle = '#f5f8ff'; g.stroke();
+    rect(g, 49, 116, 12, 24, old ? '#3b2c22' : '#34303f', 0.45);
+    g.strokeStyle = 'rgba(255,255,255,0.12)'; g.lineWidth = 0.4; g.strokeRect(50.5, 118, 4, 8); g.strokeRect(55.5, 118, 4, 8); g.strokeRect(50.5, 128, 4, 10); g.strokeRect(55.5, 128, 4, 10);
+    circle(g, 59.4, 129, 0.6, '#e2b65a');
+    glow(g, 55, 113, 6, '255,200,110', 0.35); circle(g, 55, 113.2, 1, '#ffe7a3', 0.3);
+    if (!old) {
+      g.beginPath(); g.arc(55, 121.5, 3.2, 0, Math.PI * 2); g.lineWidth = 2; g.strokeStyle = '#2f7a4c'; g.stroke();
+      var rb = rng(9); for (var a = 0; a < 8; a++) { var an = a / 8 * Math.PI * 2 + rb(); circle(g, 55 + Math.cos(an) * 3.2, 121.5 + Math.sin(an) * 3.2, 0.5, '#d6403a'); }
+      poly(g, [[55, 124.6], [52.8, 126.6], [53.3, 123.9]]); fs(g, '#d6403a'); poly(g, [[55, 124.6], [57.2, 126.6], [56.7, 123.9]]); fs(g, '#d6403a');
+      var bulbCols = ['#ff6a6a', '#ffd84a', '#6ad8ff', '#8dff98'];
+      for (var bx = 8, bi = 0; bx < 103; bx += 4, bi++) { var by = 74.6 + Math.sin(bx * 0.35) * 0.6; circle(g, bx, by + 0.8, 0.55, bulbCols[bi % 4]); }
+    }
+  }
+
+  function datestone(x, y) {
+    rrect(g, x, y, 11, 6, 0.8, '#ddd6c2', 0.35);
+    g.fillStyle = '#7e7766'; g.fillRect(x + 2, y + 2.2, 1.6, 1.6); g.fillRect(x + 4.6, y + 2.2, 1.6, 1.6); g.fillRect(x + 7.2, y + 2.2, 1.6, 1.6);
+  }
+
+  function door(x, y, w, h, col) {
+    g.beginPath(); g.moveTo(x, y + h); g.lineTo(x, y + w / 2); g.arc(x + w / 2, y + w / 2, w / 2, Math.PI, 0); g.lineTo(x + w, y + h); g.closePath(); fs(g, col, 0.5);
+    circle(g, x + w - 1.6, y + h * 0.55, 0.55, '#e2b65a');
+  }
+
+  function treeline() {
+    var rs = rng(61);
+    g.beginPath(); g.moveTo(-5, 142);
+    for (var x = -5; x <= 325; x += 7) g.quadraticCurveTo(x + 3.5, 84 - rs() * 12, x + 7, 92 - rs() * 8);
+    g.lineTo(325, 142); g.closePath();
+    g.fillStyle = vgrad(g, 78, 142, '#24304a', '#151c30'); g.fill();
+    for (var i = 0; i < 90; i++) { g.globalAlpha = 0.35; circle(g, rs() * W, 86 + rs() * 50, 0.4, '#dfe6f8'); }
+    g.globalAlpha = 1;
+  }
+
+  function stoneWall(x, y, w, h, base, seed) {
+    rect(g, x, y, w, h, base);
+    g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
+    var st = rng(seed), tones = ['#5e5a66', '#4a4752', '#67636f', '#423f49'];
+    for (var yy = y; yy < y + h; yy += 3.2) for (var xx = x - (Math.round(yy) % 2) * 2; xx < x + w; ) { var sw = 3 + st() * 4; rrect(g, xx + 0.2, yy + 0.2, sw - 0.4, 2.8, 0.9, tones[Math.floor(st() * 4)]); xx += sw; }
+    g.restore();
+    g.beginPath(); g.rect(x, y, w, h); g.lineWidth = 0.6; g.strokeStyle = INK; g.stroke();
+  }
+
+  function terrace() {
+    var doors = ['#2f6a4f', '#5a2a2a', '#2f4480', '#4a3a5a'];
+    var litUp = [true, false, true, true];
+    stoneWall(4, 133, 132, 9, '#3d3a44', 41);
+    stoneWall(8, 84, 124, 49, '#55525c', 42);
+    rect(g, 8, 107, 124, 1.3, '#8b4c3c');
+    poly(g, [[4, 85], [136, 85], [130, 70], [10, 70]]); fs(g, vgrad(g, 70, 85, '#4d5c86', '#33405f'), 0.6);
+    rect(g, 35, 58, 6, 12, '#8b4c3c', 0.4); rrect(g, 34.2, 56.6, 7.6, 2.4, 1, '#f5f8ff', 0.3);
+    rect(g, 99, 58, 6, 12, '#8b4c3c', 0.4); rrect(g, 98.2, 56.6, 7.6, 2.4, 1, '#f5f8ff', 0.3);
+    snowCap(9, 131, 69, 72.5, 33);
+    for (var i = 0; i < 4; i++) {
+      var hx = 8 + i * 31, cx = hx + 15.5;
+      poly(g, [[cx - 8, 86], [cx + 8, 86], [cx + 8, 77], [cx, 69.5], [cx - 8, 77]]); fs(g, '#55525c');
+      g.beginPath(); g.moveTo(cx - 9.6, 78.4); g.lineTo(cx, 68.6); g.lineTo(cx + 9.6, 78.4); g.lineWidth = 1.5; g.strokeStyle = '#2a2730'; g.stroke();
+      g.beginPath(); g.moveTo(cx - 9.2, 77.3); g.lineTo(cx, 67.8); g.lineTo(cx + 9.2, 77.3); g.lineWidth = 0.8; g.strokeStyle = '#f5f8ff'; g.stroke();
+      win(cx - 5, 79, 10, 10, litUp[i]);
+      rect(g, cx - 6, 77.6, 12, 1, '#8b4c3c');
+      win(hx + 4, 113, 11, 11, i !== 1);
+      door(hx + 20, 113, 7, 20, doors[i]);
+      rrect(g, hx + 2, 108.6, 27, 2.4, 0.6, '#3a4560', 0.4); ellipse(g, hx + 15.5, 108.5, 13.5, 0.7, '#f5f8ff');
+    }
+    icicles(5, 135, 85.2, 34);
+    g.strokeStyle = '#1f2230'; g.lineWidth = 0.6; g.beginPath(); g.moveTo(5, 130.5); g.lineTo(135, 130.5); g.stroke();
+    for (var p = 6; p < 136; p += 5) rect(g, p - 0.3, 130.5, 0.6, 3, '#1f2230');
+    g.beginPath(); g.arc(68.5, 119, 2.4, 0, Math.PI * 2); g.lineWidth = 1.3; g.strokeStyle = '#2f7a4c'; g.stroke();
+    datestone(95.5, 95);
+    rrect(g, 120, 122, 3.2, 4.2, 0.5, '#e6e8f1', 0.3);
+  }
+
+  function almshouses() {
+    for (var i = 0; i < 5; i++) {
+      var hx = 8 + i * 25, sr = rng(50 + i);
+      rect(g, hx, 94, 25, 46, '#bdb7a8');
+      for (var k = 0; k < 40; k++) { g.globalAlpha = 0.5; rrect(g, hx + sr() * 23, 94 + sr() * 44, 2.4, 1.2, 0.5, sr() < 0.5 ? '#a8a294' : '#cfc9ba'); }
+      g.globalAlpha = 1;
+    }
+    g.beginPath(); g.rect(8, 94, 125, 46); g.lineWidth = 0.6; g.strokeStyle = INK; g.stroke();
+    poly(g, [[4, 95], [137, 95], [133, 81], [8, 81]]); fs(g, vgrad(g, 81, 95, '#4a5173', '#30365a'), 0.6);
+    for (var c = 0; c < 3; c++) chimney(9 + c * 60, 70, 6, 11);
+    snowCap(7, 135, 80, 83.5, 23);
+    icicles(5, 136, 95.2, 24);
+    for (var j = 0; j < 5; j++) { var x = 8 + j * 25; win(x + 4, 112, 6, 6, j === 1 || j === 3 || j === 4); door(x + 14, 120, 8, 20, '#4a3a2a'); }
+    datestone(95.5, 97);
+    var px0 = 40, py0 = 124;
+    ellipse(g, px0, py0 + 15.5, 4, 0.8, 'rgba(40,40,60,0.25)');
+    poly(g, [[px0 - 3.5, py0 + 15], [px0 + 3.5, py0 + 15], [px0 + 2.4, py0 + 4], [px0 - 2.4, py0 + 4]]); fs(g, '#3a3240', 0.4);
+    poly(g, [[px0 - 3.2, py0 + 8], [px0 + 3.2, py0 + 8], [px0 + 1.8, py0 + 3], [px0 - 1.8, py0 + 3]]); fs(g, '#6b4a6a', 0.35);
+    circle(g, px0, py0 + 1.5, 2.2, '#efd7bd', 0.35);
+    g.beginPath(); g.arc(px0, py0 + 1.3, 2.5, Math.PI, 0); g.lineTo(px0 + 2.5, py0 + 2.5); g.lineTo(px0 - 2.5, py0 + 2.5); g.closePath(); fs(g, '#e8e2d8', 0.3);
+  }
+
+  function pubSign() {
+    rect(g, 251.2, 94, 1.6, 56, '#262a40', 0.3);
+    rrect(g, 245, 96, 14, 18, 1.2, '#2f4a3a', 0.5);
+    rrect(g, 246.4, 97.4, 11.2, 15.2, 0.8, '#9fb4cf');
+    poly(g, [[246.4, 112.6], [257.6, 112.6], [257.6, 107], [252, 104.5], [246.4, 107.5]]); fs(g, '#5b7a52');
+    rect(g, 250, 100, 4, 6, '#5d5c66'); for (var b = 0; b < 3; b++) rect(g, 250 + b * 1.5, 99.2, 0.9, 0.9, '#5d5c66');
+    ellipse(g, 252, 95.6, 7.6, 0.8, '#f5f8ff');
+  }
+
+  function conifer(cx, top, base, w) {
+    for (var k = 0; k < 4; k++) {
+      var y0 = top + (base - top) * k / 4 - 2, y1 = top + (base - top) * (k + 1) / 4 + 3, hw = w * (k + 1) / 4;
+      poly(g, [[cx, y0], [cx + hw, y1], [cx - hw, y1]]); fs(g, k % 2 ? '#1d4636' : '#235240', 0.45);
+      ellipse(g, cx, y1 - 0.6, hw * 0.75, 0.8, '#f2f6ff');
+    }
+    rect(g, cx - 1.2, base + 3, 2.4, 4, '#4a3324');
+  }
+
+  function garden() {
+    var cols = '#ffe7a3';
+    for (var t = 0; t <= 1; t += 0.1) { circle(g, 253 + 13 * t, 99 + 4 * Math.sin(Math.PI * t), 0.5, cols); }
+  }
+
+  var tiers = [
+    { y0: 86, y1: 108, w0: 2, w1: 16 },
+    { y0: 102, y1: 128, w0: 6, w1: 24 },
+    { y0: 122, y1: 150, w0: 10, w1: 32 }
+  ];
+  var TCX = 286;
+  function treeHalfWidth(y) {
+    var best = -1;
+    tiers.forEach(function (t) { if (y >= t.y0 && y < t.y1) { var hw = t.w0 + (t.w1 - t.w0) * (y - t.y0) / (t.y1 - t.y0); if (hw > best) best = hw; } });
+    return best;
+  }
+  function tree(lit) {
+    ellipse(g, TCX, 153, 30, 3, 'rgba(50,60,110,0.22)');
+    rect(g, TCX - 3, 147, 6, 6, '#5a3d2a', 0.4);
+    poly(g, [[TCX - 9, 151], [TCX + 9, 151], [TCX + 7, 157], [TCX - 7, 157]]); fs(g, '#a8432f', 0.5);
+    for (var ti = tiers.length - 1; ti >= 0; ti--) {
+      var t = tiers[ti], n = Math.round(t.w1 / 4);
+      g.beginPath(); g.moveTo(TCX, t.y0 - 3);
+      g.quadraticCurveTo(TCX + t.w1 * 0.45, t.y0 + (t.y1 - t.y0) * 0.5, TCX + t.w1, t.y1);
+      var step = (t.w1 * 2) / n;
+      for (var k = 0; k < n; k++) { var xa = TCX + t.w1 - k * step; g.quadraticCurveTo(xa - step / 2, t.y1 + 2.4, xa - step, t.y1); }
+      g.quadraticCurveTo(TCX - t.w1 * 0.45, t.y0 + (t.y1 - t.y0) * 0.5, TCX, t.y0 - 3);
+      g.closePath();
+      var gr = g.createLinearGradient(TCX - t.w1, 0, TCX + t.w1, 0); gr.addColorStop(0, '#1d4a3a'); gr.addColorStop(0.55, '#2f7055'); gr.addColorStop(1, '#1f5240');
+      fs(g, gr, 0.6);
+      for (var k2 = 0; k2 < n; k2++) { var sx = TCX + t.w1 - k2 * step - step / 2; ellipse(g, sx, t.y1 + 1.1, step * 0.32, 0.9, '#f2f6ff', 0.25); }
+      if (lit) { g.beginPath(); g.moveTo(TCX - t.w1 * 0.8, t.y1 - 4); g.quadraticCurveTo(TCX, t.y1 + 1, TCX + t.w1 * 0.8, t.y1 - 6); g.lineWidth = 0.8; g.strokeStyle = '#e2bd5c'; g.stroke(); }
+    }
+    if (lit) { g.beginPath(); g.moveTo(121.6, 126); g.lineTo(122, 143); g.quadraticCurveTo(124, 161, 140, 161); g.lineTo(268, 161); g.quadraticCurveTo(278, 161, TCX - 6, 154); g.lineWidth = 0.6; g.strokeStyle = '#1f2440'; g.stroke(); }
+  }
+
+  var bulbs = [];
+  (function () {
+    var rb = rng(5), cols = ['255,90,90', '255,214,74', '90,209,255', '125,255,138', '255,138,216'];
+    while (bulbs.length < 30) {
+      var y = 92 + rb() * 54, hw = treeHalfWidth(Math.round(y)) * 0.82;
+      if (hw < 4) continue;
+      bulbs.push({ x: TCX - hw + rb() * hw * 2, y: y, c: cols[bulbs.length % 5], p: rb() * 6.28 });
+    }
+  })();
+
+  function lamp(gas) {
+    var lx = 140;
+    glow(g, lx, 97, 22, '255,210,130', gas ? 0.3 : 0.35);
+    poly(g, [[lx - 2.2, 152], [lx + 2.2, 152], [lx + 1, 148], [lx - 1, 148]]); fs(g, '#262a40', 0.35);
+    rect(g, lx - 0.7, 102, 1.4, 47, '#262a40');
+    poly(g, [[lx - 3.4, 102], [lx + 3.4, 102], [lx + 4.2, 93], [lx - 4.2, 93]]); fs(g, gas ? '#ffd685' : '#fff0c0', 0.45);
+    poly(g, [[lx - 5, 93.4], [lx + 5, 93.4], [lx, 89.5]]); fs(g, '#262a40', 0.4);
+    ellipse(g, lx, 89.8, 3.4, 0.9, '#f5f8ff');
+  }
+
+  function barrel(x, y, glass) {
+    ellipse(g, x + 5, y + 12.3, 6, 1, 'rgba(50,60,110,0.22)');
+    g.beginPath(); g.moveTo(x + 1, y); g.quadraticCurveTo(x - 1, y + 6, x + 1, y + 12); g.lineTo(x + 9, y + 12); g.quadraticCurveTo(x + 11, y + 6, x + 9, y); g.closePath();
+    var gr = g.createLinearGradient(x, 0, x + 10, 0); gr.addColorStop(0, '#6a3f22'); gr.addColorStop(0.4, '#a46a3c'); gr.addColorStop(1, '#6a3f22');
+    fs(g, gr, 0.5);
+    g.strokeStyle = '#33323e'; g.lineWidth = 0.7; g.beginPath(); g.moveTo(x + 0.4, y + 2.6); g.lineTo(x + 9.6, y + 2.6); g.moveTo(x + 0.4, y + 9.4); g.lineTo(x + 9.6, y + 9.4); g.stroke();
+    ellipse(g, x + 5, y, 4.2, 1.1, '#f5f8ff', 0.35);
+    if (glass) { poly(g, [[x + 3, y - 7], [x + 7, y - 7], [x + 6.5, y - 0.8], [x + 3.5, y - 0.8]]); fs(g, '#f0a83a', 0.35); ellipse(g, x + 5, y - 7.2, 2.2, 0.9, '#ffffff', 0.25); }
+  }
+
+  function bench() {
+    rrect(g, 28, 128, 18, 1.8, 0.6, '#6b4630', 0.35); rrect(g, 28, 132.5, 18, 1.8, 0.6, '#6b4630', 0.35);
+    rect(g, 29.5, 134, 1, 5, '#262a40'); rect(g, 43.5, 134, 1, 5, '#262a40');
+    ellipse(g, 37, 127.9, 9, 0.7, '#f5f8ff');
+  }
+
+  function player(x, y) {
+    ellipse(g, x + 4, y + 16.4, 4.5, 0.9, 'rgba(40,40,70,0.25)');
+    rrect(g, x + 1.2, y + 12, 2.2, 4.2, 0.8, '#22263a'); rrect(g, x + 4.6, y + 12, 2.2, 4.2, 0.8, '#22263a');
+    rrect(g, x, y + 6.5, 8, 6.5, 2, '#2e62a8', 0.45);
+    circle(g, x + 4, y + 4.2, 2.9, '#f3cfae', 0.45);
+    circle(g, x + 3, y + 4.4, 0.35, INK); circle(g, x + 5, y + 4.4, 0.35, INK);
+    g.beginPath(); g.arc(x + 4, y + 3.4, 3, Math.PI, 0); g.closePath(); fs(g, '#cc3b30', 0.4);
+    circle(g, x + 4, y + 0.2, 1, '#ffffff', 0.3);
+    rrect(g, x + 0.6, y + 6.4, 6.8, 1.4, 0.7, '#e8bb3c', 0.3); rrect(g, x + 5.2, y + 7, 1.4, 3.6, 0.6, '#e8bb3c', 0.3);
+  }
+
+  function sheep(x, y) {
+    ellipse(g, x + 6, y + 11.5, 8, 1.1, 'rgba(40,40,70,0.25)');
+    rect(g, x + 2, y + 6, 1.2, 5, '#2a2a2a'); rect(g, x + 9, y + 6, 1.2, 5, '#2a2a2a');
+    var blobs = [[2, 3, 3], [6, 2, 3.4], [10, 3, 3], [4, 6, 3], [8.5, 6, 3]];
+    blobs.forEach(function (b) { circle(g, x + b[0], y + b[1], b[2] + 0.4, INK); });
+    blobs.forEach(function (b) { circle(g, x + b[0], y + b[1], b[2], '#f6f6f6'); });
+    ellipse(g, x - 2, y + 3.5, 1.4, 0.8, '#2a2a2a'); ellipse(g, x + 2.4, y + 3.5, 1.4, 0.8, '#2a2a2a');
+    ellipse(g, x + 0.2, y + 4.5, 2.4, 3, '#2b2b2b', 0.3);
+    circle(g, x - 0.7, y + 3.8, 0.75, '#ffffff'); circle(g, x + 1.1, y + 3.8, 0.75, '#ffffff');
+    circle(g, x - 0.7, y + 4, 0.35, INK); circle(g, x + 1.1, y + 4, 0.35, INK);
+  }
+
+  function farm() {
+    glow(g, 291, 130, 12, '255,200,110', 0.25);
+    rect(g, 284, 126, 18, 10, '#5d6383', 0.35);
+    poly(g, [[282.5, 126], [303.5, 126], [301, 121], [285, 121]]); fs(g, '#363c5e', 0.35);
+    ellipse(g, 293, 121, 9, 1, '#f2f5ff');
+    rrect(g, 289.5, 129, 3, 3, 0.6, '#ffcf6b');
+    rect(g, 297, 117.5, 2.4, 4, '#5a5f79', 0.3);
+    g.strokeStyle = '#6b5a48'; g.lineWidth = 0.6; g.beginPath(); g.moveTo(0, 151); g.quadraticCurveTo(160, 149, 320, 152); g.stroke();
+    for (var x = 4; x < W; x += 14) { var yy = 151 + (x / 320) * 1; rect(g, x - 0.5, yy - 3, 1, 6, '#5d4b3a'); ellipse(g, x, yy - 3, 0.9, 0.4, '#f5f8ff'); }
+  }
+
+  function buildScene() {
+    setup(g); g.clearRect(0, 0, W, H);
+    sky();
+    mountain(100, 52, 0.018, 1, '#39417a', '#262d5a', 74, 1);
+    mountain(128, 34, 0.031, 4, '#2a3266', '#1b2148', 104, 3);
+    ground(state.era);
+    if (state.era === 'today') { treeline(); garden(); terrace(); pub('today'); pubSign(); lamp(false); tree(state.lit); player(232, 141); }
+    else if (state.era === 'none') { church(); farm(); barrel(196, 132, true); sheep(220, 133); player(178, 131); }
+    else { treeline(); almshouses(); pub('1870'); lamp(true); }
+  }
+
+  function starfish(c, cx, cy, R) {
+    c.beginPath();
+    for (var i = 0; i < 5; i++) {
+      var a = -Math.PI / 2 + i * 2 * Math.PI / 5, b = a + Math.PI / 5;
+      var tx = cx + Math.cos(a) * R, ty = cy + Math.sin(a) * R, ix = cx + Math.cos(b) * R * 0.42, iy = cy + Math.sin(b) * R * 0.42;
+      if (i === 0) c.moveTo(tx, ty); else c.lineTo(tx, ty);
+      c.quadraticCurveTo(cx + Math.cos(b) * R * 0.62, cy + Math.sin(b) * R * 0.62, ix, iy);
+    }
+    c.closePath();
+    var gr = c.createRadialGradient(cx, cy, 0, cx, cy, R); gr.addColorStop(0, '#ffd27a'); gr.addColorStop(1, '#f0842a');
+    c.fillStyle = gr; c.fill(); c.lineWidth = 0.5; c.strokeStyle = INK; c.stroke();
+    for (var j = 0; j < 5; j++) { var a2 = -Math.PI / 2 + j * 2 * Math.PI / 5; circle(c, cx + Math.cos(a2) * R * 0.55, cy + Math.sin(a2) * R * 0.55, 0.4, '#fff1c8'); }
+  }
+
+  /* ---------- extra drawing ---------- */
+  function person(x, y, o) {
+    o = o || {};
+    var s = o.s || 1, coat = o.coat || '#3b5fa0', skin = o.skin || '#f1cfb0', legs = o.legs || '#23263a';
+    g.save(); g.translate(x, y); g.scale(s, s);
+    ellipse(g, 0, 0.4, 5.5, 1, 'rgba(30,30,60,0.25)');
+    if (o.dress) { poly(g, [[-5, 0], [5, 0], [3.5, -11], [-3.5, -11]]); fs(g, o.dress, 0.4); }
+    else { rrect(g, -3.4, -7, 2.8, 7, 0.8, legs); rrect(g, 0.6, -7, 2.8, 7, 0.8, legs); }
+    rrect(g, -4.6, -16, 9.2, 10, 2.2, coat, 0.45);
+    if (o.apron) rrect(g, -3.2, -12.5, 6.4, 7.5, 1, o.apron);
+    if (o.waistcoat) { poly(g, [[-2.5, -15.5], [2.5, -15.5], [1.6, -8], [-1.6, -8]]); fs(g, o.waistcoat); }
+    if (o.shawl) { poly(g, [[-5, -15], [5, -15], [0, -9]]); fs(g, o.shawl, 0.35); }
+    if (o.armUp) { rrect(g, 3.6, -22, 2.4, 8, 1.1, coat, 0.35); circle(g, 4.8, -22.5, 1.5, o.glove || '#6b4a30', 0.3); }
+    else rrect(g, 3.6, -15, 2.2, 7, 1, coat, 0.35);
+    rrect(g, -5.8, -15, 2.2, 7, 1, coat, 0.35);
+    if (o.scarf) rrect(g, -3.6, -16.6, 7.2, 1.8, 0.8, o.scarf, 0.25);
+    circle(g, 0, -20, 3.6, skin, 0.45);
+    if (o.beard) { g.beginPath(); g.arc(0, -19.5, 3.4, 0.1, Math.PI - 0.1); g.closePath(); fs(g, o.beard, 0.3); }
+    circle(g, -1.2, -20.4, 0.4, INK); circle(g, 1.2, -20.4, 0.4, INK);
+    if (!o.beard) { g.beginPath(); g.arc(0, -19.2, 1.2, 0.3, Math.PI - 0.3); g.lineWidth = 0.35; g.strokeStyle = INK; g.stroke(); }
+    var hair = o.hair || '#4a3424';
+    if (o.hat === 'bobble') { g.beginPath(); g.arc(0, -21, 3.8, Math.PI, 0); g.closePath(); fs(g, o.hatCol || '#c0392b', 0.35); circle(g, 0, -25, 1.1, '#fff', 0.3); }
+    else if (o.hat === 'top') { rect(g, -2.8, -30, 5.6, 7, o.hatCol || '#1f1f26', 0.35); rrect(g, -4.6, -23.6, 9.2, 1.4, 0.6, o.hatCol || '#1f1f26', 0.3); }
+    else if (o.hat === 'cap') { g.beginPath(); g.arc(0, -21.2, 3.7, Math.PI, 0); g.closePath(); fs(g, o.hatCol || '#5a5048', 0.35); rrect(g, -1, -22.2, 5.6, 1.3, 0.6, o.hatCol || '#5a5048', 0.3); }
+    else if (o.hat === 'bonnet') { g.beginPath(); g.arc(0, -20.5, 4.2, Math.PI * 0.9, Math.PI * 2.1); g.closePath(); fs(g, o.hatCol || '#e8e2d8', 0.3); }
+    else if (o.hat !== 'none') { g.beginPath(); g.arc(0, -20.8, 3.7, Math.PI * 1.05, Math.PI * 1.95); g.lineWidth = 2; g.strokeStyle = hair; g.stroke(); }
+    if (o.hawk) {
+      ellipse(g, 5, -26, 2.2, 3, '#7a5534', 0.35); circle(g, 5.3, -29.4, 1.5, '#8a6440', 0.3);
+      poly(g, [[6.6, -29.4], [8, -28.8], [6.6, -28.4]]); fs(g, '#e2b65a'); circle(g, 5.8, -29.8, 0.35, INK);
+    }
+    g.restore();
+  }
+
+  function truck() {
+    ellipse(g, 38, 174, 32, 2, 'rgba(30,30,60,0.25)');
+    rrect(g, 8, 152, 40, 14, 1.5, '#2f5d8a', 0.5);
+    rrect(g, 12, 146, 12, 7, 1, '#8a6a44', 0.4); rrect(g, 26, 147, 10, 6, 1, '#8a6a44', 0.4);
+    rrect(g, 46, 144, 22, 22, 3, '#2f5d8a', 0.5);
+    rrect(g, 54, 147, 11, 8, 1.5, '#bcd3ef', 0.4);
+    rect(g, 66, 158, 3, 3, '#ffe7a3');
+    circle(g, 18, 167, 4.2, '#20222c', 0.4); circle(g, 18, 167, 1.6, '#9aa0b4');
+    circle(g, 58, 167, 4.2, '#20222c', 0.4); circle(g, 58, 167, 1.6, '#9aa0b4');
+    ellipse(g, 57, 144, 10, 1, '#f5f8ff'); ellipse(g, 24, 146, 12, 0.8, '#f5f8ff');
+  }
+
+  function woodFloor(y0, col1, col2) {
+    g.fillStyle = vgrad(g, y0, 180, col1, col2); g.fillRect(0, y0, W, 180 - y0);
+    g.strokeStyle = 'rgba(30,15,5,0.35)'; g.lineWidth = 0.4;
+    for (var i = -14; i < 30; i++) { g.beginPath(); g.moveTo(160 + i * 6, y0); g.lineTo(160 + i * 22, 180); g.stroke(); }
+  }
+
+  function pubInterior() {
+    g.fillStyle = vgrad(g, 0, 122, '#efe2c4', '#dccaa4'); g.fillRect(0, 0, W, 122);
+    woodFloor(122, '#6a4428', '#8a5a34');
+    for (var b = 0; b < 4; b++) { rect(g, 0, b * 9, W, 6, '#4a2f1c', 0.4); }
+    rect(g, 0, 0, W, 4, '#3a2414');
+    var lc = ['#ff6a6a', '#ffd84a', '#6ad8ff', '#8dff98'];
+    for (var x = 4; x < W; x += 7) { g.beginPath(); circle(g, x, 34 + Math.sin(x * 0.4) * 1.2, 0.8, lc[(x / 7 | 0) % 4]); }
+    rect(g, 4, 18, 142, 22, '#5a3820', 0.5);
+    for (var p = 0; p < 6; p++) { var gx = 8 + p * 23; rect(g, gx, 21, 19, 16, p % 2 ? '#e8a94a' : '#d8873a', 0.4); circle(g, gx + 9.5, 29, 3, p % 3 ? '#c0392b' : '#4a8a5a'); }
+    rect(g, 4, 40, 142, 50, '#4a2f1c', 0.5);
+    for (var sh = 0; sh < 3; sh++) { rect(g, 6, 50 + sh * 13, 138, 1.2, '#2e1c10'); for (var bt = 0; bt < 18; bt++) { var bx = 9 + bt * 7.5; rrect(g, bx, 43 + sh * 13, 3, 7, 1, ['#3f7a4a', '#7a3a2a', '#c9a24a', '#5a7ab8'][(bt + sh) % 4], 0.25); } }
+    rect(g, 158, 54, 26, 68, '#2f5a46', 0.5); circle(g, 180, 90, 0.9, '#e2b65a');
+    rect(g, 196, 58, 62, 64, '#3c3a42', 0.5);
+    var st = rng(81); for (var i = 0; i < 40; i++) rrect(g, 198 + st() * 56, 60 + st() * 58, 6, 3, 1, st() < 0.5 ? '#4a4852' : '#33313a');
+    rect(g, 206, 92, 42, 30, '#1a1414', 0.5);
+    glow(g, 227, 112, 22, '255,150,60', 0.5);
+    rect(g, 192, 54, 70, 5, '#4a2f1c', 0.5);
+    circle(g, 227, 70, 6, '#f4ecd8', 0.5); g.strokeStyle = INK; g.lineWidth = 0.5; g.beginPath(); g.moveTo(227, 70); g.lineTo(227, 66); g.moveTo(227, 70); g.lineTo(230, 71); g.stroke();
+    rrect(g, 198, 30, 34, 21, 1.5, '#15161c', 0.5); rect(g, 200, 32, 30, 17, '#c9b48a');
+    rect(g, 204, 40, 22, 6, '#8a7a5a'); for (var a = 0; a < 3; a++) { g.beginPath(); g.arc(208 + a * 7, 40, 3, Math.PI, 0); g.fillStyle = '#6b5d44'; g.fill(); }
+    rrect(g, 276, 66, 34, 66, 14, '#5a3a24', 0.5);
+    var rb = ['#ff5a5a', '#ffb347', '#ffe04a', '#6ad86a', '#5ab8ff', '#b48aff'];
+    rb.forEach(function (c, k) { g.beginPath(); g.arc(293, 90, 15 - k * 1.8, Math.PI, 0); g.lineWidth = 1.6; g.strokeStyle = c; g.stroke(); });
+    rect(g, 282, 96, 22, 22, '#2a1c14', 0.4); rect(g, 284, 120, 18, 6, '#c9a24a', 0.3);
+    person(70, 112, { coat: '#2f2f3a', hair: '#2a2420', scarf: '#c0392b' });
+    poly(g, [[0, 104], [150, 104], [156, 112], [0, 112]]); fs(g, '#3a2414', 0.5);
+    rect(g, 0, 112, 156, 46, '#8a5530', 0.5);
+    for (var pn = 0; pn < 6; pn++) { rect(g, 4 + pn * 25, 116, 21, 38, 'rgba(0,0,0,0)', 0.4); g.strokeStyle = 'rgba(40,20,10,0.45)'; g.lineWidth = 0.5; g.beginPath(); g.moveTo(5 + pn * 25, 117); g.lineTo(24 + pn * 25, 153); g.moveTo(24 + pn * 25, 117); g.lineTo(5 + pn * 25, 153); g.stroke(); }
+    for (var tp = 0; tp < 4; tp++) { rect(g, 90 + tp * 7, 92, 2, 12, '#c9ccd8', 0.3); circle(g, 91 + tp * 7, 91, 1.5, ['#c0392b', '#2f6a4f', '#e2b65a', '#3a5aa0'][tp], 0.25); }
+    rrect(g, 34, 98, 24, 7, 3, '#3f8f4f', 0.4); for (var t2 = 0; t2 < 6; t2++) poly(g, [[37 + t2 * 3.4, 98], [39.6 + t2 * 3.4, 98], [38.3 + t2 * 3.4, 96]]), fs(g, '#fff');
+    circle(g, 54, 99.5, 1, '#fff'); circle(g, 54, 99.5, 0.45, INK);
+    [[176, 132], [196, 140]].forEach(function (s2) { rect(g, s2[0] - 0.6, s2[1] - 18, 1.2, 18, '#7a7f90'); ellipse(g, s2[0], s2[1] - 18, 5, 1.6, '#2f6a4f', 0.4); });
+    g.beginPath(); g.arc(171, 64, 4, 0, Math.PI * 2); g.lineWidth = 2.2; g.strokeStyle = '#2f7a4c'; g.stroke();
+    person(176, 152, { coat: '#7a3a2a', hair: '#6a5040', beard: '#7a6050', scarf: '#e8bb3c' });
+  }
+
+  function oldInn(closed) {
+    g.fillStyle = vgrad(g, 0, 122, '#8a8070', '#6a6050'); g.fillRect(0, 0, W, 122);
+    var st = rng(91); for (var i = 0; i < 160; i++) rrect(g, st() * W, st() * 120, 7, 4, 1.5, st() < 0.5 ? '#7a7060' : '#958a78');
+    woodFloor(122, '#4a3424', '#6a4a30');
+    for (var b = 0; b < 3; b++) rect(g, 0, 4 + b * 12, W, 7, '#3a2618', 0.4);
+    rect(g, 196, 60, 62, 62, '#4a4440', 0.5); rect(g, 206, 92, 42, 30, '#140e0a', 0.5);
+    if (!closed) glow(g, 227, 112, 24, '255,150,60', 0.55);
+    rect(g, 192, 56, 70, 5, '#3a2618', 0.5);
+    rrect(g, 196, 24, 64, 30, 2, '#5a3a20', 0.5); rect(g, 199, 27, 58, 24, '#cfd6d0');
+    ellipse(g, 226, 39, 22, 7, '#7a8a6a', 0.5);
+    poly(g, [[204, 39], [196, 33], [196, 45]]); fs(g, '#7a8a6a', 0.4);
+    poly(g, [[246, 35], [253, 39], [246, 43]]); fs(g, '#8a7a5a', 0.4);
+    for (var t = 0; t < 7; t++) poly(g, [[240 + t * 1.6, 41], [241.6 + t * 1.6, 41], [240.8 + t * 1.6, 39.3]]), fs(g, '#fff');
+    circle(g, 241, 36, 1.4, '#fff', 0.3); circle(g, 241, 36, 0.6, INK);
+    [[216, 34, 3.4], [226, 44, 2.6], [232, 33, 2.2]].forEach(function (gr) { circle(g, gr[0], gr[1], gr[2], '#c9a24a', 0.35); circle(g, gr[0], gr[1], gr[2] * 0.4, '#8a6a2a'); });
+    rect(g, 14, 44, 30, 22, '#2a2a2e', 0.5); rect(g, 15.5, 45.5, 27, 19, '#3a3a40');
+    if (!state.slate) { g.strokeStyle = '#e8e8e0'; g.lineWidth = 0.5; for (var r = 0; r < 4; r++) for (var m = 0; m < 5; m++) { g.beginPath(); g.moveTo(18 + m * 4.5, 48 + r * 4); g.lineTo(18 + m * 4.5, 51 + r * 4); g.stroke(); } }
+    else { g.fillStyle = 'rgba(0,0,0,0.3)'; g.fillRect(14, 44, 30, 22); }
+    person(70, 112, { coat: '#5a4a3a', apron: '#e8e2d6', hair: '#6a5040', s: 0.92 });
+    poly(g, [[0, 104], [150, 104], [156, 112], [0, 112]]); fs(g, '#2e1e12', 0.5);
+    rect(g, 0, 112, 156, 46, '#5a3a22', 0.5);
+    for (var k = 0; k < 3; k++) { var bx = 62 + k * 18; ellipse(g, bx, 80, 7, 9, '#7a5030', 0.4); rect(g, bx - 7, 77, 14, 1, '#2a2a30'); rect(g, bx - 7, 83, 14, 1, '#2a2a30'); }
+    rrect(g, 160, 118, 40, 4, 1, '#5a3a22', 0.4); rect(g, 164, 122, 2, 14, '#3a2618'); rect(g, 194, 122, 2, 14, '#3a2618');
+    for (var c = 0; c < 3; c++) { rect(g, 100 + c * 40, 60, 1.6, 4, '#f4ecd8'); glow(g, 100.8 + c * 40, 58.5, 5, '255,200,110', 0.5); }
+    if (!closed) { person(168, 136, { coat: '#5a4a3a', hat: 'cap', hatCol: '#3a3028' }); person(190, 136, { coat: '#4a4a3a', hat: 'cap', hatCol: '#2a2a28', beard: '#5a4a3a' }); rrect(g, 176, 114, 3, 4, 0.6, '#c9a24a'); rrect(g, 183, 114, 3, 4, 0.6, '#c9a24a'); }
+    if (closed) { rrect(g, 60, 6, 48, 10, 1, '#e8dcc0', 0.4); g.fillStyle = INK; g.font = '700 5px Georgia, serif'; g.textAlign = 'center'; g.fillText('CLOSED', 84, 13); }
+  }
+
+  function viaductScene() {
+    sky();
+    mountain(100, 52, 0.018, 1, '#39417a', '#262d5a', 74, 1);
+    g.fillStyle = vgrad(g, 70, 150, '#2c3a52', '#1e2a3e'); g.fillRect(0, 96, W, 54);
+    var piers = [40, 104, 168, 232, 296];
+    rect(g, 20, 58, 300, 14, '#6e6a72', 0.5);
+    for (var i = 0; i < piers.length - 1; i++) {
+      var a = piers[i], b = piers[i + 1];
+      g.beginPath(); g.moveTo(a, 72); g.lineTo(b, 72); g.lineTo(b, 140); g.lineTo(b - 6, 140); g.lineTo(b - 6, 104); g.arc((a + b) / 2, 104, (b - a) / 2 - 6, 0, Math.PI, true); g.lineTo(a + 6, 140); g.lineTo(a, 140); g.closePath(); fs(g, '#7a7680', 0.5);
+    }
+    g.strokeStyle = 'rgba(30,25,40,0.35)'; g.lineWidth = 0.3;
+    for (var y = 62; y < 140; y += 3.5) { g.beginPath(); g.moveTo(20, y); g.lineTo(320, y); g.stroke(); }
+    rect(g, 20, 56, 300, 3, '#f5f8ff');
+    g.strokeStyle = '#8a6a44'; g.lineWidth = 0.9;
+    for (var sx = 60; sx < 320; sx += 20) { g.beginPath(); g.moveTo(sx, 140); g.lineTo(sx, 88); g.stroke(); }
+    g.beginPath(); g.moveTo(50, 110); g.lineTo(320, 110); g.moveTo(50, 90); g.lineTo(320, 90); g.lineWidth = 1.6; g.stroke();
+    for (var w = 0; w < 4; w++) person(130 + w * 34, 89, { s: 0.55, coat: '#5a4a3a', hat: 'cap', hatCol: '#3a3028' });
+    g.fillStyle = vgrad(g, 138, 162, '#3a5a7a', '#5a7a9a'); g.fillRect(0, 140, W, 22);
+    g.strokeStyle = 'rgba(255,255,255,0.35)'; g.lineWidth = 0.5;
+    for (var r = 0; r < 10; r++) { g.beginPath(); g.moveTo(r * 34, 146 + (r % 3) * 4); g.lineTo(r * 34 + 16, 146 + (r % 3) * 4); g.stroke(); }
+    g.fillStyle = vgrad(g, 160, 180, '#dfe7f6', '#f1f5fd'); g.fillRect(0, 160, W, 20);
+    g.fillStyle = vgrad(g, 140, 162, '#dfe7f6', '#cdd6ec'); g.fillRect(0, 148, 60, 14);
+    person(31, 150, { coat: '#2a2a33', hat: 'top', beard: '#5a4a3a', waistcoat: '#8a3a2a' });
+    if (!state.boathook) { g.strokeStyle = '#5a3a20'; g.lineWidth = 1.1; g.beginPath(); g.moveTo(116, 140); g.lineTo(124, 104); g.stroke(); g.beginPath(); g.arc(124.5, 102.5, 1.6, Math.PI * 1.2, Math.PI * 0.4); g.lineWidth = 0.8; g.strokeStyle = '#6a6a72'; g.stroke(); }
+    if (state.innClosed && !state.starfishPiece) { rrect(g, 182, 147, 10, 3, 0.6, '#8a6a44', 0.3); rrect(g, 230, 152, 8, 2.5, 0.6, '#8a6a44', 0.3); g.save(); starfish(g, 212, 150, 3); g.restore(); }
+  }
+
+  function stationToday() {
+    sky();
+    mountain(100, 52, 0.018, 1, '#39417a', '#262d5a', 74, 1);
+    treeline();
+    rect(g, 120, 80, 70, 36, '#4d4a54', 0.5); poly(g, [[116, 81], [194, 81], [186, 68], [124, 68]]); fs(g, '#3a4560', 0.5); snowCap(123, 187, 67, 70, 61);
+    rect(g, 0, 116, W, 8, '#7a7a84', 0.4); rect(g, 0, 115, W, 1.5, '#e2c24a');
+    g.strokeStyle = '#5a4030'; g.lineWidth = 1;
+    for (var px = 0; px < W; px += 3) { g.beginPath(); g.moveTo(px, 124); g.lineTo(px, 136); g.stroke(); }
+    g.beginPath(); g.moveTo(0, 127); g.lineTo(W, 127); g.moveTo(0, 133); g.lineTo(W, 133); g.stroke();
+    rrect(g, 70, 92, 70, 26, 1, 'rgba(180,220,230,0.35)', 0.5); rect(g, 66, 89, 78, 3, '#2a6a6a', 0.5);
+    g.fillStyle = vgrad(g, 136, 180, '#9aa5c4', '#bfc8e0'); g.fillRect(0, 136, W, 44);
+    g.strokeStyle = '#d63a3a'; g.lineWidth = 1.2;
+    for (var r = 0; r < 3; r++) { g.beginPath(); g.moveTo(10, 142 + r * 6); g.lineTo(150 - r * 10, 136 + r * 6); g.stroke(); }
+    for (var rp = 14; rp < 150; rp += 16) { g.beginPath(); g.moveTo(rp, 140); g.lineTo(rp, 156); g.stroke(); }
+    rect(g, 236, 98, 1.6, 40, '#262a40');
+    rrect(g, 222, 84, 44, 18, 1.2, '#f2f3f8', 0.5); rect(g, 222, 84, 44, 4, '#c0392b');
+    g.fillStyle = '#1c1733'; g.font = '700 3.6px Inter, sans-serif'; g.textAlign = 'center';
+    g.fillText('Gorsaf Dolwyddelan', 244, 94); g.fillText('Station', 244, 99);
+    person(190, 140, { coat: '#3a6a3a', hat: 'bobble', hatCol: '#2a4a8a', scarf: '#c9a24a' });
+    person(205, 140, { coat: '#3a5a8a', hat: 'cap', hatCol: '#2a2a2a', scarf: '#c0392b' });
+  }
+
+  function meadowScene() {
+    sky();
+    mountain(100, 52, 0.018, 1, '#39417a', '#262d5a', 74, 1);
+    mountain(128, 34, 0.031, 4, '#2a3266', '#1b2148', 104, 3);
+    ground('none');
+    church(); farm();
+    stoneWall(250, 140, 50, 8, '#4a4752', 17);
+    rect(g, 262, 139, 14, 9, '#7a6a5a', 0.4);
+    for (var i = 0; i < 4; i++) rect(g, 263 + i * 3.6, 139, 1, 9, '#5a4a3a');
+    barrel(196, 132, true);
+    person(90, 160, { coat: '#5a4a3a', hat: 'cap', hatCol: '#4a4038', beard: '#7a6a5a', scarf: '#8a3a2a' });
+  }
+
+  function square(era) {
+    sky();
+    mountain(100, 52, 0.018, 1, '#39417a', '#262d5a', 74, 1);
+    mountain(128, 34, 0.031, 4, '#2a3266', '#1b2148', 104, 3);
+    ground(era);
+    treeline();
+    if (era === '1870') { longhouse(); pub('1870'); lamp(true); tractionEngine(198, 172); return; }
+    if (era === '1930') { terrace(); pub1930(); lamp(true); telegraphPole(304); vintageCar(236, 160); return; }
+    garden(); terrace(); pub('today'); pubSign(); lamp(false);
+    tree(state.power);
+    if (state.act >= 5) {
+      truck();
+      if (!state.starOn) person(240, 142, { coat: '#3a5a3a', hat: 'cap', hatCol: '#3a3a30', armUp: true, glove: '#6b4a30', hawk: true });
+    }
+  }
+
+  /* ---------- second-draft drawing ---------- */
+  function longhouse() {
+    rect(g, 10, 104, 122, 36, '#9a948a');
+    var st = rng(55);
+    g.save(); g.beginPath(); g.rect(10, 104, 122, 36); g.clip();
+    for (var i = 0; i < 90; i++) rrect(g, 10 + st() * 120, 104 + st() * 34, 5, 2.6, 0.9, st() < 0.5 ? '#86807a' : '#aaa49a');
+    g.restore();
+    g.beginPath(); g.rect(10, 104, 122, 36); g.lineWidth = 0.6; g.strokeStyle = INK; g.stroke();
+    poly(g, [[6, 105], [136, 105], [130, 90], [12, 90]]); fs(g, vgrad(g, 90, 105, '#4a5173', '#30365a'), 0.6);
+    chimney(28, 80, 6, 10); chimney(110, 80, 6, 10);
+    snowCap(11, 131, 89, 92.5, 57);
+    icicles(7, 135, 105.2, 58);
+    win(24, 114, 8, 8, true); win(60, 114, 8, 8, false); win(100, 114, 8, 8, true);
+    door(78, 118, 9, 22, '#4a3a2a');
+    person(42, 140, { dress: '#4a3a4a', shawl: '#6b4a6a', hat: 'bonnet', hatCol: '#e8e2d8' });
+  }
+
+  function tractionEngine(x, y) {
+    ellipse(g, x + 22, y + 1, 28, 2, 'rgba(30,30,60,0.25)');
+    rect(g, x + 4, y - 30, 40, 2, '#2a2a30', 0.4);
+    rect(g, x + 6, y - 28, 1.2, 12, '#2a2a30'); rect(g, x + 40, y - 28, 1.2, 12, '#2a2a30');
+    rrect(g, x + 2, y - 18, 36, 10, 5, '#2f4a3a', 0.5);
+    rect(g, x + 10, y - 18, 1.2, 10, '#c9a24a'); rect(g, x + 24, y - 18, 1.2, 10, '#c9a24a');
+    rect(g, x + 2, y - 40, 4, 24, '#1f1f26', 0.4); rrect(g, x + 0.5, y - 42, 7, 2.5, 1, '#c9a24a', 0.3);
+    rect(g, x + 34, y - 20, 12, 14, '#3a3a40', 0.4);
+    [[x + 40, y - 9, 9], [x + 8, y - 5, 5]].forEach(function (w) {
+      circle(g, w[0], w[1], w[2], '#5a2a1f', 0.5);
+      g.strokeStyle = '#2a1410'; g.lineWidth = 0.6;
+      for (var a = 0; a < 8; a++) { var an = a * Math.PI / 4; g.beginPath(); g.moveTo(w[0], w[1]); g.lineTo(w[0] + Math.cos(an) * w[2], w[1] + Math.sin(an) * w[2]); g.stroke(); }
+      circle(g, w[0], w[1], w[2] * 0.25, '#c9a24a', 0.3);
+    });
+    person(x + 40, y - 18, { s: 0.75, coat: '#3a3a44', hat: 'cap', hatCol: '#2a2a2a', beard: '#4a3a2a' });
+    ellipse(g, x + 22, y - 30.4, 19, 0.8, '#f5f8ff');
+  }
+
+  function churchScene(era) {
+    sky();
+    mountain(100, 52, 0.018, 1, '#39417a', '#262d5a', 74, 1);
+    mountain(128, 34, 0.031, 4, '#2a3266', '#1b2148', 104, 3);
+    g.fillStyle = vgrad(g, 130, 180, '#d7e0f4', '#f1f5fd'); g.fillRect(0, 130, W, 50);
+    ellipse(g, 40, 92, 34, 44, '#1c3a2e', 0.4); ellipse(g, 280, 96, 30, 40, '#183326', 0.4); ellipse(g, 300, 120, 22, 26, '#1f4032', 0.3);
+    var x0 = 82, b0 = 132, w = 150;
+    glow(g, x0 + 75, b0 - 25, 60, '255,200,110', 0.12);
+    rect(g, x0, b0 - 42, w, 42, '#d9d7cf', 0.6);
+    var st = rng(71);
+    g.save(); g.beginPath(); g.rect(x0, b0 - 42, w, 42); g.clip();
+    for (var i = 0; i < 150; i++) { g.globalAlpha = 0.45; rrect(g, x0 + st() * w, b0 - 42 + st() * 40, 8, 3, 1.2, st() < 0.5 ? '#c4c1b6' : '#e6e4dc'); }
+    g.globalAlpha = 1; g.restore();
+    poly(g, [[x0 - 5, b0 - 42], [x0 + w + 5, b0 - 42], [x0 + w - 4, b0 - 72], [x0 + 4, b0 - 72]]); fs(g, vgrad(g, b0 - 72, b0 - 42, '#5d6878', '#424a58'), 0.6);
+    for (var m = 0; m < 80; m++) { g.globalAlpha = 0.5; circle(g, x0 + 6 + st() * (w - 12), b0 - 68 + st() * 24, 0.7, '#7a8a5a'); }
+    g.globalAlpha = 1;
+    snowCap(x0 + 3, x0 + w - 3, b0 - 73, b0 - 69, 72);
+    rect(g, x0 + w - 18, b0 - 92, 16, 22, '#c9c4b5', 0.5);
+    g.beginPath(); g.arc(x0 + w - 10, b0 - 82, 4, Math.PI, 0); g.lineTo(x0 + w - 6, b0 - 75); g.lineTo(x0 + w - 14, b0 - 75); g.closePath(); fs(g, '#1d2140');
+    circle(g, x0 + w - 10, b0 - 78.5, 2.2, '#d8b25a', 0.3);
+    poly(g, [[x0 + w - 20, b0 - 92], [x0 + w, b0 - 92], [x0 + w - 10, b0 - 99]]); fs(g, '#4b5462', 0.4);
+    g.strokeStyle = '#c9c4b5'; g.lineWidth = 2.2; g.beginPath(); g.moveTo(x0 + 8, b0 - 71); g.lineTo(x0 + 8, b0 - 84); g.moveTo(x0 + 4, b0 - 80); g.lineTo(x0 + 12, b0 - 80); g.stroke();
+    poly(g, [[x0 + 60, b0], [x0 + 60, b0 - 22], [x0 + 75, b0 - 38], [x0 + 90, b0 - 22], [x0 + 90, b0]]); fs(g, '#3a3d45', 0.6);
+    g.beginPath(); g.moveTo(x0 + 68, b0); g.lineTo(x0 + 68, b0 - 14); g.quadraticCurveTo(x0 + 75, b0 - 26, x0 + 82, b0 - 14); g.lineTo(x0 + 82, b0); g.closePath(); fs(g, '#ffcf6b', 0.4);
+    g.beginPath(); g.moveTo(x0 + 58.5, b0 - 22); g.lineTo(x0 + 75, b0 - 39.5); g.lineTo(x0 + 91.5, b0 - 22); g.lineWidth = 1.2; g.strokeStyle = '#f5f8ff'; g.stroke();
+    rrect(g, x0 + 22, b0 - 34, 7, 18, 2, '#ffcf6b', 0.4); rrect(g, x0 + 118, b0 - 34, 7, 18, 2, '#ffcf6b', 0.4);
+    [[100, 140], [112, 143], [196, 141], [210, 144], [250, 140], [262, 143]].forEach(function (p) {
+      var gx = p[0], gy = p[1]; g.beginPath(); g.moveTo(gx - 3, gy + 2); g.lineTo(gx - 3, gy - 6); g.arc(gx, gy - 6, 3, Math.PI, 0); g.lineTo(gx + 3, gy + 2); g.closePath(); fs(g, '#3a3f4a', 0.4); ellipse(g, gx, gy - 8.8, 2.8, 0.8, '#f5f8ff');
+    });
+    stoneWall(0, 150, 320, 14, '#4a4752', 77);
+    rect(g, 0, 148.6, W, 1.6, '#f5f8ff');
+    rect(g, 20, 132, 3, 32, '#5a3d28', 0.4); rect(g, 47, 132, 3, 32, '#5a3d28', 0.4);
+    poly(g, [[15, 133], [55, 133], [35, 118]]); fs(g, '#3a4058', 0.5);
+    g.strokeStyle = '#5a3d28'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(21, 133); g.lineTo(35, 122); g.lineTo(49, 133); g.stroke();
+    g.beginPath(); g.moveTo(15, 133); g.lineTo(35, 117); g.lineTo(55, 133); g.lineWidth = 1; g.strokeStyle = '#f5f8ff'; g.stroke();
+    rect(g, 23, 140, 24, 22, '#6b4a30', 0.4); for (var gb = 0; gb < 4; gb++) rect(g, 25 + gb * 6, 141, 1, 20, '#4a3020');
+    for (var s = 0; s < 4; s++) { rrect(g, 268 + s * 5, 160 - s * 4, 14, 2.6, 0.6, '#5a5f6e', 0.4); ellipse(g, 275 + s * 5, 159.6 - s * 4, 6, 0.6, '#f5f8ff'); }
+    g.fillStyle = vgrad(g, 164, 180, '#a3aecb', '#bfc8e0'); g.fillRect(0, 164, W, 16);
+    if (era === 'today') {
+      rect(g, 66, 150, 14, 4, '#7a7a84', 0.4); rect(g, 70, 132, 6, 18, '#8a8a92', 0.4); rect(g, 71, 126, 4, 6, '#8a8a92', 0.35); ellipse(g, 73, 125.6, 2.4, 0.6, '#f5f8ff');
+    }
+  }
+
+  function station1879() {
+    sky();
+    mountain(100, 52, 0.018, 1, '#39417a', '#262d5a', 74, 1);
+    treeline();
+    rect(g, 0, 112, W, 6, '#5a5048');
+    g.strokeStyle = '#a8a4a0'; g.lineWidth = 0.7; g.beginPath(); g.moveTo(0, 113.5); g.lineTo(W, 113.5); g.moveTo(0, 116.5); g.lineTo(W, 116.5); g.stroke();
+    poly(g, [[0, 118], [W, 118], [W, 140], [0, 140]]); fs(g, '#b8b2a6', 0.5); rect(g, 0, 117, W, 1.5, '#e8e2d6'); rect(g, 0, 139, W, 1.5, '#e8e2d6');
+    rect(g, 110, 92, 80, 30, '#6e6a72', 0.5);
+    var st = rng(31); for (var i = 0; i < 60; i++) rrect(g, 111 + st() * 76, 93 + st() * 27, 5, 2.6, 0.8, st() < 0.5 ? '#5e5a66' : '#7d7984');
+    poly(g, [[100, 93], [200, 93], [186, 76], [114, 76]]); fs(g, '#3a4058', 0.5); snowCap(113, 187, 75, 78, 51);
+    rect(g, 146, 60, 8, 18, '#5e5a66', 0.4); rrect(g, 145, 58.6, 10, 2.4, 1, '#f5f8ff', 0.3);
+    win(122, 100, 10, 10, true); win(168, 100, 10, 10, true); door(144, 102, 12, 20, '#3a2a22');
+    rrect(g, 128, 84, 44, 7, 1, '#2a2a30', 0.4); g.fillStyle = '#e8dcc0'; g.font = '700 4px Georgia, serif'; g.textAlign = 'center'; g.fillText('DOLWYDDELAN', 150, 89);
+    [70, 230].forEach(function (lx) { rect(g, lx, 110, 1.4, 22, '#262a40'); poly(g, [[lx - 2, 110], [lx + 3.4, 110], [lx + 2.6, 105], [lx - 1.2, 105]]); fs(g, '#ffe3a0', 0.35); glow(g, lx + 0.7, 107.5, 8, '255,210,130', 0.35); });
+    rect(g, 0, 140, W, 14, '#5a5048');
+    g.strokeStyle = '#2a2420'; g.lineWidth = 0.9; for (var sl = 0; sl < W; sl += 6) { g.beginPath(); g.moveTo(sl, 142); g.lineTo(sl + 2, 153); g.stroke(); }
+    g.strokeStyle = '#a8a4a0'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(0, 144); g.lineTo(W, 144); g.moveTo(0, 150); g.lineTo(W, 150); g.stroke();
+    g.fillStyle = vgrad(g, 154, 180, '#dfe7f6', '#f1f5fd'); g.fillRect(0, 154, W, 26);
+  }
+  function station1879People() {
+    person(96, 136, { coat: '#1f2a4a', hat: 'cap', hatCol: '#1f2a4a', beard: '#6a5a4a', waistcoat: '#c9a24a' });
+    person(206, 136, { coat: '#3a3a44', hat: 'top', beard: '#4a3a2a' });
+    person(222, 136, { coat: '#44403a', hat: 'top', hair: '#2a2a2a' });
+  }
+  function trainAt(x) {
+    g.save(); g.translate(x, 32);
+    rrect(g, 0, 112, 42, 20, 2, '#2a3a2a', 0.5);
+    rect(g, 30, 100, 14, 32, '#1f2a1f', 0.5); rect(g, 33, 103, 8, 7, '#ffe7a3', 0.3);
+    rect(g, 6, 102, 5, 10, '#1f2a1f', 0.4); rrect(g, 4, 100, 9, 2.4, 1, '#c9a24a', 0.3);
+    circle(g, 2, 122, 1.8, '#ffe7a3');
+    [10, 22, 34].forEach(function (wx) { circle(g, wx, 133, 4.4, '#7a1f1f', 0.45); circle(g, wx, 133, 1.4, '#c9a24a'); });
+    rrect(g, 48, 108, 52, 24, 2, '#6a2a2a', 0.5); for (var wn = 0; wn < 4; wn++) rrect(g, 52 + wn * 12, 112, 8, 8, 1, '#ffe7a3', 0.3);
+    [58, 90].forEach(function (wx) { circle(g, wx, 133, 3.6, '#2a2420', 0.4); });
+    g.restore();
+  }
+
+  function pin(x, y, label, col, dim) {
+    g.globalAlpha = dim ? 0.45 : 1;
+    g.beginPath(); g.moveTo(x, y); g.bezierCurveTo(x - 5, y - 6, x - 5, y - 12, x, y - 12); g.bezierCurveTo(x + 5, y - 12, x + 5, y - 6, x, y); g.closePath(); fs(g, col, 0.5);
+    circle(g, x, y - 8.2, 1.6, '#fff');
+    g.font = '700 5px Grandstander, "Trebuchet MS", sans-serif'; g.textAlign = 'left';
+    var tw = g.measureText(label).width;
+    rrect(g, x + 5, y - 13, tw + 5, 7, 3, 'rgba(255,255,255,0.92)', 0.35);
+    g.fillStyle = INK; g.fillText(label, x + 7.5, y - 7.8);
+    g.globalAlpha = 1;
+  }
+
+  function villageMap(era) {
+    g.fillStyle = vgrad(g, 0, 180, '#e6ecf7', '#d6deef'); g.fillRect(0, 0, W, H);
+    var rs = rng(5);
+    for (var i = 0; i < 120; i++) { g.globalAlpha = 0.5; circle(g, rs() * W, rs() * H, 0.4, '#fff'); }
+    g.globalAlpha = 1;
+    g.beginPath(); g.moveTo(120, 20); g.lineTo(250, 0); g.lineTo(255, 120); g.lineTo(190, 150); g.lineTo(150, 100); g.closePath(); fs(g, '#e9f0e4', 0.4);
+    for (var k = 0; k < 30; k++) { g.strokeStyle = '#9fb49a'; g.lineWidth = 0.4; var gx = 150 + rs() * 90, gy = 30 + rs() * 90; g.beginPath(); g.moveTo(gx, gy); g.lineTo(gx - 0.8, gy - 1.6); g.moveTo(gx, gy); g.lineTo(gx + 0.8, gy - 1.6); g.stroke(); }
+    g.beginPath(); g.moveTo(300, 0); g.quadraticCurveTo(250, 60, 240, 110); g.quadraticCurveTo(230, 150, 190, 160); g.quadraticCurveTo(120, 170, 60, 180);
+    g.lineWidth = 6; g.strokeStyle = '#8fb3d9'; g.stroke(); g.lineWidth = 1.2; g.strokeStyle = '#c9dcf0'; g.stroke();
+    g.lineWidth = 4; g.strokeStyle = '#b7bccb';
+    g.beginPath(); g.moveTo(0, 46); g.lineTo(60, 34); g.lineTo(140, 18); g.lineTo(200, 6); g.stroke();
+    g.beginPath(); g.moveTo(66, 38); g.lineTo(110, 70); g.lineTo(140, 96); g.lineTo(172, 132); g.lineTo(196, 152); g.lineTo(214, 154); g.lineTo(240, 160); g.lineTo(290, 166); g.stroke();
+    g.beginPath(); g.moveTo(48, 50); g.lineTo(32, 72); g.lineTo(20, 90); g.stroke();
+    g.fillStyle = '#6b7088'; g.font = '600 4px Inter, sans-serif'; g.textAlign = 'left';
+    g.fillText('A470', 14, 40); g.fillText('Bridge Street', 128, 118); g.fillText('Maes-y-Llan', 4, 86); g.fillText('Afon Lledr', 246, 70);
+    rrect(g, 190, 148, 12, 8, 1, '#8a8a92', 0.4);
+    if (era !== 'none') {
+      [[54, 30], [78, 44], [98, 60], [118, 76], [40, 56], [30, 66]].forEach(function (h) { rrect(g, h[0], h[1], 9, 6, 1, '#c9c4d6', 0.35); poly(g, [[h[0] - 1, h[1]], [h[0] + 10, h[1]], [h[0] + 4.5, h[1] - 3]]); fs(g, '#4a5173', 0.3); });
+      rrect(g, 100, 46, 12, 9, 1, '#c9c4b5', 0.35);
+      g.fillStyle = '#6b7088'; g.fillText('Bethel Chapel', 100, 44);
+    }
+    if (era === 'today') { rrect(g, 218, 140, 22, 9, 1, '#ece8dc', 0.4); }
+    rect(g, 130, 84, 16, 10, '#ece8dc', 0.4); poly(g, [[129, 84], [147, 84], [138, 79]]); fs(g, '#5d6878', 0.35);
+    g.strokeStyle = '#6a7088'; g.lineWidth = 0.5; g.setLineDash([1.5, 1.5]); g.strokeRect(1, 1, W - 2, H - 2); g.setLineDash([]);
+    g.font = '700 7px Grandstander, sans-serif'; g.fillStyle = INK; g.textAlign = 'right'; g.fillText(era === 'none' ? 'Dolwyddelan?' : era === '1870' ? 'Dolwyddelan, 1870s' : 'Dolwyddelan', 314, 174);
+  }
+
+  function valleyMap() {
+    g.fillStyle = vgrad(g, 0, 180, '#e6ecf7', '#d6deef'); g.fillRect(0, 0, W, H);
+    for (var m = 0; m < 7; m++) { var mx = 20 + m * 48; poly(g, [[mx - 30, 60 + (m % 2) * 10], [mx, 18 + (m % 3) * 6], [mx + 30, 60 + (m % 2) * 10]]); fs(g, '#c9d0e4', 0.35); poly(g, [[mx - 8, 28 + (m % 3) * 6], [mx, 18 + (m % 3) * 6], [mx + 8, 28 + (m % 3) * 6]]); fs(g, '#fff'); }
+    for (var n = 0; n < 7; n++) { var nx = 0 + n * 52; poly(g, [[nx - 30, 180], [nx, 128 + (n % 2) * 8], [nx + 30, 180]]); fs(g, '#cdd5e8', 0.35); }
+    g.beginPath(); g.moveTo(0, 140); g.quadraticCurveTo(90, 132, 150, 110); g.quadraticCurveTo(220, 80, 320, 66); g.lineWidth = 5; g.strokeStyle = '#8fb3d9'; g.stroke();
+    g.beginPath(); g.moveTo(0, 126); g.quadraticCurveTo(90, 120, 150, 98); g.quadraticCurveTo(220, 70, 320, 56); g.lineWidth = 3; g.strokeStyle = '#b7bccb'; g.stroke();
+    g.fillStyle = '#6b7088'; g.font = '600 4px Inter, sans-serif'; g.textAlign = 'left'; g.fillText('A470', 40, 120); g.fillText('Afon Lledr', 200, 92);
+    g.font = '700 7px Grandstander, sans-serif'; g.fillStyle = INK; g.textAlign = 'right'; g.fillText('Dyffryn Lledr · the Lledr valley', 314, 174);
+  }
+  function pub1930() {
+    g.save(); g.translate(138, 0);
+    var wall = '#d3d1c9';
+    rect(g, 18, 34, 9, 14, '#bdb8aa', 0.45); rect(g, 17.4, 32, 10.2, 2.6, '#3a3a40'); ellipse(g, 22.5, 31.8, 5.2, 1, '#f5f8ff');
+    rect(g, 83, 34, 9, 14, '#bdb8aa', 0.45); rect(g, 82.4, 32, 10.2, 2.6, '#3a3a40'); ellipse(g, 87.5, 31.8, 5.2, 1, '#f5f8ff');
+    poly(g, [[2, 76], [108, 76], [99, 46], [11, 46]]); fs(g, vgrad(g, 46, 76, '#4a5173', '#30365a'), 0.6);
+    snowCap(10, 100, 45, 49, 3);
+    rrect(g, 13, 53, 34, 10, 1, '#26262e', 0.5); rrect(g, 66, 58, 28, 9, 1, '#26262e', 0.5);
+    g.fillStyle = '#f2f0e6'; g.font = '700 6px Georgia, serif'; g.textAlign = 'center'; g.fillText('GWYDYR', 30, 60.4); g.font = '700 5.4px Georgia, serif'; g.fillText('HOTEL', 80, 64.8);
+    rect(g, 6, 75, 98, 65, wall);
+    var st = rng(19); g.save(); g.beginPath(); g.rect(6, 75, 98, 65); g.clip();
+    for (var i = 0; i < 260; i++) { g.globalAlpha = 0.45; circle(g, 6 + st() * 98, 75 + st() * 65, 0.35, st() < 0.5 ? '#b8b6ae' : '#e6e4dc'); }
+    g.globalAlpha = 1; g.restore();
+    g.beginPath(); g.rect(6, 75, 98, 65); g.lineWidth = 0.6; g.strokeStyle = INK; g.stroke();
+    rect(g, 6, 74, 98, 2.4, '#e8e6de', 0.3); rect(g, 6, 111, 98, 2, '#e8e6de', 0.3); rect(g, 6, 134, 98, 6, '#8a8a90', 0.4);
+    rect(g, 6, 75, 3, 65, '#e8e6de'); rect(g, 101, 75, 3, 65, '#e8e6de');
+    poly(g, [[43, 77], [67, 77], [67, 67], [55, 56], [43, 67]]); fs(g, wall);
+    g.strokeStyle = '#3a3a40'; g.lineWidth = 1.1; g.beginPath(); g.moveTo(54.9, 58); g.lineTo(54.9, 66); g.moveTo(46, 67.5); g.lineTo(54, 60); g.moveTo(64, 67.5); g.lineTo(56, 60); g.stroke();
+    g.beginPath(); g.moveTo(40.5, 69); g.lineTo(55, 55); g.lineTo(69.5, 69); g.lineWidth = 1.7; g.stroke();
+    g.beginPath(); g.moveTo(41, 67.8); g.lineTo(55, 54.1); g.lineTo(69, 67.8); g.lineWidth = 0.9; g.strokeStyle = '#f5f8ff'; g.stroke();
+    icicles(3, 41, 77, 4); icicles(69, 107, 77, 5);
+    win(20, 83, 11, 13, true); win(49.5, 70, 11, 13, true); win(79, 83, 11, 13, true);
+    win(14, 118, 19, 12, true); win(77, 118, 19, 12, true);
+    rect(g, 45, 114, 20, 26, '#e8e6de', 0.5);
+    poly(g, [[42, 115.5], [68, 115.5], [55, 104]]); fs(g, '#363c5e', 0.5);
+    g.beginPath(); g.moveTo(42.5, 114.3); g.lineTo(55, 103.2); g.lineTo(67.5, 114.3); g.lineWidth = 0.8; g.strokeStyle = '#f5f8ff'; g.stroke();
+    g.fillStyle = '#2a2a30'; g.font = '700 2.4px Georgia, serif'; g.fillText('GWYDYR', 55, 111.2); g.fillText('HOTEL', 55, 113.8);
+    rect(g, 49, 119, 12, 21, '#2a2420', 0.45);
+    barrel(40, 130, false); barrel(62, 130, false);
+    g.restore();
+  }
+  function vintageCar(x, y) {
+    ellipse(g, x + 22, y + 0.6, 24, 1.6, 'rgba(30,30,60,0.25)');
+    g.beginPath(); g.moveTo(x, y - 6); g.lineTo(x + 4, y - 12); g.lineTo(x + 30, y - 12); g.lineTo(x + 34, y - 16); g.lineTo(x + 40, y - 16); g.lineTo(x + 44, y - 8); g.lineTo(x + 44, y - 5); g.closePath(); fs(g, '#1f2a24', 0.45);
+    g.strokeStyle = '#c9ccd8'; g.lineWidth = 0.5; g.beginPath(); g.moveTo(x + 30, y - 12); g.lineTo(x + 28, y - 19); g.stroke();
+    rrect(g, x + 6, y - 15, 14, 4, 1.5, '#3a2a20', 0.3);
+    [[x + 9, y - 3], [x + 36, y - 3]].forEach(function (w) { circle(g, w[0], w[1], 3.6, '#16161c', 0.4); circle(g, w[0], w[1], 1.6, '#c9ccd8'); g.beginPath(); g.arc(w[0], w[1] - 0.4, 4.6, Math.PI, 0); g.lineWidth = 0.9; g.strokeStyle = '#1f2a24'; g.stroke(); });
+    circle(g, x + 43.5, y - 10, 1.4, '#ffe7a3', 0.3); circle(g, x - 0.6, y - 9, 2.6, '#16161c', 0.35);
+    ellipse(g, x + 20, y - 12.4, 10, 0.6, '#f5f8ff');
+  }
+  function telegraphPole(x) {
+    rect(g, x - 0.9, 34, 1.8, 116, '#5a4434', 0.35);
+    for (var k = 0; k < 2; k++) { rect(g, x - 7, 40 + k * 6, 14, 1.2, '#5a4434', 0.3); for (var c = 0; c < 4; c++) circle(g, x - 6 + c * 4, 39.6 + k * 6, 0.6, '#e8e8f0'); }
+    g.strokeStyle = 'rgba(30,30,40,0.6)'; g.lineWidth = 0.25;
+    for (var w = 0; w < 4; w++) { g.beginPath(); g.moveTo(x - 6 + w * 4, 40); g.quadraticCurveTo(x - 60, 52, x - 130, 44 + w); g.stroke(); }
+  }
+  /* ---------- Gethin's cutscene ---------- */
+  function innOutside() {
+    sky();
+    mountain(100, 52, 0.018, 1, '#39417a', '#262d5a', 74, 1);
+    g.fillStyle = vgrad(g, 70, 140, '#2c3a52', '#1e2a3e'); g.fillRect(0, 96, W, 44);
+    for (var a = 0; a < 3; a++) { var ax = 10 + a * 34; g.beginPath(); g.moveTo(ax, 70); g.lineTo(ax + 34, 70); g.lineTo(ax + 34, 120); g.lineTo(ax + 30, 120); g.arc(ax + 17, 96, 13, 0, Math.PI, true); g.lineTo(ax + 4, 120); g.lineTo(ax, 120); g.closePath(); fs(g, '#6e6a72', 0.4); }
+    rect(g, 10, 66, 102, 5, '#6e6a72', 0.4);
+    g.fillStyle = vgrad(g, 130, 152, '#dfe7f6', '#cdd6ec'); g.fillRect(0, 128, W, 24);
+    rect(g, 120, 84, 130, 56, '#8a8070', 0.6);
+    var st = rng(93); g.save(); g.beginPath(); g.rect(120, 84, 130, 56); g.clip();
+    for (var i = 0; i < 110; i++) rrect(g, 120 + st() * 128, 84 + st() * 54, 6, 3, 1, st() < 0.5 ? '#7a7060' : '#9a8f7c');
+    g.restore();
+    poly(g, [[114, 85], [256, 85], [248, 66], [122, 66]]); fs(g, vgrad(g, 66, 85, '#4a5173', '#30365a'), 0.6);
+    snowCap(121, 249, 65, 68.5, 94); chimney(136, 54, 7, 12); chimney(232, 54, 7, 12);
+    win(132, 96, 12, 12, true); win(228, 96, 12, 12, true); win(132, 118, 12, 12, true);
+    rect(g, 168, 112, 18, 28, '#2a1e16', 0.5);
+    g.strokeStyle = '#20232f'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(196, 90); g.lineTo(238, 90); g.stroke();
+    g.lineWidth = 0.4; g.beginPath(); g.moveTo(212, 90); g.lineTo(212, 94); g.moveTo(232, 90); g.lineTo(232, 94); g.stroke();
+    g.fillStyle = vgrad(g, 150, 180, '#3a5a7a', '#5a7a9a'); g.fillRect(0, 152, W, 28);
+    g.strokeStyle = 'rgba(255,255,255,0.35)'; g.lineWidth = 0.5;
+    for (var r = 0; r < 10; r++) { g.beginPath(); g.moveTo(r * 34, 160 + (r % 3) * 5); g.lineTo(r * 34 + 16, 160 + (r % 3) * 5); g.stroke(); }
+    rect(g, 0, 150, W, 2, '#f5f8ff');
+  }
+
+  var SIGN = [
+    { dx: 0, dy: 0, kind: 'OLD' }, { dx: 12, dy: 0, kind: 'FISH' },
+    { dx: 0, dy: 6, kind: 'fish' }, { dx: 12, dy: 6, kind: 'star' }
+  ];
+  function signPiece(p, x, y, rot) {
+    g.save(); g.translate(x + 6, y + 3); g.rotate(rot || 0); g.translate(-6, -3);
+    rect(g, 0, 0, 12, 6, '#7a5030', 0.35);
+    g.strokeStyle = '#d6b25e'; g.lineWidth = 0.35; g.strokeRect(0.6, 0.6, 10.8, 4.8);
+    if (p.kind === 'OLD' || p.kind === 'FISH') { g.fillStyle = '#f2e6c8'; g.font = '700 3.2px Georgia, serif'; g.textAlign = 'center'; g.fillText(p.kind, 6, 4.2); }
+    if (p.kind === 'fish') { ellipse(g, 5.5, 3, 3.4, 1.5, '#c9d6d0', 0.25); poly(g, [[8.6, 3], [10.6, 1.6], [10.6, 4.4]]); fs(g, '#c9d6d0', 0.25); circle(g, 3.4, 2.7, 0.35, INK); }
+    if (p.kind === 'star') starfish(g, 6, 3.1, 2.6);
+    g.restore();
+  }
+
+  var cut = null;
+  function bubble(x, y, text) {
+    g.font = '700 5px Grandstander, "Trebuchet MS", sans-serif'; g.textAlign = 'center';
+    var tw = g.measureText(text).width + 8;
+    rrect(g, x - tw / 2, y - 11, tw, 9, 3, '#ffffff', 0.45);
+    poly(g, [[x - 2, y - 2.3], [x + 2, y - 2.3], [x, y + 1.5]]); fs(g, '#ffffff');
+    g.fillStyle = INK; g.fillText(text, x, y - 4.8);
+  }
+  function lineTo(who, text) { $('speaker').textContent = who; $('line').textContent = text; $('more').textContent = ''; }
+
+  function playCutscene(done) {
+    busy = true; setScene('innOutside');
+    cut = { t0: performance.now(), done: done, beat: -1,
+      pieces: SIGN.map(function (p, i) { return { p: p, x: 210 + p.dx, y: 94 + p.dy, rot: 0, tx: 236 + i * 18, ty: 162 + (i % 2) * 6 }; }) };
+  }
+  var BEATS = [
+    [0, 'Gethin Jones', 'Right. Let us see about these loyal men of mine.'],
+    [2600, 'Gethin Jones', 'INNKEEPER! Out here, now!'],
+    [3600, 'Innkeeper', 'Mr Jones… lovely evening for it…'],
+    [4400, 'Gethin Jones', 'Back to the bridge, the lot of you!'],
+    [5600, 'Gethin Jones', 'Your licence is revoked, sir. This inn is closed!'],
+    [7000, '', '*STAMP* *STAMP* *CRUNCH*'],
+    [8200, '', 'Gethin flings the pieces into the Afon Lledr.'],
+    [10000, 'Innkeeper', 'My sign…']
+  ];
+  function drawCut(now) {
+    var t = reduce ? 12000 : now - cut.t0;
+    for (var b = BEATS.length - 1; b >= 0; b--) if (t >= BEATS[b][0]) { if (cut.beat !== b) { cut.beat = b; lineTo(BEATS[b][1], BEATS[b][2]); } break; }
+    var gx = Math.min(200, -12 + t / 2400 * 212), walking = t < 2400;
+    var gy = 140 - (walking ? Math.abs(Math.sin(t / 120)) * 1.2 : 0);
+    if (t > 6400 && t < 7600) gy = 140 - Math.abs(Math.sin((t - 6400) / 150)) * 4;
+    if (t > 3300) person(177, 140, { coat: '#5a4a3a', apron: '#e8e2d6', hair: '#6a5040', s: 0.92 });
+    if (t > 4400 && t < 7600) {
+      var wx = 177 + (t - 4400) / 3200 * 180;
+      person(wx, 140 - Math.abs(Math.sin(t / 90)) * 1.5, { coat: '#5a4a3a', hat: 'cap', hatCol: '#3a3028' });
+      person(wx + 14, 140 - Math.abs(Math.cos(t / 90)) * 1.5, { coat: '#4a4a3a', hat: 'cap', hatCol: '#2a2a28', beard: '#5a4a3a' });
+    }
+    person(gx, gy, { coat: '#2a2a33', hat: 'top', beard: '#5a4a3a', waistcoat: '#8a3a2a', armUp: t > 5800 && t < 6500 });
+    cut.pieces.forEach(function (pc, i) {
+      var x = pc.x, y = pc.y, rot = 0;
+      if (t >= 6300 && t < 6900) { var k = (t - 6300) / 600; y = 94 + pc.p.dy + k * (132 - 94); rot = k * 0.4; }
+      else if (t >= 6900 && t < 8200) { var spread = t > 7300 ? 1 : 0; y = 132 + pc.p.dy * 0.3; x = 210 + pc.p.dx + spread * (i - 1.5) * 4; rot = 0.4 + spread * (i - 1.5) * 0.3; }
+      else if (t >= 8200) {
+        var k2 = Math.min(1, (t - 8200 - i * 200) / 1000); if (k2 < 0) k2 = 0;
+        var sx = 210 + pc.p.dx + (i - 1.5) * 4, sy = 132;
+        x = sx + (pc.tx - sx) * k2; y = sy + (pc.ty - sy) * k2 - Math.sin(k2 * Math.PI) * 30; rot = 0.4 + k2 * 6 * (i % 2 ? 1 : -1);
+        if (k2 >= 1) { y = pc.ty + Math.sin(t / 300 + i) * 0.8; rot = Math.sin(t / 400 + i) * 0.3; if (t - 8200 - i * 200 < 1500) { ctx.globalAlpha = 0.6; circle(ctx, pc.tx + 6, pc.ty + 3, 3 + (t - 9200 - i * 200) / 200, 'rgba(255,255,255,0.5)'); ctx.globalAlpha = 1; } }
+      }
+      signPiece(pc.p, x, y, rot);
+    });
+    if (t > 2600 && t < 3500) bubble(gx, 110, 'INNKEEPER!');
+    if (t > 5600 && t < 6300) bubble(gx, 110, 'CLOSED!');
+    if (t > 10000 && t < 11800) bubble(177, 112, 'My sign…');
+    if (t > 12000 && cut) { var d = cut.done; cut = null; busy = false; d(); }
+  }
+  /* ---------- game state ---------- */
+  var state;
+  function freshState() {
+    return { act: 1, scene: 'square', inv: [], sel: null, metUrien: false, pint: false, sheepPenned: false, jarGiven: false, sawChurch: false,
+      engineRide: false, metGethin: false, slate: false, innkeeperBusy: false, innClosed: false, boathook: false, starfishPiece: false,
+      starMade: false, starHidden: false, trainArrived: false, flaskGot: false, crowbar: false, star: false, metResident: false,
+      turkey: false, power: false, starOn: false, finale: false, era: 'today', lit: false };
+  }
+
+  var ITEMS = {
+    pint: { name: "Pint of Will's cider", drink: true, look: "Will's Christmas batch. It smells of apples and bad decisions." },
+    jar: { name: 'Stone jar of cider', drink: true, look: "The farmer's homemade cider. Possibly older than the farmer." },
+    slate: { name: 'Tally slate', look: "Every worker's drinking tab, in chalk. There are a lot of marks." },
+    boathook: { name: 'Boathook', look: 'A long pole with a hook on the end.' },
+    starfishPiece: { name: 'Starfish sign piece', look: "A piece of the Old Fish Inn sign. It's a starfish. Nearly a star." },
+    oldStar: { name: 'Gold starfish star', look: 'Painted gold on a longhouse doorstep. It needs hiding somewhere that will last.' },
+    lastCider: { name: "Innkeeper's last cider", drink: true, look: '"No use to me now." Strong enough to strip varnish.' },
+    flask: { name: "Jon R's flask", drink: true, look: "The Jons' celebration flask. It's definitely not tea." },
+    crowbar: { name: "Big Chris's crowbar", look: 'Heavy, cold, and very good at lifting things.' },
+    star: { name: 'The starfish star', look: '150 years under a step, and still shining.' },
+    turkey: { name: 'Christmas turkey', look: 'Collected from Llanrwst by rail replacement bus. It has had a journey.' }
+  };
+
+  var SCENES = {
+    square: { label: 'Y Sgwâr · The Square', outdoor: true, look: '', draw: function () { square('today'); } },
+    pub: { label: 'Y Gwydyr · inside', outdoor: false, look: '', draw: pubInterior },
+    meadow: { label: 'The meadow · no village', outdoor: true, look: '', draw: meadowScene },
+    church: { label: "St Gwyddelan's church", outdoor: true, look: function () { return state.act === 3 ? 'past' : ''; }, draw: function () { churchScene(state.act === 2 ? 'none' : state.act === 3 ? '1870' : 'today'); } },
+    inn: { label: 'The Old Fish Inn · 1870s', outdoor: false, look: 'past', draw: function () { oldInn(state.innClosed); } },
+    viaduct: { label: 'The viaduct works · 1870s', outdoor: true, look: 'past', draw: viaductScene },
+    innOutside: { label: 'Outside the Old Fish Inn · 1870s', outdoor: true, look: 'past', draw: innOutside },
+    square1930: { label: 'The square · 1930s', outdoor: true, look: 'mid', draw: function () { square('1930'); } },
+    square1870: { label: 'The square · 1870s', outdoor: true, look: 'past', draw: function () { square('1870'); } },
+    station1879: { label: 'Dolwyddelan station · 1879', outdoor: true, look: 'past', draw: station1879 },
+    station: { label: 'Gorsaf Dolwyddelan · today', outdoor: true, look: '', draw: stationToday },
+    villagemap: { label: 'Map · the village', outdoor: false, look: function () { return state.act === 3 ? 'past' : ''; }, draw: function () { villageMap(mapEra()); } },
+    valleymap: { label: 'Map · the valley', outdoor: false, look: function () { return state.act === 3 ? 'past' : ''; }, draw: valleyMap }
+  };
+  function mapEra() { return state.act === 2 ? 'none' : state.act === 3 ? '1870' : 'today'; }
+
+  /* ---------- UI plumbing ---------- */
+  var $ = function (id) { return document.getElementById(id); };
+  var queue = [], afterQueue = null, showSpots = false, busy = false, lastScene = 'square';
+
+  function say(lines, then) { queue = lines.slice(); afterQueue = then || null; $('choices').innerHTML = ''; next(); }
+  function next() {
+    if (!queue.length) { var f = afterQueue; afterQueue = null; $('more').textContent = ''; if (f) f(); updateGoal(); return; }
+    var l = queue.shift();
+    $('speaker').textContent = l[0]; $('line').textContent = l[1];
+    $('more').textContent = queue.length || afterQueue ? 'Tap to continue' : '';
+    if (!queue.length && !afterQueue) updateGoal();
+  }
+  function choose(opts) {
+    var box = $('choices'); box.innerHTML = ''; $('more').textContent = '';
+    opts.forEach(function (o) {
+      var el;
+      if (o.href) { el = document.createElement('a'); el.href = o.href; el.target = '_blank'; el.rel = 'noopener'; el.className = 'linkbtn'; el.textContent = o.t; }
+      else { el = document.createElement('button'); el.textContent = o.t; el.addEventListener('click', function (e) { e.stopPropagation(); box.innerHTML = ''; o.f(); }); }
+      box.appendChild(el);
+    });
+  }
+  function talking() { return queue.length > 0 || !!afterQueue || $('choices').children.length > 0; }
+  function give(id) { if (state.inv.indexOf(id) < 0) state.inv.push(id); renderInv(); }
+  function take(id) { state.inv = state.inv.filter(function (i) { return i !== id; }); if (state.sel === id) state.sel = null; renderInv(); }
+  function has(id) { return state.inv.indexOf(id) >= 0; }
+
+  function renderInv() {
+    var box = $('inv'); box.innerHTML = '<span class="inv-label">Pocket</span>';
+    if (!state.inv.length) { var e = document.createElement('span'); e.className = 'inv-empty'; e.textContent = 'Nothing yet'; box.appendChild(e); }
+    state.inv.forEach(function (id) {
+      var b = document.createElement('button'); b.textContent = ITEMS[id].name;
+      if (state.sel === id) b.className = 'sel';
+      b.addEventListener('click', function () { tapItem(id); });
+      box.appendChild(b);
+    });
+    status(); updateGoal();
+  }
+  function status(msg) {
+    if (msg) { $('status').innerHTML = msg; return; }
+    $('status').innerHTML = state.sel ? 'Use <b>' + ITEMS[state.sel].name + '</b> on… (tap something, or tap the item again to put it away)' : 'Tap the ground to walk, or tap something to go and look, talk or pick it up. Use the Map to get about.';
+  }
+  function tapItem(id) {
+    if (busy) return;
+    if (state.sel === id) { state.sel = null; renderInv(); return; }
+    var it = ITEMS[id];
+    if (it.drink) { say([['', it.look]], function () { choose([{ t: 'Drink it', f: function () { drink(id); } }, { t: 'Not yet', f: function () { say([['', 'Back in the pocket. Carefully.']]); } }]); }); return; }
+    state.sel = id; renderInv(); say([['', it.look]]);
+  }
+
+  /* ---------- goal tracker ---------- */
+  function goal() {
+    var s = state;
+    if (s.act === 1) return !s.metUrien ? 'Find out why the tree is dark' : !s.pint ? 'Win a pint off Will in Y Gwydyr' : 'Drink your pint';
+    if (s.act === 2) return !s.jarGiven ? 'Work out where the village has gone' : 'Drink the farmer’s cider and put history right';
+    if (s.act === 3) {
+      if (!s.engineRide) return 'Get down the valley to the viaduct';
+      if (!s.innClosed) return !s.metGethin ? 'Find Gethin Jones at the viaduct' : !s.visitedInn ? 'Find out where Gethin\u2019s workers have gone' : !s.toldGethin && !s.slate ? 'Tell Gethin where his workers are' : !s.slate ? 'Find proof to show Gethin' : 'Show Gethin the proof';
+      if (!s.starfishPiece) return 'Fish something star-shaped out of the river';
+      if (!s.starMade) return 'Get the starfish made into a star, back in the village';
+      if (!s.starHidden) return 'Hide the star somewhere that will last 150 years';
+      return "Drink the innkeeper’s last cider";
+    }
+    if (s.act === 4) return s.trainArrived ? 'Celebrate with the Jon Rs, then head home' : 'See if the railway is really here';
+    if (s.finale) return 'Nadolig Llawen!';
+    var need = []; if (!s.star) need.push('find the star'); if (!s.power) need.push('get power'); if (s.star && !s.starOn) need.push('get the star on top');
+    return 'Light the tree: ' + need.join(', ');
+  }
+  function updateGoal() { if (state) $('goal').innerHTML = '<b>Goal:</b> ' + goal(); }
+
+  /* ---------- scenes and cards ---------- */
+  function setScene(id) {
+    var prevScene = lastScene;
+    if (id !== 'villagemap' && id !== 'valleymap') lastScene = id;
+    if (id === 'inn' && state.act === 3) state.visitedInn = true;
+    var from = prevScene; state.scene = id; placePlayer(id, from);
+    var sc = SCENES[id], look = typeof sc.look === 'function' ? sc.look() : sc.look;
+    cv.classList.toggle('past', look === 'past'); cv.classList.toggle('mid', look === 'mid');
+    $('sceneName').textContent = sc.label;
+    redraw();
+  }
+  function redraw() { setup(g); g.clearRect(0, 0, W, H); SCENES[state.scene].draw(); }
+
+  function card(title, sub, mid, end, ms) {
+    var v = $('veil'); busy = true;
+    v.innerHTML = '<div><span class="card-title"></span><span class="card-sub"></span></div>';
+    v.querySelector('.card-title').textContent = title; v.querySelector('.card-sub').textContent = sub || '';
+    v.classList.add('dark'); v.classList.add('on');
+    setTimeout(function () { if (mid) mid(); }, 1000);
+    setTimeout(function () { v.classList.remove('on'); busy = false; if (end) end(); updateGoal(); }, ms || 3000);
+  }
+
+  function drink(id) {
+    take(id);
+    if (id === 'pint') {
+      say([['Will', 'Iechyd da!'], ['', 'One pint becomes three. The room starts to sway…']], function () {
+        card('The village that never was', 'Christmas Eve. Somewhere very familiar.', function () { state.act = 2; setScene('meadow'); }, function () {
+          say([['', 'You wake on a barrel in a snowy meadow, glass in hand. A sheep is staring at you.'], ['You', "Where's the pub? Where's… everything?"], ['', 'Just fields, a few cottages, Moel Siabod… and the old church, exactly where it should be.']]);
+        });
+      });
+    } else if (id === 'jar') {
+      say([['', 'Apples, woodsmoke and regret.']], function () {
+        card('Dolwyddelan, 1870s', 'The viaduct is being built. Somewhere down the valley, its workers are at the pub.', function () { state.act = 3; setScene('square1870'); }, function () {
+          say([['', "You come round outside the Gwydyr Arms. There's a longhouse where the terrace should be, and a steam traction engine hissing by the road."], ['You', "The viaduct's miles down the valley. I'll need a lift."]]);
+        });
+      });
+    } else if (id === 'lastCider') {
+      if (!s_ok()) { give('lastCider'); say([['You', 'Not yet. The star needs hiding somewhere safe first.']]); return; }
+      say([['', 'Strong enough to strip varnish.']], function () {
+        card('Opening day, 1879', 'Dolwyddelan station. Bunting, a brass band, and a very important timetable.', function () { state.act = 4; state.trainArrived = false; trainX = 340; setScene('station1879'); }, function () {
+          say([['Stationmaster', 'First train due at 11:52. Precisely.']]);
+        });
+      });
+    } else if (id === 'flask') {
+      say([['Jon R', 'Steady!'], ['Jon R', 'Steady!']], montage);
+    }
+  }
+  function veil(text, dark, ms, mid, end) { card(text, '', mid, end, ms); }
+  function s_ok() { return state.starHidden; }
+
+  function montage() {
+    var v = $('veil'); busy = true; state.act = 5; state.montage = true;
+    var steps = [['1870s', 'The railway arrives, and the village begins to grow around it.', 'square1870'],
+      ['1930s', 'The Gwydyr Hotel gets its signs on the roof. A motor car pulls up in the square.', 'square1930'],
+      ['Christmas Eve, today', 'Y Gwydyr. The terrace. The square. Home.', 'square']];
+    var i = 0;
+    (function step() {
+      var st = steps[i];
+      setScene(st[2]);
+      v.innerHTML = '<div><span class="card-title"></span></div>';
+      v.querySelector('.card-title').textContent = st[0];
+      v.classList.add('dark'); v.classList.add('on');
+      $('speaker').textContent = st[0]; $('line').textContent = ''; $('more').textContent = ''; $('choices').innerHTML = '';
+      setTimeout(function () { v.classList.remove('on'); $('line').textContent = st[1]; }, 1400);
+      i++;
+      if (i < steps.length) setTimeout(step, 6000);
+      else setTimeout(function () {
+        state.montage = false; busy = false; setScene('pub'); updateGoal();
+        say([['Will', 'You alright? You dozed off at the bar.'], ['Urien', 'Still no star, still no power. Siôn Corn will fly straight past.'], ['You', 'Not this year. I know exactly where there\u2019s a star.']]);
+      }, 6000);
+    })();
+  }
+
+  /* ---------- hotspots ---------- */
+  function spot(x, y, w, h, name, act, use, exit) { return { x: x, y: y, w: w, h: h, name: name, act: act, use: use, exit: exit }; }
+  function exitSpot(x, y, name, act) { return spot(x, y, 4 + name.length * 3.1, 9, name, act, null, true); }
+  function nope() { say([['You', "That doesn't seem to work."]]); }
+  function pinSpot(x, y, label, act, dim) { var sp = spot(x - 6, y - 14, 14 + label.length * 2.8, 16, label, act); sp.pin = { x: x, y: y, dim: dim }; return sp; }
+
+  function spots() {
+    var s = state, L = [];
+    if (s.scene === 'square') {
+      L.push(spot(183, 102, 22, 38, 'Y Gwydyr', function () {
+        if (s.act === 1 && !s.metUrien) { say([['You', 'Let me look at that tree first.']]); return; }
+        setScene('pub');
+      }));
+      L.push(spot(254, 80, 64, 78, 'The Christmas tree', function () {
+        if (s.act === 1) { s.metUrien = true; say([['Urien', 'We moved the tree this year to sort the power out.'], ['Urien', "Didn't sort the power out. And we've no star. Siôn Corn will fly straight past us."], ['Urien', 'Come in and warm up. Will has opened his Christmas cider.']]); return; }
+        if (!s.star || !s.power) say([['You', 'It needs ' + (!s.star && !s.power ? 'a star and some power.' : !s.star ? 'a star.' : 'power.')]]);
+        else if (!s.starOn) say([['You', "Far too high to reach. Who's got wings?"]]);
+      }, function (it) { if (it === 'star') say([['You', 'Far too high to reach. I need something with wings.']]); else nope(); }));
+      L.push(spot(116, 108, 16, 28, 'End terrace house', function () {
+        if (s.act < 5) { say([['Terrace resident', "Not now, love, I'm wrapping presents!"]]); return; }
+        if (s.power) { say([['Terrace resident', 'Mind that lead on your way across!']]); return; }
+        if (!s.metResident) { s.metResident = true; say([['You', 'Could the tree run off your outside socket?'], ['Terrace resident', "Across the whole junction? Go on. But fetch my turkey from the butcher's in Llanrwst first."], ['Terrace resident', 'Train goes from the station. In theory.']]); return; }
+        say([['Terrace resident', 'Turkey first, cariad. Llanrwst.']]);
+      }, function (it) {
+        if (it === 'turkey') { take('turkey'); s.power = true; redraw(); say([['Terrace resident', 'My turkey! You star.'], ['', 'An extension lead goes from the socket, down the bank and right across the junction to the tree.']], checkFinale); }
+        else nope();
+      }));
+      L.push(spot(245, 94, 15, 22, 'Pub sign', function () { say([['', 'The Gwydyr sign shows the castle, guarding the valley.']]); }));
+      if (s.act >= 5) {
+        L.push(spot(6, 140, 64, 34, "Big Chris's truck", function () {
+          if (s.crowbar || s.star) { say([['Big Chris', 'Need anything shifting, give us a shout.']]); return; }
+          s.crowbar = true; give('crowbar'); say([['You', 'Chris, have you got anything for lifting a heavy slate step?'], ['Big Chris', 'Have I got a crowbar? Course I have. Bring it back.']]);
+        }));
+        if (!s.starOn) L.push(spot(230, 112, 20, 32, 'Jason and his hawk', function () { say([['Jason', 'She wants to stretch her wings tonight.']]); }, function (it) {
+          if (it === 'star') { take('star'); s.starOn = true; redraw(); say([['Jason', 'Up you go, girl!'], ['', 'The hawk sweeps up through the snow and drops the star neatly on the top.'], ['Someone in the crowd', "That's not a star, it's a fish."], ['Urien', "It's a starfish."]], checkFinale); }
+          else nope();
+        }));
+      }
+    }
+    else if (s.scene === 'pub') {
+      L.push(exitSpot(4, 164, '← Outside to the square', function () { setScene('square'); }));
+      L.push(spot(196, 28, 38, 26, 'The TV', function () {
+        say([['', "An old programme about Gethin Jones, who built the viaduct down the valley."], ['Urien', "That's me presenting! I was ten."], ['Will', 'And me as the innkeeper whose inn gets closed down. Typecast.']], function () {
+          choose([{ t: "Urien's intro (0:30)", href: 'https://www.youtube.com/watch?v=wCFbcN3J71U&t=30' }, { t: "Will's scene (4:48)", href: 'https://www.youtube.com/watch?v=wCFbcN3J71U&t=288' }, { t: 'Carry on', f: function () { say([['', 'Back to the bar.']]); } }]);
+        });
+      }));
+      L.push(spot(164, 100, 26, 54, 'Will', function () {
+        if (s.act >= 5) { say([['Will', 'Rematch on the croc?']], function () { choose([{ t: 'Go on then', f: function () { crocGame(false, function () { say([['Will', "Beginner's luck."]]); }); } }, { t: 'Later', f: function () { say([['Will', 'Coward.']]); } }]); }); return; }
+        if (s.pint) { say([['Will', 'Get that down you!']]); return; }
+        say([['Will', 'Christmas cider? Beat me at the crocodile first. Loser buys.']], function () {
+          choose([{ t: "You're on", f: function () { crocGame(false, function () { s.pint = true; give('pint'); say([['Will', 'Bitten by my own crocodile. Here, your pint.'], ['', 'Tap the pint in your pocket to drink it.']]); }); } }, { t: 'Not yet', f: function () { say([['Will', 'Scared of a plastic crocodile?']]); } }]);
+        });
+      }));
+      L.push(spot(56, 50, 30, 50, 'Urien', function () {
+        if (s.act >= 5) { say([['Urien', 'Star and power. How hard can it be?']]); return; }
+        say([['Urien', 'Beat Will at the croc and the first one is on him.']]);
+      }));
+      L.push(spot(32, 92, 28, 14, 'Crocodile game', function () { say([['', 'The famous crocodile. Press a tooth. Pray.']]); }));
+      L.push(spot(274, 64, 38, 70, 'Jukebox', function () { say([['', 'Playing a Christmas song for the 400th time today.']]); }));
+    }
+    else if (s.scene === 'meadow') {
+      L.push(spot(78, 132, 24, 30, 'Farmer', function () {
+        if (s.sheepPenned && !s.jarGiven) { s.jarGiven = true; give('jar'); say([['Farmer', 'Diolch! You have a way with sheep. Have some of my cider. Mind, it’s strong.']]); return; }
+        if (s.jarGiven) { say([['Farmer', "Mind how you go."]]); return; }
+        say([['You', "Where's the village? The pub? The railway?"], ['Farmer', "Railway? The bridge down the valley never got finished. Gethin Jones's men drank at the Old Fish Inn instead of working."], ['You', "The programme on the pub TV! Gethin was meant to close that inn…"], ['Farmer', 'Help me pen these sheep and I’ll be grateful.']]);
+      }));
+      L.push(spot(98, 104, 46, 36, "St Gwyddelan's church", function () { setScene('church'); }));
+      L.push(spot(192, 122, 16, 24, 'Barrel', function () { say([['', "The barrel you woke up on. Right where the pub should be."]]); }));
+      L.push(spot(250, 134, 50, 16, 'Sheep pen', function () { say([['', s.sheepPenned ? 'All penned.' : 'An empty pen. The sheep have other ideas.']]); }));
+      sheepList.forEach(function (sh, i) {
+        if (sh.penned) return;
+        L.push(spot(sh.x - 6, sh.y - 4, 18, 16, i === 0 ? 'The staring sheep' : 'Sheep', function () {
+          if (i === 0) { sheepList.forEach(function (q, k) { q.tx = 262 + k * 5; q.ty = 128 + (k % 2) * 3; q.penned = true; }); s.sheepPenned = true; say([['', 'The staring sheep sighs and trots into the pen. The others follow.']]); }
+          else { sh.tx = Math.max(20, Math.min(300, sh.x + (Math.random() < 0.5 ? -30 : 30))); say([['Sheep', 'Baa.'], ['', 'It glances at the staring sheep, as if waiting for orders.']]); }
+        }));
+      });
+    }
+    else if (s.scene === 'church') {
+      var era = s.act === 2 ? 'none' : s.act === 3 ? '1870' : 'today';
+      L.push(spot(82, 40, 150, 92, "St Gwyddelan's church", function () {
+        if (era === 'none') { s.sawChurch = true; say([['', "St Gwyddelan's. Exactly the same as in your own time."], ['You', "Everything else has gone, but not this. The church never changes."]]); }
+        else if (era === '1870') say([['', "The same church. The same bellcote. 150 years from now it'll look just like this."]]);
+        else say([['', "St Gwyddelan's, quiet in the snow. Some things never change."]]);
+      }));
+      L.push(spot(14, 116, 42, 48, 'Lychgate', function () { say([['', 'The lychgate, with its little timber roof.']]); }, function (it) { if (it === 'oldStar') say([['You', 'That roof will be mended a dozen times. Somewhere more permanent.']]); else nope(); }));
+      L.push(spot(264, 146, 36, 18, 'Stile steps', function () {
+        if (era === 'today' && s.star) { say([['', 'An empty hollow under the step. 150 years of hiding, done.']]); return; }
+        say([['', 'Slate steps built into the churchyard wall. Worn smooth by a few hundred years of boots.']]);
+      }, function (it) {
+        if (it === 'oldStar' && era === '1870') { take('oldStar'); s.starHidden = true; say([['You', 'The church never changes. These steps will still be here.'], ['', 'You wrap the star in cloth and tuck it under the loose bottom step.'], ['You', 'Now, home. The innkeeper’s cider should do it.']]); }
+        else if (it === 'crowbar' && era === 'today' && !s.star) { take('crowbar'); s.star = true; give('star'); say([['', 'You lever up the bottom step. Underneath, wrapped in old cloth…'], ['', 'The starfish, painted gold. Still shining after 150 years.']]); }
+        else nope();
+      }));
+      L.push(spot(92, 128, 180, 18, 'Gravestones', function () { say([['', 'Slate headstones, names in Welsh, frosted with snow.']]); }, function (it) { if (it === 'oldStar') say([['You', "I'm not hiding it in somebody's grave."]]); else nope(); }));
+      if (era === 'today') L.push(spot(62, 120, 18, 34, 'War memorial', function () { say([['', 'The war memorial. The names of those from the village who never came home. You stop for a moment.']]); }));
+    }
+    else if (s.scene === 'square1870') {
+      L.push(spot(34, 112, 18, 30, 'Woman of the longhouse', function () {
+        if (s.starMade) { say([['Longhouse woman', 'Hide it well, cariad. Somewhere that lasts.']]); return; }
+        say([['Longhouse woman', 'Noswaith dda. A star for Christmas would be lovely, if I had anything to make one from.']]);
+      }, function (it) {
+        if (it !== 'starfishPiece') { nope(); return; }
+        take('starfishPiece'); s.starMade = true; give('oldStar');
+        say([['Longhouse woman', "A starfish! A lick of gold paint and it'll be the finest star in the valley."], ['', 'She paints it on the doorstep and hands it back.'], ['Longhouse woman', "Keep it somewhere safe. Nothing round here lasts, except the church."]]);
+      }));
+      L.push(spot(192, 128, 62, 46, 'Traction engine', function () {
+        if (!s.engineRide) { s.engineRide = true; say([['Driver', "Down to the viaduct with a load of stone. Hop on if you like."], ['', 'He looks remarkably like Big Chris.']], function () { setScene('valleymap'); say([['', 'The engine clanks off down the valley. Pick where to go.']]); }); return; }
+        setScene('valleymap');
+      }));
+      L.push(spot(144, 60, 98, 60, 'The Gwydyr Arms', function () { say([['', 'The Gwydyr Arms. Respectable, quiet, nothing like the Old Fish.']]); }));
+    }
+    else if (s.scene === 'inn') {
+      L.push(spot(56, 54, 30, 48, s.innClosed ? 'The innkeeper (sulking)' : 'The innkeeper', function () {
+        if (s.innClosed) { say([['Innkeeper', 'Closed. Licence gone. Sign in the river. Happy now?']]); return; }
+        if (s.innkeeperBusy) { say([['Innkeeper', "Hang on, the pike's jammed again…"]]); return; }
+        say([['', 'The innkeeper looks oddly like Will did as a boy.'], ['Innkeeper', 'A go on the pike? Brass gears from Birmingham, she has.']], function () {
+          choose([{ t: 'Play the pike', f: function () { crocGame(true, function () { s.innkeeperBusy = true; say([['', "The pike's jaw jams with a clank. The innkeeper climbs up and starts cranking."], ['', "He's got his back to the bar."]]); }); } }, { t: 'No thanks', f: function () { say([['Innkeeper', 'Suit yourself.']]); } }]);
+        });
+      }));
+      L.push(spot(12, 42, 34, 26, 'Tally slate', function () {
+        if (s.slate || s.innClosed) return;
+        if (!s.innkeeperBusy) { say([['Innkeeper', 'Oi! Hands off my tally slate.']]); return; }
+        s.slate = true; give('slate'); redraw(); say([['', 'While he wrestles the pike, you lift the tally slate off the wall. Every worker’s tab.']]);
+      }));
+      L.push(spot(194, 22, 68, 34, 'The mechanical pike', function () { say([['', 'A stuffed pike rebuilt with brass gears and a snapping jaw. The Victorian crocodile.']]); }));
+      if (!s.innClosed) L.push(spot(156, 100, 48, 36, 'Viaduct workers', function () { say([['Worker', "Viaduct? It'll still be there tomorrow. Another round!"]]); }));
+      L.push(exitSpot(4, 164, '← Back to the viaduct', function () { setScene('viaduct'); }));
+    }
+    else if (s.scene === 'viaduct') {
+      L.push(spot(20, 112, 22, 38, 'Gethin Jones', function () {
+        if (s.innClosed) { say([['Gethin Jones', "Back to work, the lot of them. She'll be finished by spring."]]); return; }
+        if (!s.visitedInn) { s.metGethin = true; say([['Gethin Jones', 'Half my men have vanished again! The bridge will never be finished at this rate.'], ['You', 'Where could they have gone?'], ['Gethin Jones', "If I knew that, I'd drag them back myself. Find them and I'll be grateful."]]); return; }
+        s.metGethin = true; s.toldGethin = true;
+        say([['You', "Your men are in the Old Fish Inn, next door. I've seen them."], ['Gethin Jones', 'Nonsense. My men are loyal. Bring me proof or leave me be.']]);
+      }, function (it) {
+        if (it !== 'slate') { nope(); return; }
+        take('slate');
+        say([['Gethin Jones', '…Every one of my men. Drinking on my time!'], ['You', "Hang on… this is the scene from the programme!"]], function () {
+          playCutscene(function () {
+            s.innClosed = true; give('lastCider'); setScene('viaduct');
+            say([['Innkeeper', '…Here. Have my last cider. No use to me now.'], ['', 'The workers trudge back onto the scaffolding.'], ['', 'Something star-shaped bobs past in the river.']]);
+          });
+        });
+      }));
+      if (!s.boathook) L.push(spot(110, 100, 18, 42, 'Boathook', function () { s.boathook = true; give('boathook'); redraw(); say([['', 'You borrow a boathook from the scaffolding.']]); }));
+      L.push(spot(0, 140, 320, 22, 'Afon Lledr', function () {
+        say([['', s.innClosed && !s.starfishPiece ? 'Bits of the inn sign float past. One looks like a star.' : 'The Afon Lledr, cold and fast.']]);
+      }, function (it) {
+        if (it === 'boathook' && s.innClosed && !s.starfishPiece) { s.starfishPiece = true; take('boathook'); give('starfishPiece'); redraw(); say([['You', "It's a star! …It's a fish."], ['You', "It's a starfish. That'll do."]]); }
+        else nope();
+      }));
+      L.push(exitSpot(232, 164, 'The Old Fish Inn →', function () { setScene('inn'); }));
+    }
+    else if (s.scene === 'station1879') {
+      L.push(spot(0, 108, 320, 46, 'Railway line', function () { say([['', s.trainArrived ? 'The first train, steaming gently. The viaduct must be finished.' : 'Shiny new rails, either side of the platform.']]); }));
+      L.push(spot(86, 108, 20, 30, 'Stationmaster', function () { say([['Stationmaster', s.trainArrived ? '11:52, not a second late. As it shall always be.' : 'Due at 11:52 precisely.']]); }));
+      L.push(spot(196, 108, 34, 30, 'The two Jon Rs', function () {
+        if (!s.trainArrived) { say([['Jon R', 'Due at 11:52.'], ['Jon R', 'Precisely.']]); return; }
+        if (s.flaskGot) { say([['Jon R', 'Bottoms up.'], ['Jon R', 'Bottoms up.']]); return; }
+        s.flaskGot = true; give('flask');
+        say([['Jon R', 'On time.'], ['Jon R', 'To the second.'], ['Jon R', 'This calls for a celebration.'], ['', 'They hand you a hip flask.']]);
+      }));
+    }
+    else if (s.scene === 'station') {
+      L.push(spot(182, 112, 32, 30, 'The two Jon Rs', function () {
+        if (s.turkey) { say([['Jon R', 'Bus was four minutes late.'], ['Jon R', 'Five.']]); return; }
+        if (!s.metResident) { say([['Jon R', 'Nothing due you need, I expect.'], ['Jon R', 'Expect not.']]); return; }
+        say([['Jon R', 'The 17:05 to Llanrwst.'], ['Jon R', 'Any minute now.']], function () {
+          choose([{ t: 'Wait for the train', f: busDash }, { t: 'Leave them to it', f: function () { say([['Jon R', 'Suit yourself.']]); } }]);
+        });
+      }));
+      L.push(spot(220, 82, 48, 22, 'Station sign', function () { say([['', 'Gorsaf Dolwyddelan. A request stop.']]); }));
+    }
+    else if (s.scene === 'villagemap') {
+      var e = mapEra();
+      L.push(pinSpot(66, 36, e === '1870' ? 'The square, 1870s' : 'The square & Y Gwydyr', function () {
+        if (e === 'none') { say([['', 'Nothing there. Not even the pub.']]); return; }
+        if (s.act === 4) return;
+        setScene(e === '1870' ? 'square1870' : 'square');
+      }, e === 'none'));
+      L.push(pinSpot(138, 82, "St Gwyddelan's church", function () { if (s.act === 1) { say([['You', "Later. There's a pint waiting."]]); return; } setScene('church'); }, s.act === 1));
+      L.push(pinSpot(200, 66, 'The meadow', function () { if (s.act === 2) setScene('meadow'); else say([['', s.act === 3 ? 'Haymaking is over for the year.' : 'Sheep. Lots of sheep. One of them looks at you knowingly.']]); }));
+      L.push(pinSpot(229, 140, 'The school', function () { say([['', e === 'today' ? "Ali's busy with tomorrow's dinners. (A scene for a later draft.)" : 'Not built yet.']]); }, e !== 'today'));
+      L.push(pinSpot(268, 164, 'The station', function () { if (e !== 'today') { say([['', 'No station. No railway. Yet.']]); return; } if (s.act === 1) { say([['You', "Not tonight. There's a pint with my name on it."]]); return; } setScene('station'); }, e !== 'today' || s.act === 1));
+      L.push(pinSpot(262, 22, 'Down the valley', function () {
+        if (s.act === 3 && !s.engineRide) { say([['You', "It's miles down the valley. That traction engine in the square looks like it's heading that way."]]); return; }
+        setScene('valleymap');
+      }, !(s.act === 3 && s.engineRide) && s.act !== 5));
+    }
+    else if (s.scene === 'valleymap') {
+      L.push(pinSpot(30, 128, 'The castle', function () { say([['', 'Dolwyddelan Castle on its rock. A story for another day.']]); }));
+      L.push(pinSpot(96, 118, 'Dolwyddelan', function () { setScene(s.act === 3 ? 'square1870' : 'square'); }));
+      L.push(pinSpot(186, 92, 'Pont-y-pant', function () { say([['', s.act === 3 ? 'A few farms. No station yet.' : 'Pont-y-pant. The Jon Rs could tell you its timetable from memory.']]); }));
+      L.push(pinSpot(236, 62, 'Viaduct & Old Fish Inn', function () {
+        if (s.act === 3) { setScene('viaduct'); return; }
+        say([['', 'The viaduct, finished in 1879. Trains have crossed it ever since. Mostly.']]);
+      }, s.act !== 3));
+    }
+    return L;
+  }
+
+  function checkFinale() {
+    if (state.power && state.starOn && !state.finale) {
+      state.finale = true; redraw(); sleighX = -30; updateGoal();
+      setTimeout(function () {
+        say([['', 'The lights flicker… and burst into colour.'], ['', 'High over the valley, something with bells on crosses the moon.'], ['Urien', 'Siôn Corn. He found us.']], function () { setTimeout(credits, 600); });
+      }, 400);
+    }
+  }
+  function credits() {
+    var mg = $('mg');
+    mg.innerHTML = '<h2>Nadolig Llawen!</h2><p>Boxing Day: the barrel race up Maes-y-Llan to the square, with the whole village cheering.</p><p style="font-size:14px;color:var(--muted)">Starring Urien, Nantip, Will, Ali, Big Chris, Jason (and the hawk), Pete, Liz, Edwin, the two Jon Rs and one very determined sheep.</p><div><button class="bigbtn" id="againBtn">Play again</button></div>';
+    $('overlay').hidden = false;
+    $('againBtn').addEventListener('click', function () { $('overlay').hidden = true; restart(); });
+  }
+  /* ---------- mini-games ---------- */
+  function crocGame(pike, onDone) {
+    busy = true;
+    var body = pike ? '#8d7d5c' : '#3f8f4f', belly = pike ? '#cbb98a' : '#8fc77a';
+    var teeth = '';
+    for (var i = 0; i < 10; i++) { var x = 66 + i * 25; teeth += '<polygon class="tooth" data-i="' + i + '" points="' + x + ',122 ' + (x + 18) + ',122 ' + (x + 9) + ',98"/>'; }
+    var gears = pike ? '<circle cx="150" cy="72" r="12" fill="#c9a24a" stroke="#1b1832" stroke-width="2.5" stroke-dasharray="5 3"/><circle cx="150" cy="72" r="4" fill="#7a5a2a"/><circle cx="182" cy="58" r="8" fill="#c9a24a" stroke="#1b1832" stroke-width="2" stroke-dasharray="4 2"/>' : '';
+    var svg = '<svg viewBox="0 0 360 200" class="jaw" id="jaw" role="img" aria-label="' + (pike ? 'Mechanical pike' : 'Crocodile') + ' with teeth to press">' +
+      '<path d="M22 122 Q24 178 120 180 L322 172 Q350 166 346 122 Z" fill="' + body + '" stroke="#1b1832" stroke-width="3"/>' +
+      '<path d="M40 150 Q140 168 320 156" fill="none" stroke="' + belly + '" stroke-width="10" stroke-linecap="round"/>' +
+      '<rect x="56" y="118" width="270" height="10" rx="5" fill="#d9707a"/>' + teeth +
+      '<g class="upper"><path d="M22 112 Q30 36 140 38 L332 70 Q356 80 346 112 Z" fill="' + body + '" stroke="#1b1832" stroke-width="3"/>' +
+      '<circle cx="104" cy="56" r="13" fill="#fff" stroke="#1b1832" stroke-width="3"/><circle cx="108" cy="56" r="6" fill="#1b1832"/>' +
+      '<circle cx="320" cy="84" r="3" fill="#1b1832"/><circle cx="330" cy="88" r="3" fill="#1b1832"/>' + gears + '</g></svg>';
+    var who = pike ? 'The innkeeper' : 'Will';
+    var mg = $('mg');
+    mg.innerHTML = '<h2>' + (pike ? 'The Mechanical Pike' : 'The Crocodile Game') + '</h2><p id="mgMsg">Your turn. Press a tooth.</p>' + svg + '<div><button id="mgQuit">Give up</button></div>';
+    $('overlay').hidden = false;
+    var pressed = [], round = 0, turn = 'you', over = false;
+    var jaw = $('jaw');
+    function remaining() { var r = []; for (var k = 0; k < 10; k++) if (pressed.indexOf(k) < 0) r.push(k); return r; }
+    function bites(isYou) {
+      var left = remaining().length;
+      if (left <= 1) return true;
+      var p = 1 / left; p = isYou ? p * (round ? 0.25 : 0.6) : Math.min(1, p * 1.6);
+      return Math.random() < p;
+    }
+    function press(k, isYou) {
+      pressed.push(k);
+      var el = jaw.querySelector('[data-i="' + k + '"]'); el.classList.add('pressed');
+      if (pressed.length > 4) jaw.classList.add('tense');
+      if (bites(isYou)) {
+        over = true; jaw.classList.remove('tense'); jaw.classList.add('snap');
+        if (isYou) {
+          $('mgMsg').textContent = 'SNAP! You got bitten. ' + who + ' looks very smug.';
+          setTimeout(function () { $('mgMsg').innerHTML = ''; var b = document.createElement('button'); b.textContent = pike ? 'Carry on' : 'Play again'; b.className = 'bigbtn'; $('mgMsg').appendChild(b); b.addEventListener('click', function () { if (pike) finish(); else reset(); }); }, 900);
+        } else {
+          $('mgMsg').textContent = 'SNAP! ' + who + ' got bitten!';
+          setTimeout(finish, 1300);
+        }
+        return;
+      }
+      if (isYou) { turn = 'them'; $('mgMsg').textContent = who + "'s turn…"; setTimeout(themTurn, 800); }
+      else { turn = 'you'; $('mgMsg').textContent = 'Phew. Your turn.'; }
+    }
+    function themTurn() { if (over) return; var r = remaining(); press(r[Math.floor(Math.random() * r.length)], false); }
+    function reset() {
+      round++; pressed = []; over = false; turn = 'you';
+      jaw.classList.remove('snap', 'tense');
+      jaw.querySelectorAll('.tooth').forEach(function (t) { t.classList.remove('pressed'); });
+      $('mgMsg').textContent = 'Your turn. Press a tooth.';
+    }
+    function finish() { $('overlay').hidden = true; busy = false; onDone(); }
+    jaw.querySelectorAll('.tooth').forEach(function (t) {
+      t.addEventListener('click', function () { var k = +t.getAttribute('data-i'); if (over || turn !== 'you' || pressed.indexOf(k) >= 0) return; press(k, true); });
+    });
+    $('mgQuit').addEventListener('click', function () { $('overlay').hidden = true; busy = false; say([[who, pike ? 'Suit yourself.' : 'Ha! Knew you would bottle it.']]); });
+  }
+
+  function busDash() {
+    say([['', 'A train-shaped silence. Then a man in a hi-vis jacket sticks a sign on the shelter.'], ['', 'SAFLE BWS YN LLE TRÊN · RAIL REPLACEMENT BUS. Departs from Y Gwydyr in 3 minutes.'], ['Jon R', 'Outrageous.'], ['Jon R', 'Disgraceful.'], ['You', "The pub's 500 yards away! RUN!"]], function () {
+      busy = true;
+      var mg = $('mg'), taps = 0, need = 22, t0 = Date.now(), dur = 5000, done = false;
+      mg.innerHTML = '<h2>Leg it to the bus!</h2><p id="mgMsg">Tap RUN as fast as you can.</p><div class="bar"><div id="runBar"></div></div><div><button class="bigbtn" id="runBtn">RUN!</button></div><p id="mgTime"></p>';
+      $('overlay').hidden = false;
+      $('runBtn').addEventListener('click', function () {
+        if (done) return; taps++; $('runBar').style.width = Math.min(100, taps / need * 100) + '%';
+        if (taps >= need) end(true);
+      });
+      var timer = setInterval(function () {
+        var left = Math.max(0, dur - (Date.now() - t0));
+        $('mgTime').textContent = (left / 1000).toFixed(1) + ' seconds';
+        if (left <= 0) end(false);
+      }, 100);
+      function end(ok) {
+        if (done) return; done = true; clearInterval(timer);
+        $('overlay').hidden = true; busy = false;
+        var lines = ok ? [['', 'You skid round the corner just as the bus doors hiss open. Made it!']] : [['', 'You run out of puff halfway up the road…'], ['Pete', 'Hop on!'], ['', 'Pete pulls up on his e-bike. You arrive at the bus stop in a blur of tinsel.']];
+        lines.push(['', 'One rail replacement bus to Llanrwst and back later…']);
+        say(lines, function () {
+          veil('Llanrwst and back…', true, 2400, function () { setScene('square'); }, function () {
+            state.turkey = true; give('turkey');
+            say([['', "You're back in the square with a turkey under your arm."], ['You', 'Now to cash this in for some electricity.']]);
+          });
+        });
+      }
+    });
+  }
+
+  /* ---------- hints ---------- */
+  function hint() {
+    var s = state;
+    if (s.act === 1) return !s.metUrien ? 'Tap the Christmas tree on the right.' : !s.pint ? 'Go into Y Gwydyr (the porch door) and talk to Will at the bar.' : 'Tap the pint in your pocket and drink it.';
+    if (s.act === 2) return !s.sheepPenned ? 'Talk to the farmer. Where the staring sheep goes, the rest follow.' : !s.jarGiven ? 'Go back to the farmer.' : 'Drink the cider. Have you had a look at the church?';
+    if (s.act === 3) {
+      if (!s.engineRide) return 'The traction engine by the road is heading down the valley. Tap it.';
+      if (!s.metGethin) return 'Use the Map: down the valley to the viaduct, and talk to Gethin Jones.';
+      if (!s.visitedInn) return "Gethin's men are missing. Try the Old Fish Inn, just along from the viaduct.";
+      if (!s.toldGethin && !s.slate) return 'Go back and tell Gethin where his men are.';
+      if (!s.innClosed && !s.slate) return s.innkeeperBusy ? 'Grab the tally slate off the wall while he is busy.' : 'At the Old Fish Inn, challenge the innkeeper to the pike game.';
+      if (!s.innClosed) return 'Take your tally slate to Gethin: tap it, then tap him.';
+      if (!s.starfishPiece) return s.boathook ? 'Use the boathook on the river.' : 'There is a boathook leaning on the scaffolding.';
+      if (!s.starMade) return 'Map back to the village and give the starfish to the woman at the longhouse.';
+      if (!s.starHidden) return 'What never changes? Take the star to the church (Map) and try the stile steps.';
+      return "Drink the innkeeper's last cider.";
+    }
+    if (s.act === 4) return s.trainArrived ? 'Talk to the two Jon Rs, then drink from their flask.' : 'Wait for the train.';
+    if (!s.star) return s.crowbar ? 'Map to the church and use the crowbar on the stile steps.' : "Big Chris's truck is in the square. Ask him for something to lift a step.";
+    if (!s.power) return s.turkey ? 'Give the turkey to the end terrace house.' : s.metResident ? 'Map to the station and talk to the Jon Rs.' : 'Knock at the end terrace house about power.';
+    if (!s.starOn) return 'Use the star on Jason and his hawk.';
+    return 'Enjoy the lights!';
+  }
+
+  /* ---------- walking player ---------- */
+  var FLOOR = {
+    square: { y0: 146, y1: 176, x0: 8, x1: 312, start: [150, 166] },
+    pub: { y0: 164, y1: 176, x0: 10, x1: 310, start: [40, 170] },
+    meadow: { y0: 150, y1: 176, x0: 10, x1: 310, start: [206, 152] },
+    church: { y0: 168, y1: 178, x0: 10, x1: 310, start: [160, 174] },
+    inn: { y0: 162, y1: 176, x0: 10, x1: 310, start: [40, 170] },
+    viaduct: { y0: 164, y1: 178, x0: 10, x1: 310, start: [70, 172] },
+    square1870: { y0: 146, y1: 176, x0: 8, x1: 312, start: [150, 166] },
+    station1879: { y0: 126, y1: 138, x0: 20, x1: 300, start: [150, 134] },
+    station: { y0: 142, y1: 176, x0: 10, x1: 310, start: [60, 160] }
+  };
+  var me = { x: 150, y: 166, tx: 150, ty: 166, face: 1, moving: false, phase: 0, then: null, last: 0 };
+  var ENTRY = { 'pub>square': [193, 150], 'inn>viaduct': [250, 172], 'church>square': [150, 166] };
+  function placePlayer(id, from) { var f = FLOOR[id]; if (!f) return; var st = ENTRY[from + '>' + id] || f.start; me.x = me.tx = st[0]; me.y = me.ty = st[1]; me.moving = false; me.then = null; }
+  function clampF(f, x, y) { return [Math.max(f.x0, Math.min(f.x1, x)), Math.max(f.y0, Math.min(f.y1, y))]; }
+  function walkTo(x, y, then) {
+    var f = FLOOR[state.scene]; if (!f) { if (then) then(); return; }
+    var c = clampF(f, x, y);
+    me.tx = c[0]; me.ty = c[1]; me.then = then || null;
+    if (Math.hypot(me.tx - me.x, me.ty - me.y) < 3 || reduce) { me.x = me.tx; me.y = me.ty; arrive(); return; }
+    me.moving = true; me.face = me.tx >= me.x ? 1 : -1;
+  }
+  function arrive() { me.moving = false; var f = me.then; me.then = null; if (f) setTimeout(f, 0); }
+  function walkToSpot(sp, then) {
+    var f = FLOOR[state.scene];
+    if (!f || sp.pin) { then(); return; }
+    var cx = sp.x + sp.w / 2, side = me.x <= cx ? -1 : 1;
+    var x = sp.exit ? cx : cx + side * Math.min(12, sp.w / 2 + 4);
+    var y = sp.y + sp.h;
+    walkTo(x, y, function () { me.face = cx >= me.x ? 1 : -1; then(); });
+  }
+  function updatePlayer(now) {
+    var dt = Math.min(50, now - (me.last || now)); me.last = now;
+    if (!me.moving) return;
+    var dx = me.tx - me.x, dy = me.ty - me.y, d = Math.hypot(dx, dy), step = dt * 0.085;
+    if (d <= step) { me.x = me.tx; me.y = me.ty; arrive(); return; }
+    me.x += dx / d * step; me.y += dy / d * step; me.phase += dt * 0.012; me.face = dx >= 0 ? 1 : -1;
+  }
+  function drawPlayer() {
+    if (!FLOOR[state.scene] || state.montage) return;
+    var bob = me.moving ? Math.abs(Math.sin(me.phase)) * 1.1 : 0;
+    var swing = me.moving ? Math.sin(me.phase) * 1.6 : 0;
+    g.save(); g.translate(me.x, me.y); g.scale(me.face, 1);
+    ellipse(g, 0, 0.4, 5.5, 1, 'rgba(30,30,60,0.28)');
+    rrect(g, -3.4 + swing, -7, 2.8, 7, 0.8, '#22263a'); rrect(g, 0.6 - swing, -7, 2.8, 7, 0.8, '#22263a');
+    g.translate(0, -bob);
+    rrect(g, -4.6, -16, 9.2, 10, 2.2, '#2e62a8', 0.45);
+    rrect(g, -5.8, -15, 2.2, 7, 1, '#2e62a8', 0.35); rrect(g, 3.6, -15, 2.2, 7, 1, '#2e62a8', 0.35);
+    rrect(g, -3.6, -16.6, 7.2, 1.8, 0.8, '#e8bb3c', 0.25); rrect(g, -2.6, -15.4, 1.6, 5, 0.6, '#e8bb3c', 0.25);
+    circle(g, 0.4, -20, 3.6, '#f3cfae', 0.45);
+    circle(g, 1.6, -20.4, 0.42, INK); circle(g, -0.6, -20.4, 0.42, INK);
+    g.beginPath(); g.arc(0.6, -19.2, 1.1, 0.3, Math.PI - 0.3); g.lineWidth = 0.35; g.strokeStyle = INK; g.stroke();
+    g.beginPath(); g.arc(0.4, -21, 3.8, Math.PI, 0); g.closePath(); fs(g, '#cc3b30', 0.35);
+    circle(g, 0.4, -25, 1.1, '#fff', 0.3);
+    g.restore();
+  }
+  /* ---------- input ---------- */
+  function toScene(e) { var r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H }; }
+  function hit(p) { var L = spots(); for (var i = L.length - 1; i >= 0; i--) { var sp = L[i]; if (p.x >= sp.x && p.x <= sp.x + sp.w && p.y >= sp.y && p.y <= sp.y + sp.h) return sp; } return null; }
+  cv.addEventListener('click', function (e) {
+    if (busy) return;
+    if (talking()) { if (queue.length || afterQueue) next(); return; }
+    var pt = toScene(e), sp = hit(pt);
+    if (!sp) { if (FLOOR[state.scene]) walkTo(pt.x, pt.y); return; }
+    var it = state.sel;
+    if (it) { state.sel = null; renderInv(); }
+    walkToSpot(sp, function () { if (it) { if (sp.use) sp.use(it); else nope(); } else sp.act(); updateGoal(); });
+  });
+  cv.addEventListener('mousemove', function (e) {
+    if (busy || talking()) return;
+    var sp = hit(toScene(e));
+    if (sp) status(state.sel ? 'Use <b>' + ITEMS[state.sel].name + '</b> on <b>' + sp.name + '</b>' : '<b>' + sp.name + '</b>'); else status();
+  });
+  $('dialogue').addEventListener('click', function () { if (queue.length) next(); else if (afterQueue && !$('choices').children.length) next(); });
+  $('hintBtn').addEventListener('click', function () { if (!busy) say([['Hint', hint()]]); });
+  $('mapBtn').addEventListener('click', function () {
+    if (busy) return;
+    if (state.scene === 'villagemap' || state.scene === 'valleymap') { setScene(lastScene); return; }
+    if (state.act === 4) { say([['You', "Not going anywhere until I've seen that train."]]); return; }
+    if (state.finale) return;
+    setScene('villagemap');
+  });
+  $('spotsBtn').addEventListener('click', function () { showSpots = !showSpots; this.setAttribute('aria-pressed', showSpots); this.classList.toggle('sel', showSpots); });
+  $('restartBtn').addEventListener('click', function () { if (!busy) restart(); });
+
+  /* ---------- animation ---------- */
+  var flakes = [], puffs = [], trainX = 340, sleighX = -30, sheepList = [];
+  (function () { var rf = rng(99); for (var i = 0; i < 120; i++) flakes.push({ x: rf() * W, y: rf() * H, v: 0.12 + rf() * 0.3, s: 0.35 + rf() * 0.6, p: rf() * 6.28 }); })();
+  function resetSheep() { sheepList = [{ x: 222, y: 133, tx: 222, ty: 133 }, { x: 150, y: 150, tx: 150, ty: 150 }, { x: 40, y: 146, tx: 40, ty: 146 }]; }
+
+  function pill(sp) {
+    ctx.font = '700 4.6px Grandstander, "Trebuchet MS", sans-serif'; ctx.textAlign = 'left';
+    var tw = ctx.measureText(sp.name).width; sp.w = tw + 6;
+    rrect(ctx, sp.x, sp.y, sp.w, sp.h, 4.5, 'rgba(255,201,107,0.95)', 0.4);
+    ctx.fillStyle = '#1c1733'; ctx.fillText(sp.name, sp.x + 3, sp.y + 6.2);
+  }
+
+  function frame(t) {
+    updatePlayer(performance.now());
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(bg, 0, 0);
+    setup(ctx);
+    var saved = g; g = ctx;
+    var sc = state.scene;
+    if (sc === 'square' || sc === 'square1870' || sc === 'square1930') {
+      if (!reduce && Math.random() < 0.04) { var old70 = sc === 'square1870', cx1 = old70 ? 152.5 : 160.5, cx2 = old70 ? 233.5 : 225.5, cy = old70 ? 33 : 31; puffs.push({ x: cx1, y: cy, a: 0.4, r: 1.2, vx: 0.03 + Math.random() * 0.06 }); puffs.push({ x: cx2, y: cy, a: 0.4, r: 1.2, vx: 0.03 + Math.random() * 0.06 }); if (sc === 'square1870') puffs.push({ x: 202, y: 128, a: 0.5, r: 1.6, vx: 0.05 }); }
+      puffs.forEach(function (p) { if (!reduce) { p.y -= 0.09; p.x += p.vx; p.a -= 0.0022; p.r += 0.02; } });
+      puffs = puffs.filter(function (p) { return p.a > 0; });
+      puffs.forEach(function (p) { ctx.globalAlpha = p.a; circle(ctx, p.x, p.y, p.r, '#cfd4e8'); });
+      ctx.globalAlpha = 1;
+    }
+    if (sc === 'square') {
+      bulbs.forEach(function (b) {
+        if (state.power) { var tw = reduce ? 1 : (Math.sin(t * 0.004 + b.p) + 1) / 2; glow(ctx, b.x, b.y, 3.2, b.c, 0.35 + 0.35 * tw); circle(ctx, b.x, b.y, 0.95, 'rgb(' + b.c + ')'); }
+        else circle(ctx, b.x, b.y, 0.9, '#3d4463');
+      });
+      if (state.starOn) { glow(ctx, TCX, 82, 14, '255,200,100', reduce ? 0.45 : 0.38 + 0.12 * Math.sin(t * 0.003)); starfish(ctx, TCX, 82, 5.2); }
+      if (state.finale && sleighX < 360) {
+        if (!reduce) sleighX += 0.6;
+        var sy = 30 - Math.sin((sleighX / 340) * Math.PI) * 10;
+        ellipse(ctx, sleighX, sy, 4, 1.4, '#c0392b'); circle(ctx, sleighX - 1, sy - 2, 1.1, '#c0392b');
+        for (var d = 1; d <= 3; d++) { ellipse(ctx, sleighX + d * 6, sy - 1, 2, 0.9, '#5a3a24'); circle(ctx, sleighX + d * 6 + 1.6, sy - 2, 0.6, '#5a3a24'); }
+      }
+    }
+    if (sc === 'innOutside' && cut) drawCut(performance.now());
+    if (sc === 'meadow') sheepList.forEach(function (sh) { if (!reduce) { sh.x += (sh.tx - sh.x) * 0.04; sh.y += (sh.ty - sh.y) * 0.04; } else { sh.x = sh.tx; sh.y = sh.ty; } sheep(sh.x, sh.y); });
+    if (sc === 'station1879') {
+      if (!state.trainArrived) { trainX -= reduce ? 400 : 0.9; if (trainX <= 214) { trainX = 214; state.trainArrived = true; updateGoal(); } }
+      trainAt(trainX);
+      if (!reduce && Math.random() < 0.4) { ctx.globalAlpha = 0.35; circle(ctx, trainX + 8.5, 128 - Math.random() * 6, 2 + Math.random() * 2, '#e8e8f0'); ctx.globalAlpha = 1; }
+      station1879People();
+    }
+    if (SCENES[sc].outdoor) {
+      flakes.forEach(function (f) {
+        if (!reduce) { f.y += f.v; f.x += Math.sin(t * 0.001 + f.p) * 0.12; if (f.y > H + 2) { f.y = -2; f.x = Math.random() * W; } if (f.x > W) f.x -= W; if (f.x < 0) f.x += W; }
+        ctx.globalAlpha = 0.85; circle(ctx, f.x, f.y, f.s, '#ffffff');
+      });
+      ctx.globalAlpha = 1;
+    }
+    drawPlayer();
+    spots().forEach(function (sp) {
+      if (sp.exit) pill(sp);
+      if (sp.pin) pin(sp.pin.x, sp.pin.y, sp.name, sp.pin.dim ? '#8a8fa8' : '#d6403a', sp.pin.dim);
+      if (showSpots && !sp.exit && !sp.pin) {
+        ctx.setLineDash([1.5, 1.5]); ctx.lineWidth = 0.6; ctx.strokeStyle = '#ffc96b'; ctx.strokeRect(sp.x, sp.y, sp.w, sp.h); ctx.setLineDash([]);
+        ctx.fillStyle = 'rgba(10,12,30,0.75)'; ctx.font = '600 4px Inter, sans-serif'; var tw2 = ctx.measureText(sp.name).width;
+        ctx.fillRect(sp.x, sp.y - 5.5, tw2 + 3, 5.5); ctx.fillStyle = '#ffc96b'; ctx.textAlign = 'left'; ctx.fillText(sp.name, sp.x + 1.5, sp.y - 1.4);
+      }
+    });
+    g = saved;
+  }
+
+  function restart() {
+    state = freshState(); resetSheep(); puffs = []; lastScene = 'square';
+    $('overlay').hidden = true; $('veil').classList.remove('on'); busy = false;
+    renderInv(); setScene('square');
+    card('Christmas Eve, today', 'Dolwyddelan, at dusk.', null, function () {
+      say([['', 'The square is quiet. The tree is up, but it’s dark.'], ['', 'Tap things in the picture to interact. The Map gets you about, and Hint helps if you’re stuck.']]);
+    }, 2400);
+  }
+
+  restart();
+  (function loop(t) { frame(t || 0); requestAnimationFrame(loop); })(0);
+})();
+</script>
