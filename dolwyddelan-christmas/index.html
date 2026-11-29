@@ -54,7 +54,9 @@ button.sel { background: var(--accent); color: #1c1733; border-color: var(--acce
 button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .controls { display: flex; flex-wrap: wrap; gap: 8px; }
 .note { font-size: 13px; color: var(--muted); margin: 6px 0 0; max-width: 72ch; }
-.overlay { position: absolute; inset: 0; background: rgba(10, 12, 30, 0.88); display: grid; place-items: center; padding: 10px; }
+.overlay { position: fixed; inset: 0; z-index: 50; background: rgba(10, 12, 30, 0.94); display: grid; place-items: center; padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); overflow-y: auto; }
+.mg .jaw { max-width: 400px; }
+.mg .choices { width: 100%; }
 .overlay[hidden] { display: none !important; }
 .mg { width: min(560px, 100%); display: grid; gap: 8px; text-align: center; }
 .mg h2 { font-family: var(--font-display); margin: 0; font-size: clamp(18px, 3.6vw, 26px); color: var(--accent); }
@@ -1468,7 +1470,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
         { t: 'You look like someone I know.', once: true, say: [['Innkeeper', 'Handsome devil, is he?'], ['You', "He'll have his inn closed down one day."], ['Innkeeper', 'Never! The Old Fish is forever.']] },
         { t: 'Your customers should be at work.', once: true, say: [['Innkeeper', "Work? It's nearly Christmas."], ['Innkeeper', 'Well. It’s December.']] },
         { t: "What's that slate on the wall?", say: [['Innkeeper', "My tally slate. Every man's tab. I'd guard it with my life."], ['Innkeeper', "Mind, I can never resist a game on the pike. That's my weakness."]] },
-        { t: 'Fancy a game on the pike?', after: function () { crocGame(true, function () { s.innkeeperBusy = true; say([['', "The pike's jaw jams with a clank. The innkeeper climbs up and starts cranking the gears."], ['', 'He has his back to the bar.']]); }); } },
+        { t: 'Fancy a game on the pike?', say: [['Innkeeper', 'Ha! Nobody plays the pike in silence here. Every tooth comes with an insult.'], ['Innkeeper', 'Out-talk me, and I press. Fail, and you press.']], after: function () { pikeDuel(function (win) { s.innkeeperBusy = true; say((win ? [['Innkeeper', 'OW! Beaten by a stranger in a woolly hat!']] : [['Innkeeper', 'Ha! The pike never lies.']]).concat([['', "Then the pike's jaw jams with a clank. The innkeeper climbs up and starts cranking the gears."], ['', 'He has his back to the bar.']])); }); } },
         BYE('Just looking.')
       ] } };
     },
@@ -1566,6 +1568,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
       return { start: { intro: [['Barmaid', "What'll it be? Ale, or ale?"]], opts: [
         { t: 'Ale, please.', say: [['Barmaid', 'Good choice. The other choice was ale.']] },
         { t: 'Do these men ever go to work?', once: true, say: [['Barmaid', 'They go to work every morning.'], ['Barmaid', 'Then they come here to recover from going to work.']] },
+        { t: 'Any tips for the pike game?', once: true, say: [['Barmaid', 'He loves an insult, but he hates being reminded of his own sign.'], ['Barmaid', 'And never let him talk about his grandmother.']] },
         { t: 'Do you know Gethin Jones?', once: true, say: [['Barmaid', 'The boss with the hat? He has never set foot in here.'], ['Barmaid', 'If he ever does, we are all in trouble.']] },
         BYE('Thanks.')
       ] } };
@@ -2010,12 +2013,12 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
   }
   /* ---------- mini-games ---------- */
   function crocGame(pike, onDone) {
-    busy = true;
+    busy = true; itHide();
     var body = pike ? '#8d7d5c' : '#3f8f4f', belly = pike ? '#cbb98a' : '#8fc77a';
     var teeth = '';
     for (var i = 0; i < 10; i++) { var x = 66 + i * 25; teeth += '<polygon class="tooth" data-i="' + i + '" points="' + x + ',122 ' + (x + 18) + ',122 ' + (x + 9) + ',98"/>'; }
     var gears = pike ? '<circle cx="150" cy="72" r="12" fill="#c9a24a" stroke="#1b1832" stroke-width="2.5" stroke-dasharray="5 3"/><circle cx="150" cy="72" r="4" fill="#7a5a2a"/><circle cx="182" cy="58" r="8" fill="#c9a24a" stroke="#1b1832" stroke-width="2" stroke-dasharray="4 2"/>' : '';
-    var svg = '<svg viewBox="0 0 360 200" class="jaw" id="jaw" role="img" aria-label="' + (pike ? 'Mechanical pike' : 'Crocodile') + ' with teeth to press">' +
+    var svg = '<svg viewBox="0 -80 360 280" class="jaw" id="jaw" role="img" aria-label="' + (pike ? 'Mechanical pike' : 'Crocodile') + ' with teeth to press">' +
       '<path d="M22 122 Q24 178 120 180 L322 172 Q350 166 346 122 Z" fill="' + body + '" stroke="#1b1832" stroke-width="3"/>' +
       '<path d="M40 150 Q140 168 320 156" fill="none" stroke="' + belly + '" stroke-width="10" stroke-linecap="round"/>' +
       '<rect x="56" y="118" width="270" height="10" rx="5" fill="#d9707a"/>' + teeth +
@@ -2097,6 +2100,74 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     });
   }
 
+  /* ---------- the pike comeback duel ---------- */
+  var TAUNTS = [
+    ["I've seen more fight in a pickled herring!", "Then you've been drinking with the herring again.", ['Herrings are very brave.', 'I prefer kippers.']],
+    ['Your hand is shaking like a navvy on payday!', "It's not shaking. It's waving goodbye to your winnings.", ["It's just the cold.", "I'll have a half, please."]],
+    ['This pike has bitten better men than you!', "Then it has very low standards. It works here, after all.", ['Better men? Where?', 'Does it bite on Sundays?']],
+    ["Even Gethin Jones's bridge is steadier than you!", "His bridge isn't finished. Neither is your luck.", ['What bridge?', "I've never met the man."]],
+    ['My grandmother pressed teeth faster than you!', 'Your grandmother probably stuffed the pike. It has her smile.', ['Tell her I said hello.', 'How is she keeping?']],
+    ["You've got the nerve of a wet sheep!", "And you've got the sign of a dead fish.", ['Sheep are very calm animals.', 'Baa.']],
+    ["They'll write songs about how badly you lost!", 'Your fiddler only knows three. He would need a fourth.', ['I do like a song.', 'In Welsh or English?']],
+    ["I'll have you scrubbing tankards by midnight!", "By midnight you'll be scrubbing your reputation.", ['Do I get gloves?', "Midnight's past my bedtime."]]
+  ];
+  function pikeDuel(onDone) {
+    busy = true; itHide();
+    var teeth = '';
+    for (var i = 0; i < 10; i++) { var x = 66 + i * 25; teeth += '<polygon class="tooth" data-i="' + i + '" points="' + x + ',122 ' + (x + 18) + ',122 ' + (x + 9) + ',98"/>'; }
+    var svg = '<svg viewBox="0 -80 360 280" class="jaw" id="jaw" role="img" aria-label="Mechanical pike with teeth to press">' +
+      '<path d="M22 122 Q24 178 120 180 L322 172 Q350 166 346 122 Z" fill="#8d7d5c" stroke="#1b1832" stroke-width="3"/>' +
+      '<path d="M40 150 Q140 168 320 156" fill="none" stroke="#cbb98a" stroke-width="10" stroke-linecap="round"/>' +
+      '<rect x="56" y="118" width="270" height="10" rx="5" fill="#d9707a"/>' + teeth +
+      '<g class="upper"><path d="M22 112 Q30 36 140 38 L332 70 Q356 80 346 112 Z" fill="#8d7d5c" stroke="#1b1832" stroke-width="3"/>' +
+      '<circle cx="104" cy="56" r="13" fill="#fff" stroke="#1b1832" stroke-width="3"/><circle cx="108" cy="56" r="6" fill="#1b1832"/>' +
+      '<circle cx="150" cy="72" r="12" fill="#c9a24a" stroke="#1b1832" stroke-width="2.5" stroke-dasharray="5 3"/><circle cx="150" cy="72" r="4" fill="#7a5a2a"/>' +
+      '<circle cx="182" cy="58" r="8" fill="#c9a24a" stroke="#1b1832" stroke-width="2" stroke-dasharray="4 2"/></g></svg>';
+    var mg = $('mg');
+    mg.innerHTML = '<h2>The Mechanical Pike: a battle of wits</h2><p id="mgMsg"></p><div class="choices" id="duelOpts"></div>' + svg + '<p id="mgNote" style="font-size:13px;color:var(--muted)">Win the exchange and he has to press a tooth. Lose it and you do.</p><div><button id="mgQuit">Give up</button></div>';
+    $('overlay').hidden = false;
+    var jaw = $('jaw'), pressed = [], phase = 'taunt', order = TAUNTS.map(function (t, k) { return k; }).sort(function () { return Math.random() - 0.5; }), ti = 0;
+    function left() { var r = []; for (var k = 0; k < 10; k++) if (pressed.indexOf(k) < 0) r.push(k); return r; }
+    function msg(h) { $('mgMsg').innerHTML = h; }
+    function esc(t) { var d = document.createElement('span'); d.textContent = t; return d.innerHTML; }
+    function nextTaunt() {
+      phase = 'taunt';
+      var tt = TAUNTS[order[ti % order.length]]; ti++;
+      msg('<b style="color:var(--accent)">Innkeeper:</b> “' + esc(tt[0]) + '”');
+      var opts = [{ t: tt[1], ok: true }, { t: tt[2][0] }, { t: tt[2][1] }].sort(function () { return Math.random() - 0.5; });
+      var box = $('duelOpts'); box.innerHTML = '';
+      opts.forEach(function (o) {
+        var b = document.createElement('button'); b.textContent = o.t;
+        b.addEventListener('click', function () {
+          box.innerHTML = '';
+          if (o.ok) { sfx('win'); msg('<b style="color:var(--accent)">You:</b> “' + esc(o.t) + '”<br>The innkeeper splutters into his ale. <b>His turn!</b>'); phase = 'them'; setTimeout(themPress, 1400); }
+          else { msg('<b style="color:var(--accent)">You:</b> “' + esc(o.t) + '”<br>He roars with laughter. <b>Your turn: press a tooth.</b>'); phase = 'you'; }
+        });
+        box.appendChild(b);
+      });
+    }
+    function bites(isYou) { var l = left().length; if (l <= 1) return true; return Math.random() < Math.min(1, (1 / l) * (isYou ? 0.7 : 1.8)); }
+    function press(k, isYou) {
+      pressed.push(k); jaw.querySelector('[data-i="' + k + '"]').classList.add('pressed'); sfx('clank');
+      if (pressed.length > 4) jaw.classList.add('tense');
+      if (bites(isYou)) {
+        phase = 'over'; jaw.classList.remove('tense'); jaw.classList.add('snap'); sfx('pikesnap');
+        if (isYou) msg('SNAP! The pike gets <b>you</b>. The innkeeper wipes away a tear of joy.');
+        else { msg('SNAP! The pike gets <b>the innkeeper</b>! The whole inn cheers.'); setTimeout(function () { sfx('win'); }, 400); }
+        setTimeout(function () { var b = document.createElement('button'); b.textContent = 'Carry on'; b.className = 'bigbtn'; $('duelOpts').innerHTML = ''; $('duelOpts').appendChild(b); b.addEventListener('click', function () { finish(!isYou); }); }, 1000);
+        return;
+      }
+      msg(isYou ? 'Phew. Still got all your fingers.' : 'He presses a tooth, sweating. Nothing. Yet.');
+      setTimeout(nextTaunt, 1100);
+    }
+    function themPress() { if (phase !== 'them') return; var r = left(); press(r[Math.floor(Math.random() * r.length)], false); }
+    function finish(win) { $('overlay').hidden = true; busy = false; onDone(win); }
+    jaw.querySelectorAll('.tooth').forEach(function (t) {
+      t.addEventListener('click', function () { var k = +t.getAttribute('data-i'); if (phase !== 'you' || pressed.indexOf(k) >= 0) return; press(k, true); });
+    });
+    $('mgQuit').addEventListener('click', function () { $('overlay').hidden = true; busy = false; say([['Innkeeper', 'Lost your nerve? Nobody beats the pike.']]); });
+    nextTaunt();
+  }
   /* ---------- hints ---------- */
   function hint() {
     var s = state;
