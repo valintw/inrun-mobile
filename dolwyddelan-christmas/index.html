@@ -686,6 +686,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     rb.forEach(function (c, k) { g.beginPath(); g.arc(293, 90, 15 - k * 1.8, Math.PI, 0); g.lineWidth = 1.6; g.strokeStyle = c; g.stroke(); });
     rect(g, 282, 96, 22, 22, '#2a1c14', 0.4); rect(g, 284, 120, 18, 6, '#c9a24a', 0.3);
     person(70, 112, { coat: '#2f2f3a', hair: '#2a2420', scarf: '#c0392b' });
+    person(112, 112, { coat: '#8a2a3a', apron: '#f2e6d0', hair: '#1f1a18' }); ellipse(g, 118.5, 96.5, 3.4, 1.1, '#f2f2ea', 0.3); ellipse(g, 118.5, 95.8, 2.2, 0.7, '#3f8a4a');
     poly(g, [[0, 104], [150, 104], [156, 112], [0, 112]]); fs(g, '#3a2414', 0.5);
     rect(g, 0, 112, 156, 46, '#8a5530', 0.5);
     for (var pn = 0; pn < 6; pn++) { rect(g, 4 + pn * 25, 116, 21, 38, 'rgba(0,0,0,0)', 0.4); g.strokeStyle = 'rgba(40,20,10,0.45)'; g.lineWidth = 0.5; g.beginPath(); g.moveTo(5 + pn * 25, 117); g.lineTo(24 + pn * 25, 153); g.moveTo(24 + pn * 25, 117); g.lineTo(5 + pn * 25, 153); g.stroke(); }
@@ -694,7 +695,9 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     circle(g, 54, 99.5, 1, '#fff'); circle(g, 54, 99.5, 0.45, INK);
     [[176, 132], [196, 140]].forEach(function (s2) { rect(g, s2[0] - 0.6, s2[1] - 18, 1.2, 18, '#7a7f90'); ellipse(g, s2[0], s2[1] - 18, 5, 1.6, '#2f6a4f', 0.4); });
     g.beginPath(); g.arc(171, 64, 4, 0, Math.PI * 2); g.lineWidth = 2.2; g.strokeStyle = '#2f7a4c'; g.stroke();
+    pubCrowd();
     person(176, 152, { coat: '#7a3a2a', hair: '#6a5040', beard: '#7a6050', scarf: '#e8bb3c' });
+    pubCrowdFront();
   }
 
   function oldInn(closed) {
@@ -721,7 +724,9 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     for (var k = 0; k < 3; k++) { var bx = 62 + k * 18; ellipse(g, bx, 80, 7, 9, '#7a5030', 0.4); rect(g, bx - 7, 77, 14, 1, '#2a2a30'); rect(g, bx - 7, 83, 14, 1, '#2a2a30'); }
     rrect(g, 160, 118, 40, 4, 1, '#5a3a22', 0.4); rect(g, 164, 122, 2, 14, '#3a2618'); rect(g, 194, 122, 2, 14, '#3a2618');
     for (var c = 0; c < 3; c++) { rect(g, 100 + c * 40, 60, 1.6, 4, '#f4ecd8'); glow(g, 100.8 + c * 40, 58.5, 5, '255,200,110', 0.5); }
+    if (!closed) innCrowd();
     if (!closed) { person(168, 136, { coat: '#5a4a3a', hat: 'cap', hatCol: '#3a3028' }); person(190, 136, { coat: '#4a4a3a', hat: 'cap', hatCol: '#2a2a28', beard: '#5a4a3a' }); rrect(g, 176, 114, 3, 4, 0.6, '#c9a24a'); rrect(g, 183, 114, 3, 4, 0.6, '#c9a24a'); }
+    if (!closed) innCrowdFront(); else dog(214, 126, '#4a4038');
     if (closed) { rrect(g, 60, 6, 48, 10, 1, '#e8dcc0', 0.4); g.fillStyle = INK; g.font = '700 5px Georgia, serif'; g.textAlign = 'center'; g.fillText('CLOSED', 84, 13); }
   }
 
@@ -1009,6 +1014,57 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     for (var k = 0; k < 2; k++) { rect(g, x - 7, 40 + k * 6, 14, 1.2, '#5a4434', 0.3); for (var c = 0; c < 4; c++) circle(g, x - 6 + c * 4, 39.6 + k * 6, 0.6, '#e8e8f0'); }
     g.strokeStyle = 'rgba(30,30,40,0.6)'; g.lineWidth = 0.25;
     for (var w = 0; w < 4; w++) { g.beginPath(); g.moveTo(x - 6 + w * 4, 40); g.quadraticCurveTo(x - 60, 52, x - 130, 44 + w); g.stroke(); }
+  }
+  /* ---------- background regulars ---------- */
+  function pubTable(x, y) { rect(g, x - 1, y - 9, 2, 9, '#3a2414', 0.3); ellipse(g, x, y - 9, 13, 3.2, '#5a3820', 0.45); rrect(g, x - 9, y - 0.6, 18, 1.4, 0.6, '#3a2414'); }
+  function pint(x, y) { poly(g, [[x - 1.3, y - 4], [x + 1.3, y - 4], [x + 1, y], [x - 1, y]]); fs(g, '#d8902a', 0.25); rect(g, x - 1.3, y - 4.6, 2.6, 0.8, '#fff'); }
+  function dog(x, y, col) { ellipse(g, x, y - 3, 5, 2.6, col, 0.35); circle(g, x + 4.6, y - 5, 2, col, 0.35); poly(g, [[x + 4, y - 7], [x + 5.5, y - 7.4], [x + 5, y - 5.6]]); fs(g, col, 0.3); rect(g, x - 3.6, y - 1, 1, 1.6, col); rect(g, x + 2.6, y - 1, 1, 1.6, col); g.beginPath(); g.moveTo(x - 5, y - 3.6); g.quadraticCurveTo(x - 8, y - 6, x - 7, y - 8); g.lineWidth = 0.8; g.strokeStyle = col; g.stroke(); circle(g, x + 5.4, y - 5.4, 0.3, INK); }
+  function fiddler(x, y, coat) {
+    person(x, y, { coat: coat, hat: 'cap', hatCol: '#3a3028', beard: '#6a5a4a', s: 0.92 });
+    ellipse(g, x + 3.5, y - 15, 3, 1.6, '#8a4a24', 0.3);
+    g.strokeStyle = '#d8c8a8'; g.lineWidth = 0.4; g.beginPath(); g.moveTo(x - 4, y - 11); g.lineTo(x + 8, y - 18); g.stroke();
+  }
+  function pubCrowd() {
+    person(224, 150, { s: 0.9, coat: '#4a6a4a', hat: 'cap', hatCol: '#4a4038', beard: '#8a8070' });
+    person(244, 150, { s: 0.9, coat: '#6a3a5a', hair: '#7a5a3a', scarf: '#d8c8e8' });
+    pubTable(234, 151); pint(229, 142); rrect(g, 237, 139.2, 6, 3, 0.4, '#f2f2ea', 0.25);
+    dog(207, 154, '#7a5a3a');
+    person(203, 132, { s: 0.8, coat: '#2f4a6a', hair: '#3a2a20' }); person(252, 132, { s: 0.8, coat: '#8a5a2a', hair: '#c8a878' });
+    person(268, 160, { coat: '#4a3a7a', hat: 'bobble', hatCol: '#2a8a5a', armUp: true, glove: '#f1cfb0' });
+  }
+  function pubCrowdFront() {
+    person(148, 152, { coat: '#d8b830', hair: '#4a3424' }); ellipse(g, 148, 129, 4.4, 2.8, '#3a8a5a', 0.35); rect(g, 145, 130.4, 6, 0.6, '#1f2a24');
+    pint(141, 104);
+  }
+  function innCrowd() {
+    person(104, 112, { coat: '#5a3a3a', apron: '#e8e2d6', hat: 'bonnet', hatCol: '#e8e2d6', s: 0.9 });
+    dog(214, 126, '#4a4038');
+    person(232, 150, { s: 0.9, coat: '#5a4a3a', hat: 'cap', hatCol: '#3a3028' });
+    person(252, 150, { s: 0.9, coat: '#4a4a40', hat: 'cap', hatCol: '#2a2a28', beard: '#5a4a3a' });
+    pubTable(242, 151); for (var c = 0; c < 4; c++) rrect(g, 236 + c * 3.2, 140.4, 2.4, 1.4, 0.3, c % 2 ? '#c0392b' : '#f2f2ea', 0.2);
+    fiddler(290, 148, '#3a3a44');
+  }
+  function innCrowdFront() {
+    person(150, 152, { coat: '#5a5040', hat: 'cap', hatCol: '#3a3028', beard: '#4a3a2a' }); pint(155, 140);
+    person(124, 150, { coat: '#4a4a40', hat: 'cap', hatCol: '#2a2a28', s: 1 });
+    ellipse(g, 124, 128, 4, 3.2, '#e8d6c0', 0.35);
+  }
+  var ali = { x: 250, dir: 1, pause: 0, carry: 0, last: 0 };
+  function updateAli(now) {
+    var dt = Math.min(50, now - (ali.last || now)); ali.last = now;
+    if (reduce) return;
+    if (ali.pause > 0) { ali.pause -= dt; if (ali.pause <= 0) ali.carry = (ali.carry + 1) % 3; return; }
+    ali.x += ali.dir * dt * 0.03;
+    if (ali.x > 296) { ali.x = 296; ali.dir = -1; ali.pause = 900; }
+    if (ali.x < 206) { ali.x = 206; ali.dir = 1; ali.pause = 900; }
+  }
+  function drawAli() {
+    var x = ali.x, y = 161, bob = ali.pause > 0 ? 0 : Math.abs(Math.sin(ali.x / 3)) * 0.8;
+    person(x, y - bob, { coat: '#7a5a9a', hair: '#5a3a2a', apron: '#f2e6d0' });
+    var cx = x + ali.dir * 6, cy = y - 16 - bob;
+    if (ali.carry === 0) { rect(g, cx - 3, cy - 4, 6, 1.2, '#6b4630', 0.3); rect(g, cx - 3, cy - 10, 1, 10, '#6b4630'); rect(g, cx + 2, cy - 4, 1, 6, '#6b4630'); rect(g, cx - 3, cy - 4, 1, 6, '#6b4630'); }
+    else if (ali.carry === 1) { ellipse(g, cx, cy - 4, 6, 1.6, '#5a3820', 0.35); rect(g, cx - 0.6, cy - 4, 1.2, 7, '#3a2414'); }
+    else { rrect(g, cx - 4, cy - 8, 8, 9, 1, '#2f6a4f', 0.35); circle(g, cx, cy - 3.5, 1.5, '#e2b65a'); }
   }
   /* ---------- Gethin's cutscene ---------- */
   function innOutside() {
@@ -1338,7 +1394,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
       return { start: { intro: [['Urien', s.act >= 5 ? 'You look like you have seen a ghost. Several centuries of them.' : 'Noswaith dda! What can I get you?']], opts: [
         { t: "What's wrong with the tree?", if: function () { return s.act < 5; }, say: [['Urien', 'We moved it this year to sort the power out.'], ['Urien', "It didn't sort the power out."], ['Urien', "And we've lost the star. Siôn Corn will fly straight past us."]] },
         { t: 'Is it true you were on the telly?', once: true, say: [['Urien', 'Presenting! Aged ten. I peaked early.'], ['Urien', 'Ask Will about his acting career. Go on. He loves it.']] },
-        { t: "What's Nantip cooking tonight?", once: true, say: [['Urien', 'Thai green Christmas curry.'], ['Urien', 'With sprouts.'], ['You', 'Sprouts?'], ['Urien', "It's Christmas. The sprouts are not negotiable."]] },
+        { t: "What's Namthip cooking tonight?", once: true, say: [['Urien', 'Thai green Christmas curry.'], ['Urien', 'With sprouts.'], ['You', 'Sprouts?'], ['Urien', "It's Christmas. The sprouts are not negotiable."]] },
         { t: "Who's going to win the barrel race?", once: true, say: [['Urien', 'Boxing Day, up Maes-y-Llan. Most of the training happens in here.'], ['Urien', 'Lifting pints is basically the same muscle.']] },
         { t: "How do I get a pint of Will's cider?", if: function () { return s.act === 1 && !s.pint; }, say: [['Urien', 'Beat him at the crocodile. Loser buys.'], ['Urien', "He'll tell you it's skill. It isn't."]] },
         { t: 'Any ideas where I could find a star?', if: function () { return s.act >= 5 && !s.star; }, say: [['Urien', 'If you find one, I will buy you a pint.'], ['Urien', 'A normal pint. Not one of Will’s.']] },
@@ -1399,6 +1455,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
         { t: 'Have you tried the pub?', once: true, say: [['Gethin Jones', 'My men? In a public house? They are sober, God-fearing navvies.'], ['You', '…Right.']] },
         { t: 'What happens if the viaduct is never finished?', once: true, say: [['Gethin Jones', 'No railway, no trade, no town. Just sheep.'], ['You', "I've seen that future. It's very quiet."]] },
         { t: 'Nice hat.', once: true, say: [['Gethin Jones', 'It adds six inches of authority.']] },
+        { t: 'Gosh, you remind me of someone I went to school with…', once: true, say: [['Gethin Jones', 'Impossible. There is only one Gethin Jones.'], ['You', 'He was called Niall. He played you in a TV programme.'], ['Gethin Jones', 'A what programme?'], ['You', 'Never mind. He was very good. Very shouty.'], ['Gethin Jones', 'Then he was clearly studying the master.']] },
         { t: "Your men are in the Old Fish Inn. I've seen them.", if: function () { return s.visitedInn && !s.toldGethin; }, do: function () { s.toldGethin = true; }, say: [['Gethin Jones', 'Nonsense. My men are loyal.'], ['Gethin Jones', 'Bring me proof, or leave me be.']] },
         { t: 'What sort of proof?', if: function () { return s.toldGethin; }, say: [['Gethin Jones', 'Something in writing. I trust chalk and paper more than people.']] },
         BYE("I'll find out.")
@@ -1453,10 +1510,12 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     },
     chris: function () {
       var s = state;
-      return { start: { intro: [['Big Chris', 'Alright? Need something shifting?']], opts: [
-        { t: 'Got anything for lifting a heavy slate step?', if: function () { return !s.crowbar && !s.star; }, do: function () { s.crowbar = true; }, say: [['Big Chris', 'Have I got a crowbar? Course I have.'], ['Big Chris', 'Bring it back. It has sentimental value.']], after: function () { give('crowbar'); } },
-        { t: "That's a big truck.", once: true, say: [['Big Chris', 'Biggest in the valley.'], ['Big Chris', "Don't tell the council."]] },
-        { t: 'Your great-great-grandad drove a traction engine.', once: true, say: [['Big Chris', 'Did he? That explains the oil in my blood.'], ['Big Chris', 'And the forearms.']] },
+      return { start: { intro: [['Chris', 'Alright? Need something shifting?']], opts: [
+        { t: 'Thanks, Big Chris.', once: true, say: [['Chris', 'Medium Chris, if you don\u2019t mind.'], ['Chris', 'Lost three stone. Big Chris has retired. Medium Chris is the new, improved model.']] },
+        { t: 'What do we call the truck now?', once: true, say: [['Chris', 'Still Big Truck.'], ['Chris', 'Some things are sacred.']] },
+        { t: 'Got anything for lifting a heavy slate step?', if: function () { return !s.crowbar && !s.star; }, do: function () { s.crowbar = true; }, say: [['Chris', 'Have I got a crowbar? Course I have.'], ['Chris', 'Bring it back. It has sentimental value.']], after: function () { give('crowbar'); } },
+        { t: "That's a big truck.", once: true, say: [['Chris', 'Biggest in the valley.'], ['Chris', "Don't tell the council."]] },
+        { t: 'Your great-great-grandad drove a traction engine.', once: true, say: [['Chris', 'Did he? That explains the oil in my blood.'], ['Chris', 'And the forearms.']] },
         BYE('Cheers, Chris.')
       ] } };
     },
@@ -1466,6 +1525,66 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
         { t: 'Can she fly in the dark?', once: true, say: [['Jason', 'Better than I can drive in the dark.']] },
         { t: 'Could she put something on top of that tree?', say: [['Jason', 'If you had something worth putting up there.'], ['Jason', 'She does not do tinsel. Tinsel is beneath her.']] },
         BYE('Bye, both of you.')
+      ] } };
+    },
+    namthip: function () {
+      return { start: { intro: [['Namthip', 'Hungry? Tonight we have Thai green Christmas curry.']], opts: [
+        { t: "What's in a Thai green Christmas curry?", once: true, say: [['Namthip', 'Turkey, lemongrass, coconut, chilli…'], ['Namthip', 'And sprouts. Urien insisted.'], ['Urien', 'It is Christmas!']] },
+        { t: 'Is it spicy?', once: true, say: [['Namthip', 'For me? No.'], ['Namthip', 'For Will? He cried last year. Happy tears, he says.']] },
+        { t: 'Do you do mince pies?', once: true, say: [['Namthip', 'Mince pies with a little bit of chilli.'], ['Namthip', 'People say they are "very interesting". I take it as a compliment.']] },
+        { t: 'Any tips for beating Will at the crocodile?', if: function () { return !state.pint && state.act === 1; }, say: [['Namthip', 'Don’t watch his face. Watch the crocodile. The crocodile is more honest.']] },
+        BYE('Smells amazing. Later!')
+      ] } };
+    },
+    pete: function () {
+      var s = state;
+      return { start: { intro: [['Pete', 'Alright? Mind the helmet, I’ve only just taken it off.']], opts: [
+        { t: 'Is that your e-bike outside?', say: [['Pete', 'She does 25 miles an hour downhill.'], ['Pete', 'Uphill, she does about four. With me pedalling.']] },
+        { t: 'Have you ever outrun a train?', once: true, say: [['Pete', 'Outrun a train? Round here I’ve outrun the rail replacement bus.'], ['Pete', 'Twice. It was waiting for the driver.']] },
+        { t: "Why the helmet in the pub?", once: true, say: [['Pete', 'Have you seen the low beams in here?']] },
+        { t: 'Could you give me a lift if I need one?', say: [['Pete', 'If you’re ever stuck, give us a shout. I’m never far from her.']] },
+        BYE('Ride safe, Pete.')
+      ] } };
+    },
+    edwin: function () {
+      return { start: { intro: [['Edwin', 'Noswaith dda. Come to talk sheep?']], opts: [
+        { t: 'How are the sheep?', say: [['Edwin', 'Fine. One of them stares at people.'], ['Edwin', 'Runs in the family. Her great-great-great-grandmother did the same.']] },
+        { t: 'Has your family farmed here long?', once: true, say: [['Edwin', 'Since before the railway.'], ['Edwin', 'My great-great-grandad said the bridge nearly never got built. Too much drinking.'], ['You', 'You don’t say.']] },
+        { t: 'Is that your dog?', once: true, say: [['Edwin', 'Best sheepdog in the valley.'], ['Edwin', 'Terrified of sheep, mind.']] },
+        BYE('Hwyl, Edwin.')
+      ] } };
+    },
+    liz: function () {
+      return { start: { intro: [['Liz', 'Hello! I’m just doing a bit of council paperwork. On Christmas Eve. In the pub.']], opts: [
+        { t: 'What are you working on?', say: [['Liz', 'An application to put the Christmas tree back where it was.'], ['Liz', 'In triplicate. In Welsh and English. So, six copies.']] },
+        { t: 'Is there a form for everything?', once: true, say: [['Liz', 'There is a form for asking whether there is a form.'], ['Liz', 'I designed it.']] },
+        { t: 'Who moved the tree?', once: true, say: [['Liz', 'A committee.'], ['Liz', 'A committee of one. Who shall remain nameless.'], ['', 'Liz looks pointedly at Urien.']] },
+        BYE('Good luck with the forms.')
+      ] } };
+    },
+    barmaid: function () {
+      return { start: { intro: [['Barmaid', "What'll it be? Ale, or ale?"]], opts: [
+        { t: 'Ale, please.', say: [['Barmaid', 'Good choice. The other choice was ale.']] },
+        { t: 'Do these men ever go to work?', once: true, say: [['Barmaid', 'They go to work every morning.'], ['Barmaid', 'Then they come here to recover from going to work.']] },
+        { t: 'Do you know Gethin Jones?', once: true, say: [['Barmaid', 'The boss with the hat? He has never set foot in here.'], ['Barmaid', 'If he ever does, we are all in trouble.']] },
+        BYE('Thanks.')
+      ] } };
+    },
+    fiddler: function () {
+      return { start: { intro: [['Fiddler', 'Requests? I know three tunes. Four if you count the sad one twice.']], opts: [
+        { t: 'Play something cheerful.', say: [['Fiddler', 'This one is about a sheep who fell in love with a viaduct.'], ['You', 'That’s cheerful?'], ['Fiddler', 'It has a happy ending. For the viaduct.']] },
+        { t: "Shouldn't you be working on the bridge?", once: true, say: [['Fiddler', 'I am the morale department.'], ['Fiddler', 'Morale has never been higher.']] },
+        BYE('Carry on playing.')
+      ] } };
+    },
+    ali: function () {
+      var lines = [['Ali', 'Just moving this table. Again.'], ['Ali', 'Just moving this chair. Again.'], ['Ali', 'Just moving this plant. It wanted to be by the fire.']];
+      return { start: { intro: [lines[ali.carry]], opts: [
+        { t: 'Why do you keep moving the furniture?', say: [['Ali', 'It is not right yet.'], ['You', 'When will it be right?'], ['Ali', 'Never. That is the joy of it.']] },
+        { t: "Don't you cook dinners at the school?", once: true, say: [['Ali', 'Thirty dinners before twelve, then I come here and rearrange the chairs.'], ['Ali', 'It relaxes me.']] },
+        { t: 'Where should this chair go?', once: true, say: [['Ali', 'Exactly where it was.'], ['Ali', 'But a little bit to the left.']] },
+        { t: 'Has anyone ever sat down while you were moving it?', once: true, say: [['Ali', 'Will. Twice.'], ['Ali', 'He sat down by the fire and woke up by the jukebox.']] },
+        BYE('Carry on, Ali.')
       ] } };
     },
     resident: function () {
@@ -1703,7 +1822,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
       }));
       L.push(spot(245, 94, 15, 22, 'Pub sign', function () { say([['', 'The Gwydyr sign shows the castle, guarding the valley.']]); }));
       if (s.act >= 5) {
-        L.push(spot(6, 140, 64, 34, "Big Chris's truck", function () { convo('chris'); }));
+        L.push(spot(6, 140, 64, 34, "Medium Chris and Big Truck", function () { convo('chris'); }));
         if (!s.starOn) L.push(spot(230, 112, 20, 32, 'Jason and his hawk', function () { convo('jason'); }, function (it) {
           if (it === 'star') { take('star'); s.starOn = true; redraw(); sfx('hawk'); setTimeout(function () { sfx('sparkle'); }, 1000); say([['Jason', 'Up you go, girl!'], ['', 'The hawk sweeps up through the snow and drops the star neatly on the top.'], ['Someone in the crowd', "That's not a star, it's a fish."], ['Urien', "It's a starfish."]], checkFinale); }
           else nope();
@@ -1722,6 +1841,14 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
         convo('will');
       }));
       L.push(spot(56, 50, 30, 50, 'Urien', function () { convo('urien'); }));
+      L.push(spot(104, 84, 20, 22, 'Namthip', function () { convo('namthip'); }));
+      L.push(spot(ali.x - 8, 134, 16, 28, 'Ali', function () { ali.pause = 4000; convo('ali'); }));
+      L.push(spot(140, 124, 16, 30, 'Pete', function () { convo('pete'); }));
+      L.push(spot(216, 126, 15, 26, 'Edwin', function () { convo('edwin'); }));
+      L.push(spot(236, 126, 16, 26, 'Liz', function () { convo('liz'); }));
+      L.push(spot(197, 112, 12, 22, 'Couple by the fire', function () { say([['Fireside regular', 'We moved the tree to fix the power, you know.'], ['Other regular', 'Did it fix the power?'], ['Fireside regular', 'It did not.']]); }));
+      L.push(spot(200, 144, 14, 12, 'Edwin\u2019s dog', function () { say([['', 'The dog looks at you with total confidence that you have a sausage roll.'], ['', 'You do not have a sausage roll.']]); }));
+      L.push(spot(258, 134, 18, 28, 'Dancer', function () { say([['Dancer', 'This jukebox only knows four songs and I love all of them!']]); }));
       L.push(spot(32, 92, 28, 14, 'Crocodile game', function () { say([['', 'The famous crocodile. Press a tooth. Pray.']]); }));
       L.push(spot(274, 64, 38, 70, 'Jukebox', function () { say([['', 'Playing a Christmas song for the 400th time today.']]); }));
     }
@@ -1790,6 +1917,14 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
       }));
       L.push(spot(194, 22, 68, 34, 'The mechanical pike', function () { say([['', 'A stuffed pike rebuilt with brass gears and a snapping jaw. The Victorian crocodile.']]); }));
       if (!s.innClosed) L.push(spot(156, 100, 48, 36, 'Viaduct workers', function () { convo('workers'); }));
+      if (!s.innClosed) {
+        L.push(spot(96, 88, 16, 24, 'Barmaid', function () { convo('barmaid'); }));
+        L.push(spot(224, 126, 36, 26, 'Card players', function () { say([['Card player', 'Shh. I\u2019m winning.'], ['Other card player', 'He is not winning.'], ['Card player', 'I am winning in spirit.']]); }));
+        L.push(spot(280, 120, 20, 30, 'Fiddler', function () { convo('fiddler'); }));
+        L.push(spot(116, 124, 16, 28, 'Navvy with a bandaged head', function () { say([['Navvy', 'Fell off the scaffolding.'], ['You', 'Off the viaduct?'], ['Navvy', 'Off the bar stool. Mind the third one, it wobbles.']]); }));
+        L.push(spot(142, 124, 16, 28, 'Navvy at the bar', function () { say([['Navvy', 'Gethin thinks I am surveying the river.'], ['Navvy', 'I can see it from here. Still there.']]); }));
+      }
+      L.push(spot(204, 116, 16, 12, 'Inn dog', function () { say([['', s.innClosed ? 'The dog seems the least upset about the closure. More room by the fire.' : 'The inn dog is asleep by the fire, twitching. Probably dreaming about Gethin Jones.']]); }));
       L.push(exitSpot(4, 164, '← Back to the viaduct', function () { setScene('viaduct'); }));
     }
     else if (s.scene === 'viaduct') {
@@ -1869,7 +2004,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
   }
   function credits() {
     var mg = $('mg');
-    mg.innerHTML = '<h2>Nadolig Llawen!</h2><p>Boxing Day: the barrel race up Maes-y-Llan to the square, with the whole village cheering.</p><p style="font-size:14px;color:var(--muted)">Starring Urien, Nantip, Will, Ali, Big Chris, Jason (and the hawk), Pete, Liz, Edwin, the two Jon Rs and one very determined sheep.</p><div><button class="bigbtn" id="againBtn">Play again</button></div>';
+    mg.innerHTML = '<h2>Nadolig Llawen!</h2><p>Boxing Day: the barrel race up Maes-y-Llan to the square, with the whole village cheering.</p><p style="font-size:14px;color:var(--muted)">Starring Urien, Namthip, Will, Ali, Big (now Medium) Chris, Jason (and the hawk), Pete, Liz, Edwin, the two Jon Rs and one very determined sheep.</p><div><button class="bigbtn" id="againBtn">Play again</button></div>';
     $('overlay').hidden = false;
     $('againBtn').addEventListener('click', function () { $('overlay').hidden = true; restart(); });
   }
@@ -2118,6 +2253,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
       }
     }
     if (sc === 'innOutside' && cut) drawCut(performance.now());
+    if (sc === 'pub') { updateAli(performance.now()); drawAli(); }
     if (sc === 'meadow') sheepList.forEach(function (sh) { if (!reduce) { sh.x += (sh.tx - sh.x) * 0.04; sh.y += (sh.ty - sh.y) * 0.04; } else { sh.x = sh.tx; sh.y = sh.ty; } sheep(sh.x, sh.y); });
     if (sc === 'station1879') {
       if (!state.trainArrived) { trainX -= reduce ? 400 : 0.9; var nowc = performance.now(); if (nowc - (window._chuff || 0) > 320) { window._chuff = nowc; sfx('chuff'); } if (trainX <= 214) { trainX = 214; state.trainArrived = true; updateGoal(); sfx('whistle'); } }
