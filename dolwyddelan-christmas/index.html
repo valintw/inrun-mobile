@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@500;700&family=Inter:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@500;700&family=Inter:wght@400;600&family=IM+Fell+English:ital@0;1&display=swap">
 <style>
 /* Layout: one column — game screen, status line, dialogue, inventory, controls. Single dark look by choice: it's a winter night. */
 :root {
@@ -67,6 +67,18 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
 .bar { height: 18px; border-radius: 999px; background: var(--line); overflow: hidden; }
 .bar > div { height: 100%; width: 0; background: var(--good); transition: width 0.1s; }
 .bigbtn { font-size: 22px; padding: 14px 30px; background: var(--accent); color: #1c1733; border-color: var(--accent); }
+.intertitle { position: absolute; inset: 0; display: grid; place-items: center; padding: 4% 8%; background: rgba(0, 0, 0, 0.35); cursor: pointer; }
+.intertitle[hidden] { display: none !important; }
+.it-card { background: #0b0a09; color: #efe8d6; border: 2px solid #d9d0b8; outline: 1px solid #d9d0b8; outline-offset: -8px; padding: clamp(14px, 3vw, 30px) clamp(18px, 4vw, 44px); max-width: 620px; width: 100%; text-align: center; font-family: "IM Fell English", Georgia, "Times New Roman", serif; box-shadow: 0 0 0 6px #0b0a09; }
+.it-who { font-variant: small-caps; letter-spacing: 2px; font-size: clamp(13px, 2.2vw, 17px); color: #cfc6ae; margin-bottom: 6px; min-height: 1em; }
+.it-line { font-size: clamp(18px, 3.4vw, 28px); line-height: 1.3; }
+.it-choices { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 12px; }
+.it-choices:empty { display: none; }
+.it-choices button { font-family: inherit; background: #0b0a09; color: #efe8d6; border: 1px solid #d9d0b8; border-radius: 0; }
+.it-more { font-size: 12px; color: #9a927e; margin-top: 10px; font-style: italic; min-height: 1em; }
+.intertitle.caption { place-items: end center; background: none; padding: 0 6% 3%; }
+.intertitle.caption .it-card { padding: 8px 16px; max-width: 520px; }
+.intertitle.caption .it-line { font-size: clamp(14px, 2.6vw, 20px); }
 @media (prefers-reduced-motion: reduce) { .veil, canvas, .jaw .upper { transition: none; } .jaw.tense .upper { animation: none; } }
 </style>
 
@@ -80,6 +92,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     <canvas id="scene" role="img" aria-label="Game scene"></canvas>
     <div class="scene-name" id="sceneName">Y Sgwâr · The Square</div>
     <div class="veil" id="veil"></div>
+    <div class="intertitle" id="intertitle" hidden><div class="it-card"><div class="it-who" id="itWho"></div><div class="it-line" id="itLine"></div><div class="it-choices" id="itChoices"></div><div class="it-more" id="itMore"></div></div></div>
     <div class="overlay" id="overlay" hidden><div class="mg" id="mg"></div></div>
   </div>
 
@@ -97,6 +110,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
 
   <div class="controls">
     <button id="mapBtn">Map</button>
+    <button id="soundBtn" aria-pressed="true" class="sel">Sound on</button>
     <button id="hintBtn">Hint</button>
     <button id="spotsBtn" aria-pressed="false">Show hotspots</button>
     <button id="restartBtn">Start again</button>
@@ -1038,7 +1052,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     poly(g, [[x - 2, y - 2.3], [x + 2, y - 2.3], [x, y + 1.5]]); fs(g, '#ffffff');
     g.fillStyle = INK; g.fillText(text, x, y - 4.8);
   }
-  function lineTo(who, text) { $('speaker').textContent = who; $('line').textContent = text; $('more').textContent = ''; }
+  function lineTo(who, text) { if (silent()) { itShow(who, text, '', true); $('speaker').textContent = ''; $('line').textContent = ''; $('more').textContent = 'Silent film'; return; } $('speaker').textContent = who; $('line').textContent = text; $('more').textContent = ''; }
 
   function playCutscene(done) {
     busy = true; setScene('innOutside');
@@ -1057,7 +1071,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
   ];
   function drawCut(now) {
     var t = reduce ? 12000 : now - cut.t0;
-    for (var b = BEATS.length - 1; b >= 0; b--) if (t >= BEATS[b][0]) { if (cut.beat !== b) { cut.beat = b; lineTo(BEATS[b][1], BEATS[b][2]); } break; }
+    for (var b = BEATS.length - 1; b >= 0; b--) if (t >= BEATS[b][0]) { if (cut.beat !== b) { cut.beat = b; lineTo(BEATS[b][1], BEATS[b][2]); if (b === 5) { sfx('stamp'); setTimeout(function () { sfx('stamp'); }, 300); setTimeout(function () { sfx('crunch'); }, 620); } } break; }
     var gx = Math.min(200, -12 + t / 2400 * 212), walking = t < 2400;
     var gy = 140 - (walking ? Math.abs(Math.sin(t / 120)) * 1.2 : 0);
     if (t > 6400 && t < 7600) gy = 140 - Math.abs(Math.sin((t - 6400) / 150)) * 4;
@@ -1076,6 +1090,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
         var k2 = Math.min(1, (t - 8200 - i * 200) / 1000); if (k2 < 0) k2 = 0;
         var sx = 210 + pc.p.dx + (i - 1.5) * 4, sy = 132;
         x = sx + (pc.tx - sx) * k2; y = sy + (pc.ty - sy) * k2 - Math.sin(k2 * Math.PI) * 30; rot = 0.4 + k2 * 6 * (i % 2 ? 1 : -1);
+        if (k2 >= 1 && !pc.splashed) { pc.splashed = true; sfx('splash'); }
         if (k2 >= 1) { y = pc.ty + Math.sin(t / 300 + i) * 0.8; rot = Math.sin(t / 400 + i) * 0.3; if (t - 8200 - i * 200 < 1500) { ctx.globalAlpha = 0.6; circle(ctx, pc.tx + 6, pc.ty + 3, 3 + (t - 9200 - i * 200) / 200, 'rgba(255,255,255,0.5)'); ctx.globalAlpha = 1; } }
       }
       signPiece(pc.p, x, y, rot);
@@ -1083,7 +1098,212 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     if (t > 2600 && t < 3500) bubble(gx, 110, 'INNKEEPER!');
     if (t > 5600 && t < 6300) bubble(gx, 110, 'CLOSED!');
     if (t > 10000 && t < 11800) bubble(177, 112, 'My sign…');
-    if (t > 12000 && cut) { var d = cut.done; cut = null; busy = false; d(); }
+    if (t > 12000 && cut) { var d = cut.done; cut = null; busy = false; itHide(); d(); }
+  }
+  /* ---------- sound: music and effects, all generated live ---------- */
+  var AC = null, master, musicBus, musicFilter, sfxBus, noiseBuf, soundOn = true, music = null, musicKey = '';
+  function mtof(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+  function audioInit() {
+    if (AC) { if (AC.state === 'suspended') AC.resume(); return; }
+    var C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+    AC = new C();
+    master = AC.createGain(); master.gain.value = soundOn ? 0.8 : 0; master.connect(AC.destination);
+    musicBus = AC.createGain(); musicBus.gain.value = 0.5;
+    musicFilter = AC.createBiquadFilter(); musicFilter.type = 'lowpass'; musicFilter.frequency.value = 16000;
+    musicBus.connect(musicFilter); musicFilter.connect(master);
+    sfxBus = AC.createGain(); sfxBus.gain.value = 0.7; sfxBus.connect(master);
+    noiseBuf = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate);
+    var d = noiseBuf.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    setInterval(scheduler, 25);
+    updateMusic();
+  }
+  function setSound(on) { soundOn = on; if (master) master.gain.setTargetAtTime(on ? 0.8 : 0, AC.currentTime, 0.05); }
+
+  /* voices */
+  function voice(type, f, t, dur, vol, o) {
+    o = o || {};
+    var osc = AC.createOscillator(), gn = AC.createGain(), node = osc;
+    osc.type = type; osc.frequency.setValueAtTime(f, t);
+    if (o.detune) osc.detune.value = o.detune;
+    if (o.glide) osc.frequency.exponentialRampToValueAtTime(o.glide, t + dur);
+    if (o.vib) { var l = AC.createOscillator(), lg = AC.createGain(); l.frequency.value = o.vib[0]; lg.gain.value = f * o.vib[1]; l.connect(lg); lg.connect(osc.frequency); l.start(t + (o.vib[2] || 0)); l.stop(t + dur + 0.5); }
+    if (o.filter) { var fl = AC.createBiquadFilter(); fl.type = o.filter[0]; fl.frequency.value = o.filter[1]; fl.Q.value = o.filter[2] || 0.7; node.connect(fl); node = fl; }
+    node.connect(gn); gn.connect(o.dest || (music ? music.gain : musicBus));
+    var a = o.attack || 0.01, rel = o.release || 0.1;
+    gn.gain.setValueAtTime(0.0001, t); gn.gain.linearRampToValueAtTime(vol, t + a);
+    if (o.pluck) gn.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(a + 0.02, o.pluck));
+    else { gn.gain.setValueAtTime(vol, t + Math.max(a, dur)); gn.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(a, dur) + rel); }
+    osc.start(t); osc.stop(t + (o.pluck || dur + rel) + 0.05);
+  }
+  function noise(t, dur, vol, o) {
+    o = o || {};
+    var src = AC.createBufferSource(), gn = AC.createGain(), node = src;
+    src.buffer = noiseBuf;
+    if (o.filter) { var fl = AC.createBiquadFilter(); fl.type = o.filter[0]; fl.frequency.setValueAtTime(o.filter[1], t); fl.Q.value = o.filter[2] || 0.7; if (o.sweep) fl.frequency.exponentialRampToValueAtTime(o.sweep, t + dur); node.connect(fl); node = fl; }
+    node.connect(gn); gn.connect(o.dest || (music ? music.gain : musicBus));
+    gn.gain.setValueAtTime(0.0001, t); gn.gain.linearRampToValueAtTime(vol, t + (o.attack || 0.004)); gn.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.start(t, Math.random() * 1.5); src.stop(t + dur + 0.05);
+  }
+  var I = {
+    piano: function (m, t, d, v, honky) { var f = mtof(m); voice('triangle', f, t, d, v, { attack: 0.004, pluck: Math.min(1.6, d + 0.6), filter: ['lowpass', 3200] }); voice('sine', f * 2, t, d, v * 0.25, { attack: 0.004, pluck: 0.5 }); if (honky) voice('triangle', f, t, d, v * 0.55, { attack: 0.004, pluck: Math.min(1.4, d + 0.5), detune: 14 }); },
+    harp: function (m, t, v) { voice('triangle', mtof(m), t, 1.4, v, { attack: 0.003, pluck: 1.4, filter: ['lowpass', 2600] }); },
+    bass: function (m, t, d, v) { voice('triangle', mtof(m), t, d, v, { attack: 0.006, pluck: Math.min(0.8, d + 0.2), filter: ['lowpass', 900] }); },
+    accordion: function (m, t, d, v) { var f = mtof(m); voice('sawtooth', f, t, d, v, { attack: 0.04, release: 0.08, detune: -6, filter: ['lowpass', 1500], vib: [5, 0.004] }); voice('sawtooth', f, t, d, v, { attack: 0.04, release: 0.08, detune: 6, filter: ['lowpass', 1500] }); },
+    fiddle: function (m, t, d, v) { voice('sawtooth', mtof(m), t, d, v, { attack: 0.05, release: 0.12, filter: ['lowpass', 2400, 1.2], vib: [5.6, 0.006, 0.12] }); },
+    flute: function (m, t, d, v) { var f = mtof(m); voice('sine', f, t, d, v, { attack: 0.08, release: 0.2, vib: [4.6, 0.005, 0.2] }); voice('triangle', f * 2, t, d, v * 0.12, { attack: 0.1, release: 0.2 }); noise(t, Math.min(0.3, d), v * 0.15, { filter: ['bandpass', f * 2, 2] }); },
+    trumpet: function (m, t, d, v) { voice('square', mtof(m), t, d, v, { attack: 0.025, release: 0.08, filter: ['lowpass', 1700, 2], vib: [6, 0.004, 0.15] }); },
+    organ: function (m, t, d, v) { var f = mtof(m); [[1, 1], [2, 0.5], [3, 0.25], [4, 0.15]].forEach(function (h) { voice('sine', f * h[0], t, d, v * h[1], { attack: 0.07, release: 0.25 }); }); },
+    bell: function (m, t, v) { var f = mtof(m); voice('sine', f, t, 1.6, v, { attack: 0.002, pluck: 1.6 }); voice('sine', f * 2.76, t, 0.6, v * 0.3, { attack: 0.002, pluck: 0.6 }); },
+    kick: function (t, v) { voice('sine', 110, t, 0.15, v, { attack: 0.002, pluck: 0.2, glide: 45 }); },
+    bodhran: function (t, v) { voice('sine', 95, t, 0.16, v, { attack: 0.002, pluck: 0.22, glide: 58 }); noise(t, 0.08, v * 0.3, { filter: ['lowpass', 500] }); },
+    brush: function (t, v) { noise(t, 0.09, v, { filter: ['highpass', 3500] }); },
+    sleigh: function (t, v) { for (var k = 0; k < 3; k++) noise(t + k * 0.02, 0.06, v, { filter: ['bandpass', 7000 + Math.random() * 2000, 6] }); }
+  };
+
+  var CH = { G: [55, 59, 62], C: [55, 60, 64], D: [54, 57, 62], Em: [55, 59, 64], A: [57, 61, 64], Am: [57, 60, 64], E: [56, 59, 64], Dm: [57, 62, 65], F: [57, 60, 65], Bb: [58, 62, 65], B: [54, 59, 63], G7: [53, 59, 62] };
+  var ROOT = { G: 43, C: 48, D: 50, Em: 40, A: 45, Am: 45, E: 40, Dm: 50, F: 41, Bb: 46, B: 47, G7: 43 };
+  function seq(bars) { var out = []; bars.forEach(function (b) { b.forEach(function (n) { out.push(n); }); }); return out; }
+  var THEMES = {
+    square: { bpb: 6, tempo: 290, chords: ['G', 'C', 'G', 'D', 'G', 'C', 'D', 'G'], mel: seq([[[74, 2], [71, 1], [67, 2], [71, 1]], [[72, 2], [74, 1], [76, 2], [74, 1]], [[74, 2], [71, 1], [67, 2], [69, 1]], [[71, 3], [69, 3]], [[74, 2], [76, 1], [78, 2], [79, 1]], [[76, 2], [74, 1], [72, 2], [71, 1]], [[69, 2], [71, 1], [72, 2], [69, 1]], [[67, 6]]]) },
+    pub: { bpb: 6, tempo: 390, chords: ['D', 'A', 'Em', 'A', 'D', 'G', 'A', 'D'], mel: seq([[[74, 1], [73, 1], [71, 1], [69, 2], [66, 1]], [[69, 1], [71, 1], [73, 1], [74, 2], [69, 1]], [[76, 1], [74, 1], [73, 1], [71, 2], [69, 1]], [[71, 1], [73, 1], [71, 1], [69, 3]], [[74, 1], [76, 1], [78, 1], [79, 2], [78, 1]], [[76, 1], [74, 1], [73, 1], [74, 2], [71, 1]], [[69, 1], [71, 1], [73, 1], [76, 2], [73, 1]], [[74, 3], [62, 3]]]) },
+    meadow: { bpb: 6, tempo: 170, chords: ['Am', 'G', 'Am', 'Em', 'Am', 'G', 'D', 'Am'], mel: seq([[[69, 4], [72, 2]], [[74, 3], [72, 1], [71, 2]], [[69, 6]], [[67, 2], [69, 2], [71, 2]], [[72, 4], [71, 2]], [[69, 3], [67, 1], [64, 2]], [[62, 2], [64, 2], [66, 2]], [[69, 6]]]) },
+    church: { bpb: 8, tempo: 150, chords: ['F', 'Bb', 'C', 'F', 'F', 'Bb', 'C', 'F'], mel: seq([[[65, 4], [69, 2], [72, 2]], [[70, 4], [69, 4]], [[67, 2], [69, 2], [70, 2], [72, 2]], [[69, 8]], [[72, 4], [74, 2], [72, 2]], [[70, 4], [69, 2], [67, 2]], [[65, 2], [67, 2], [69, 2], [67, 2]], [[65, 8]]]) },
+    viaduct: { bpb: 8, tempo: 230, chords: ['Em', 'D', 'Em', 'B', 'Em', 'Am', 'B', 'Em'], mel: seq([[[64, 2], [64, 1], [67, 1], [71, 2], [67, 2]], [[66, 2], [66, 1], [69, 1], [74, 2], [69, 2]], [[71, 2], [72, 1], [71, 1], [69, 2], [67, 2]], [[66, 4], [59, 4]], [[64, 2], [67, 1], [71, 1], [76, 2], [74, 2]], [[72, 2], [71, 1], [69, 1], [67, 2], [64, 2]], [[66, 2], [67, 2], [69, 2], [63, 2]], [[64, 8]]]) },
+    station: { bpb: 8, tempo: 300, chords: ['C', 'F', 'C', 'G', 'Dm', 'G', 'G7', 'C'], mel: seq([[[72, 1], [76, 1], [79, 2], [76, 1], [72, 1], [67, 2]], [[69, 1], [72, 1], [77, 2], [76, 2], [74, 2]], [[72, 1], [76, 1], [79, 2], [81, 2], [79, 2]], [[77, 2], [76, 2], [74, 4]], [[74, 1], [77, 1], [81, 2], [79, 1], [77, 1], [76, 2]], [[74, 1], [76, 1], [77, 2], [79, 4]], [[81, 1], [79, 1], [77, 1], [76, 1], [74, 2], [71, 2]], [[72, 4], [60, 4]]]) },
+    inn: { bpb: 6, tempo: 330, chords: ['Am', 'E', 'Am', 'Dm', 'C', 'G', 'E', 'Am'], mel: seq([[[69, 2], [69, 1], [71, 1], [72, 2]], [[71, 2], [69, 2], [68, 2]], [[69, 2], [72, 2], [76, 2]], [[74, 6]], [[72, 2], [72, 1], [74, 1], [76, 2]], [[74, 2], [72, 2], [71, 2]], [[69, 2], [68, 2], [71, 2]], [[69, 6]]]) },
+    agitato: { bpb: 8, tempo: 340, chords: ['Dm', 'A', 'Dm', 'Bb', 'Dm', 'A', 'Bb', 'A'], mel: [] }
+  };
+  Object.keys(THEMES).forEach(function (k) {
+    var th = THEMES[k], at = {}, pos = 0;
+    th.mel.forEach(function (n) { at[pos] = n; pos += n[1]; });
+    th.at = at; th.len = th.bpb * 8;
+  });
+
+  var STYLES = {
+    folk: function (s, p, bar, t, th, e, ch, root, n) {
+      if (n) I.fiddle(n[0], t, n[1] * e * 0.92, 0.075);
+      var big = th.bpb === 6 ? [0, 3] : [0, 4];
+      if (big.indexOf(p) >= 0) { I.bass(p === 0 ? root : root + 7, t, e * 2, 0.22); ch.forEach(function (m) { I.accordion(m, t + e, e * (th.bpb === 6 ? 1.6 : 2.6), 0.022); }); }
+      if (p % 2 === 1) I.harp(ch[(s >> 1) % 3] + 12, t, 0.035);
+    },
+    pubfolk: function (s, p, bar, t, th, e, ch, root, n) {
+      if (n) I.fiddle(n[0], t, n[1] * e * 0.9, 0.08);
+      if (p === 0 || p === 3) { I.bass(root + (p ? 7 : 0), t, e * 2, 0.2); I.bodhran(t, 0.35); ch.forEach(function (m) { I.piano(m, t + e, e, 0.04); }); }
+      else if (p === 2 || p === 5) I.bodhran(t, 0.14);
+    },
+    silent: function (s, p, bar, t, th, e, ch, root, n) {
+      if (n) { I.piano(n[0] + 12, t, n[1] * e, 0.09, true); I.piano(n[0], t, n[1] * e, 0.05, true); }
+      if (th.bpb === 6) { if (p === 0) I.piano(root, t, e * 2, 0.11, true); else if (p === 2 || p === 4) ch.forEach(function (m) { I.piano(m, t, e, 0.035, true); }); }
+      else { if (p === 0 || p === 4) I.piano(p ? root + 7 : root, t, e * 2, 0.11, true); else if (p === 2 || p === 6) ch.forEach(function (m) { I.piano(m, t, e, 0.035, true); }); }
+    },
+    dance30: function (s, p, bar, t, th, e, ch, root, n) {
+      if (n) I.trumpet(n[0], t, n[1] * e * 0.85, 0.05);
+      if (p % 2 === 0) I.bass([root, root + 4, root + 7, root + 5][(p / 2) % 4], t, e * 1.6, 0.2);
+      if (p % 2 === 1) ch.forEach(function (m) { I.piano(m, t, e * 0.5, 0.025); });
+      I.brush(t, p === 3 ? 0.08 : 0.03);
+      if (Math.random() < 0.35) noise(t + Math.random() * e, 0.012, 0.05, { filter: ['highpass', 2000] });
+    },
+    pastoral: function (s, p, bar, t, th, e, ch, root, n) {
+      if (n) I.flute(n[0], t, n[1] * e * 0.95, 0.07);
+      I.harp(ch[p % 3] + (p > 2 ? 12 : 0), t, 0.04);
+      if (p === 0) { voice('sine', mtof(root + 12), t, e * th.bpb, 0.03, { attack: 0.6, release: 0.6 }); voice('sine', mtof(root + 19), t, e * th.bpb, 0.02, { attack: 0.6, release: 0.6 }); }
+    },
+    organ: function (s, p, bar, t, th, e, ch, root, n) {
+      if (n) I.organ(n[0] + 12, t, n[1] * e * 0.96, 0.03);
+      if (p === 0) { ch.forEach(function (m) { I.organ(m, t, e * th.bpb * 0.98, 0.016); }); I.organ(root, t, e * th.bpb * 0.98, 0.022); }
+    },
+    harpsolo: function (s, p, bar, t, th, e, ch, root, n) {
+      if (n) I.harp(n[0] + 12, t, 0.09);
+      if (p % 2 === 0) I.harp(ch[(p / 2) % 3], t, 0.035);
+      if (p === 0) I.harp(root, t, 0.05);
+    },
+    musicbox: function (s, p, bar, t, th, e, ch, root, n) {
+      if (n) I.bell(n[0] + 12, t, 0.05);
+      if (p === 0) I.bell(root + 24, t, 0.03);
+    },
+    agitato: function (s, p, bar, t, th, e, ch, root) {
+      ch.forEach(function (m) { I.piano(m - 12, t, e * 0.4, 0.025, true); I.piano(m - 12, t + e / 2, e * 0.4, 0.022, true); });
+      if (p === 0) { I.piano(root - 12, t, e * 3, 0.14, true); I.piano(root, t, e * 3, 0.1, true); }
+      if (p >= 4) I.piano(root + 12 + (p - 4), t, e * 0.8, 0.05, true);
+    },
+    finale: function (s, p, bar, t, th, e, ch, root, n) {
+      STYLES.folk(s, p, bar, t, th, e, ch, root, n);
+      if (n) I.bell(n[0] + 12, t, 0.035);
+      I.sleigh(t, 0.03);
+    }
+  };
+
+  function themeFor() {
+    var sc = state.scene, a = state.act;
+    if (state.finale) return ['square', 'finale'];
+    if (sc === 'square') return ['square', 'folk'];
+    if (sc === 'square1870') return ['square', 'silent'];
+    if (sc === 'square1930') return ['square', 'dance30'];
+    if (sc === 'pub') return ['pub', 'pubfolk'];
+    if (sc === 'meadow') return ['meadow', 'pastoral'];
+    if (sc === 'church') return ['church', a === 2 ? 'harpsolo' : a === 3 ? 'silent' : 'organ'];
+    if (sc === 'inn') return ['inn', 'silent'];
+    if (sc === 'viaduct') return ['viaduct', 'silent'];
+    if (sc === 'innOutside') return ['agitato', 'agitato'];
+    if (sc === 'station1879') return ['station', 'silent'];
+    if (sc === 'station') return ['station', 'folk'];
+    return [a === 3 ? 'viaduct' : 'square', 'musicbox'];
+  }
+  function updateMusic() {
+    if (!AC) return;
+    var ts = themeFor(), key = ts.join('/');
+    if (key === musicKey) return;
+    musicKey = key;
+    var now = AC.currentTime;
+    if (music) { var old = music.gain; old.gain.cancelScheduledValues(now); old.gain.setTargetAtTime(0, now, 0.25); setTimeout(function () { old.disconnect(); }, 2000); }
+    var gn = AC.createGain(); gn.gain.value = 0; gn.connect(musicBus); gn.gain.setTargetAtTime(1, now + 0.2, 0.3);
+    var past = ts[1] === 'silent' || ts[1] === 'agitato';
+    musicFilter.frequency.setTargetAtTime(ts[1] === 'dance30' ? 2800 : past ? 4200 : 16000, now, 0.2);
+    music = { th: THEMES[ts[0]], style: STYLES[ts[1]], gain: gn, step: 0, next: now + 0.25 };
+  }
+  function scheduler() {
+    if (!music || !AC) return;
+    var th = music.th, e = 60 / th.tempo;
+    while (music.next < AC.currentTime + 0.2) {
+      var s = music.step % th.len, bar = Math.floor(s / th.bpb), p = s % th.bpb, cn = th.chords[bar];
+      try { music.style(s, p, bar, music.next, th, e, CH[cn], ROOT[cn], th.at[s]); } catch (err) { }
+      music.next += e; music.step++;
+    }
+  }
+
+  /* effects */
+  function sfx(name) {
+    if (!AC || !soundOn) return;
+    var t = AC.currentTime + 0.01, D = { dest: sfxBus };
+    function v(type, f, d, vol, o) { o = o || {}; o.dest = sfxBus; voice(type, f, t + (o.at || 0), d, vol, o); }
+    function n(d, vol, o) { o = o || {}; o.dest = sfxBus; noise(t + (o.at || 0), d, vol, o); }
+    switch (name) {
+      case 'snow': n(0.09, 0.12, { filter: ['bandpass', 1800 + Math.random() * 800, 1.2] }); break;
+      case 'wood': v('sine', 140 + Math.random() * 30, 0.06, 0.25, { pluck: 0.09 }); n(0.03, 0.06, { filter: ['highpass', 2500] }); break;
+      case 'door': v('sawtooth', 300, 0.5, 0.04, { glide: 520, filter: ['bandpass', 900, 4] }); v('sine', 80, 0.15, 0.4, { pluck: 0.25, at: 0.45 }); break;
+      case 'pickup': v('sine', 880, 0.1, 0.18, { pluck: 0.4 }); v('sine', 1320, 0.1, 0.16, { pluck: 0.5, at: 0.09 }); break;
+      case 'click': v('triangle', 1200, 0.03, 0.08, { pluck: 0.05 }); break;
+      case 'gulp': for (var k = 0; k < 3; k++) v('sine', 320, 0.12, 0.25, { glide: 140, pluck: 0.16, at: k * 0.28 }); break;
+      case 'warp': n(2.2, 0.18, { filter: ['bandpass', 300, 2], sweep: 4000 }); [72, 76, 79, 84].forEach(function (m, i) { v('sine', mtof(m), 1.4, 0.05, { at: i * 0.15, attack: 0.3, release: 0.8, vib: [7, 0.02] }); }); break;
+      case 'chime': [79, 83, 86].forEach(function (m, i) { v('sine', mtof(m), 0.4, 0.06, { at: i * 0.12, pluck: 1 }); }); break;
+      case 'tooth': v('square', 900, 0.03, 0.06, { pluck: 0.05, filter: ['bandpass', 1200, 3] }); break;
+      case 'clank': v('square', 220, 0.05, 0.08, { pluck: 0.12, filter: ['bandpass', 1500, 6] }); v('square', 330, 0.05, 0.06, { pluck: 0.1, at: 0.05, filter: ['bandpass', 2400, 6] }); break;
+      case 'snap': n(0.12, 0.5, { filter: ['lowpass', 2500] }); v('sine', 120, 0.2, 0.5, { glide: 50, pluck: 0.25 }); break;
+      case 'pikesnap': n(0.15, 0.4, { filter: ['bandpass', 1800, 2] }); v('square', 160, 0.2, 0.15, { glide: 60, pluck: 0.3, filter: ['lowpass', 1200] }); break;
+      case 'win': [72, 76, 79, 84].forEach(function (m, i) { v('triangle', mtof(m), 0.15, 0.12, { at: i * 0.1, pluck: 0.5 }); }); break;
+      case 'crunch': v('sine', 90, 0.15, 0.6, { glide: 40, pluck: 0.2 }); n(0.25, 0.4, { filter: ['bandpass', 1400, 1.5], at: 0.03 }); break;
+      case 'stamp': v('sine', 80, 0.12, 0.5, { glide: 40, pluck: 0.18 }); n(0.08, 0.15, { filter: ['lowpass', 600] }); break;
+      case 'splash': n(0.7, 0.35, { filter: ['lowpass', 3000], sweep: 300 }); n(0.25, 0.15, { filter: ['highpass', 4000], at: 0.05 }); break;
+      case 'whistle': v('sine', 620, 1.2, 0.12, { attack: 0.05, release: 0.3, vib: [6, 0.01] }); v('sine', 780, 1.2, 0.1, { attack: 0.05, release: 0.3, vib: [6, 0.01] }); n(1.3, 0.05, { filter: ['bandpass', 3000, 1] }); break;
+      case 'chuff': n(0.18, 0.18, { filter: ['lowpass', 900] }); break;
+      case 'baa': v('sawtooth', 230, 0.9, 0.1, { attack: 0.05, release: 0.15, vib: [7, 0.03], filter: ['bandpass', 900, 3] }); v('sawtooth', 236, 0.9, 0.06, { attack: 0.05, release: 0.15, vib: [6.5, 0.03], filter: ['bandpass', 1400, 4] }); break;
+      case 'hawk': v('sine', 2300, 0.5, 0.08, { glide: 1300, attack: 0.02, vib: [18, 0.02] }); v('sine', 2300, 0.5, 0.06, { glide: 1200, attack: 0.02, at: 0.6, vib: [18, 0.02] }); break;
+      case 'sparkle': for (var j = 0; j < 8; j++) v('sine', mtof(84 + j * 2), 0.2, 0.05, { at: j * 0.06, pluck: 0.6 }); break;
+      case 'powerup': v('sawtooth', 60, 0.8, 0.05, { glide: 120, filter: ['lowpass', 400], attack: 0.2 }); [67, 71, 74, 79].forEach(function (m, i) { v('triangle', mtof(m), 0.15, 0.08, { at: 0.5 + i * 0.08, pluck: 0.6 }); }); break;
+      case 'sleigh': for (var q = 0; q < 24; q++) n(0.07, 0.07, { filter: ['bandpass', 6500 + Math.random() * 3000, 8], at: q * 0.11 + Math.random() * 0.03 }); [84, 88, 91].forEach(function (m, i) { v('sine', mtof(m), 0.3, 0.05, { at: 0.4 + i * 0.4, pluck: 1.2 }); }); break;
+      case 'scrape': n(0.6, 0.15, { filter: ['bandpass', 2600, 6], sweep: 1600 }); v('square', 180, 0.1, 0.05, { at: 0.55, pluck: 0.2, filter: ['bandpass', 1200, 5] }); break;
+      case 'bus': n(0.6, 0.15, { filter: ['highpass', 2500] }); v('square', 480, 0.12, 0.05, { at: 0.7, filter: ['lowpass', 1500] }); v('square', 480, 0.12, 0.05, { at: 0.9, filter: ['lowpass', 1500] }); break;
+    }
   }
   /* ---------- game state ---------- */
   var state;
@@ -1129,16 +1349,26 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
   var $ = function (id) { return document.getElementById(id); };
   var queue = [], afterQueue = null, showSpots = false, busy = false, lastScene = 'square';
 
-  function say(lines, then) { queue = lines.slice(); afterQueue = then || null; $('choices').innerHTML = ''; next(); }
+  var itOpen = false;
+  function silent() { var sc = SCENES[state.scene]; if (!sc || state.montage || state.scene === 'villagemap' || state.scene === 'valleymap') return false; var lk = typeof sc.look === 'function' ? sc.look() : sc.look; return lk === 'past' && (state.act === 3 || state.act === 4); }
+  function itShow(who, line, more, caption) {
+    var el = $('intertitle'); el.hidden = false; el.classList.toggle('caption', !!caption); itOpen = true;
+    $('itWho').textContent = who || ''; $('itLine').textContent = who ? '\u201C' + line + '\u201D' : line; $('itMore').textContent = more || '';
+  }
+  function itHide() { $('intertitle').hidden = true; itOpen = false; $('itChoices').innerHTML = ''; }
+  function say(lines, then) { queue = lines.slice(); afterQueue = then || null; $('choices').innerHTML = ''; $('itChoices').innerHTML = ''; next(); }
   function next() {
     if (!queue.length) { var f = afterQueue; afterQueue = null; $('more').textContent = ''; if (f) f(); updateGoal(); return; }
     var l = queue.shift();
     $('speaker').textContent = l[0]; $('line').textContent = l[1];
     $('more').textContent = queue.length || afterQueue ? 'Tap to continue' : '';
+    if (silent()) { itShow(l[0], l[1], queue.length || afterQueue ? 'Tap to continue' : 'Tap to close'); $('speaker').textContent = ''; $('line').textContent = ''; $('more').textContent = 'Silent film: read the title card above.'; }
+    else if (itOpen) itHide();
     if (!queue.length && !afterQueue) updateGoal();
   }
   function choose(opts) {
-    var box = $('choices'); box.innerHTML = ''; $('more').textContent = '';
+    $('choices').innerHTML = ''; $('itChoices').innerHTML = '';
+    var box = silent() && itOpen ? $('itChoices') : $('choices'); $('more').textContent = ''; $('itMore').textContent = '';
     opts.forEach(function (o) {
       var el;
       if (o.href) { el = document.createElement('a'); el.href = o.href; el.target = '_blank'; el.rel = 'noopener'; el.className = 'linkbtn'; el.textContent = o.t; }
@@ -1146,8 +1376,8 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
       box.appendChild(el);
     });
   }
-  function talking() { return queue.length > 0 || !!afterQueue || $('choices').children.length > 0; }
-  function give(id) { if (state.inv.indexOf(id) < 0) state.inv.push(id); renderInv(); }
+  function talking() { return queue.length > 0 || !!afterQueue || $('choices').children.length > 0 || $('itChoices').children.length > 0 || itOpen; }
+  function give(id) { if (state.inv.indexOf(id) < 0) state.inv.push(id); renderInv(); sfx('pickup'); }
   function take(id) { state.inv = state.inv.filter(function (i) { return i !== id; }); if (state.sel === id) state.sel = null; renderInv(); }
   function has(id) { return state.inv.indexOf(id) >= 0; }
 
@@ -1171,7 +1401,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     if (state.sel === id) { state.sel = null; renderInv(); return; }
     var it = ITEMS[id];
     if (it.drink) { say([['', it.look]], function () { choose([{ t: 'Drink it', f: function () { drink(id); } }, { t: 'Not yet', f: function () { say([['', 'Back in the pocket. Carefully.']]); } }]); }); return; }
-    state.sel = id; renderInv(); say([['', it.look]]);
+    state.sel = id; renderInv(); sfx('click'); status('<b>' + it.name + ':</b> ' + it.look + ' Tap something to use it on.');
   }
 
   /* ---------- goal tracker ---------- */
@@ -1204,6 +1434,9 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     cv.classList.toggle('past', look === 'past'); cv.classList.toggle('mid', look === 'mid');
     $('sceneName').textContent = sc.label;
     redraw();
+    if (!silent() && itOpen) itHide();
+    var pair = prevScene + '>' + id; if (['square>pub', 'pub>square', 'viaduct>inn', 'inn>viaduct'].indexOf(pair) >= 0) sfx('door');
+    updateMusic();
   }
   function redraw() { setup(g); g.clearRect(0, 0, W, H); SCENES[state.scene].draw(); }
 
@@ -1212,12 +1445,13 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     v.innerHTML = '<div><span class="card-title"></span><span class="card-sub"></span></div>';
     v.querySelector('.card-title').textContent = title; v.querySelector('.card-sub').textContent = sub || '';
     v.classList.add('dark'); v.classList.add('on');
+    sfx(title === 'Christmas Eve, today' ? 'chime' : 'warp');
     setTimeout(function () { if (mid) mid(); }, 1000);
     setTimeout(function () { v.classList.remove('on'); busy = false; if (end) end(); updateGoal(); }, ms || 3000);
   }
 
   function drink(id) {
-    take(id);
+    take(id); sfx('gulp');
     if (id === 'pint') {
       say([['Will', 'Iechyd da!'], ['', 'One pint becomes three. The room starts to sway…']], function () {
         card('The village that never was', 'Christmas Eve. Somewhere very familiar.', function () { state.act = 2; setScene('meadow'); }, function () {
@@ -1245,7 +1479,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
   function s_ok() { return state.starHidden; }
 
   function montage() {
-    var v = $('veil'); busy = true; state.act = 5; state.montage = true;
+    var v = $('veil'); busy = true; state.act = 5; state.montage = true; sfx('warp');
     var steps = [['1870s', 'The railway arrives, and the village begins to grow around it.', 'square1870'],
       ['1930s', 'The Gwydyr Hotel gets its signs on the roof. A motor car pulls up in the square.', 'square1930'],
       ['Christmas Eve, today', 'Y Gwydyr. The terrace. The square. Home.', 'square']];
@@ -1291,7 +1525,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
         if (!s.metResident) { s.metResident = true; say([['You', 'Could the tree run off your outside socket?'], ['Terrace resident', "Across the whole junction? Go on. But fetch my turkey from the butcher's in Llanrwst first."], ['Terrace resident', 'Train goes from the station. In theory.']]); return; }
         say([['Terrace resident', 'Turkey first, cariad. Llanrwst.']]);
       }, function (it) {
-        if (it === 'turkey') { take('turkey'); s.power = true; redraw(); say([['Terrace resident', 'My turkey! You star.'], ['', 'An extension lead goes from the socket, down the bank and right across the junction to the tree.']], checkFinale); }
+        if (it === 'turkey') { take('turkey'); s.power = true; redraw(); sfx('powerup'); say([['Terrace resident', 'My turkey! You star.'], ['', 'An extension lead goes from the socket, down the bank and right across the junction to the tree.']], checkFinale); }
         else nope();
       }));
       L.push(spot(245, 94, 15, 22, 'Pub sign', function () { say([['', 'The Gwydyr sign shows the castle, guarding the valley.']]); }));
@@ -1301,7 +1535,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
           s.crowbar = true; give('crowbar'); say([['You', 'Chris, have you got anything for lifting a heavy slate step?'], ['Big Chris', 'Have I got a crowbar? Course I have. Bring it back.']]);
         }));
         if (!s.starOn) L.push(spot(230, 112, 20, 32, 'Jason and his hawk', function () { say([['Jason', 'She wants to stretch her wings tonight.']]); }, function (it) {
-          if (it === 'star') { take('star'); s.starOn = true; redraw(); say([['Jason', 'Up you go, girl!'], ['', 'The hawk sweeps up through the snow and drops the star neatly on the top.'], ['Someone in the crowd', "That's not a star, it's a fish."], ['Urien', "It's a starfish."]], checkFinale); }
+          if (it === 'star') { take('star'); s.starOn = true; redraw(); sfx('hawk'); setTimeout(function () { sfx('sparkle'); }, 1000); say([['Jason', 'Up you go, girl!'], ['', 'The hawk sweeps up through the snow and drops the star neatly on the top.'], ['Someone in the crowd', "That's not a star, it's a fish."], ['Urien', "It's a starfish."]], checkFinale); }
           else nope();
         }));
       }
@@ -1339,6 +1573,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
       sheepList.forEach(function (sh, i) {
         if (sh.penned) return;
         L.push(spot(sh.x - 6, sh.y - 4, 18, 16, i === 0 ? 'The staring sheep' : 'Sheep', function () {
+          sfx('baa');
           if (i === 0) { sheepList.forEach(function (q, k) { q.tx = 262 + k * 5; q.ty = 128 + (k % 2) * 3; q.penned = true; }); s.sheepPenned = true; say([['', 'The staring sheep sighs and trots into the pen. The others follow.']]); }
           else { sh.tx = Math.max(20, Math.min(300, sh.x + (Math.random() < 0.5 ? -30 : 30))); say([['Sheep', 'Baa.'], ['', 'It glances at the staring sheep, as if waiting for orders.']]); }
         }));
@@ -1356,8 +1591,8 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
         if (era === 'today' && s.star) { say([['', 'An empty hollow under the step. 150 years of hiding, done.']]); return; }
         say([['', 'Slate steps built into the churchyard wall. Worn smooth by a few hundred years of boots.']]);
       }, function (it) {
-        if (it === 'oldStar' && era === '1870') { take('oldStar'); s.starHidden = true; say([['You', 'The church never changes. These steps will still be here.'], ['', 'You wrap the star in cloth and tuck it under the loose bottom step.'], ['You', 'Now, home. The innkeeper’s cider should do it.']]); }
-        else if (it === 'crowbar' && era === 'today' && !s.star) { take('crowbar'); s.star = true; give('star'); say([['', 'You lever up the bottom step. Underneath, wrapped in old cloth…'], ['', 'The starfish, painted gold. Still shining after 150 years.']]); }
+        if (it === 'oldStar' && era === '1870') { take('oldStar'); s.starHidden = true; sfx('chime'); say([['You', 'The church never changes. These steps will still be here.'], ['', 'You wrap the star in cloth and tuck it under the loose bottom step.'], ['You', 'Now, home. The innkeeper’s cider should do it.']]); }
+        else if (it === 'crowbar' && era === 'today' && !s.star) { sfx('scrape'); take('crowbar'); s.star = true; give('star'); say([['', 'You lever up the bottom step. Underneath, wrapped in old cloth…'], ['', 'The starfish, painted gold. Still shining after 150 years.']]); }
         else nope();
       }));
       L.push(spot(92, 128, 180, 18, 'Gravestones', function () { say([['', 'Slate headstones, names in Welsh, frosted with snow.']]); }, function (it) { if (it === 'oldStar') say([['You', "I'm not hiding it in somebody's grave."]]); else nope(); }));
@@ -1415,7 +1650,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
       L.push(spot(0, 140, 320, 22, 'Afon Lledr', function () {
         say([['', s.innClosed && !s.starfishPiece ? 'Bits of the inn sign float past. One looks like a star.' : 'The Afon Lledr, cold and fast.']]);
       }, function (it) {
-        if (it === 'boathook' && s.innClosed && !s.starfishPiece) { s.starfishPiece = true; take('boathook'); give('starfishPiece'); redraw(); say([['You', "It's a star! …It's a fish."], ['You', "It's a starfish. That'll do."]]); }
+        if (it === 'boathook' && s.innClosed && !s.starfishPiece) { sfx('splash'); s.starfishPiece = true; take('boathook'); give('starfishPiece'); redraw(); say([['You', "It's a star! …It's a fish."], ['You', "It's a starfish. That'll do."]]); }
         else nope();
       }));
       L.push(exitSpot(232, 164, 'The Old Fish Inn →', function () { setScene('inn'); }));
@@ -1470,7 +1705,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
 
   function checkFinale() {
     if (state.power && state.starOn && !state.finale) {
-      state.finale = true; redraw(); sleighX = -30; updateGoal();
+      state.finale = true; redraw(); sleighX = -30; updateGoal(); updateMusic(); setTimeout(function () { sfx('sleigh'); }, 2500);
       setTimeout(function () {
         say([['', 'The lights flicker… and burst into colour.'], ['', 'High over the valley, something with bells on crosses the moon.'], ['Urien', 'Siôn Corn. He found us.']], function () { setTimeout(credits, 600); });
       }, 400);
@@ -1511,10 +1746,10 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     }
     function press(k, isYou) {
       pressed.push(k);
-      var el = jaw.querySelector('[data-i="' + k + '"]'); el.classList.add('pressed');
+      var el = jaw.querySelector('[data-i="' + k + '"]'); el.classList.add('pressed'); sfx(pike ? 'clank' : 'tooth');
       if (pressed.length > 4) jaw.classList.add('tense');
       if (bites(isYou)) {
-        over = true; jaw.classList.remove('tense'); jaw.classList.add('snap');
+        over = true; jaw.classList.remove('tense'); jaw.classList.add('snap'); sfx(pike ? 'pikesnap' : 'snap'); if (!isYou) setTimeout(function () { sfx('win'); }, 500);
         if (isYou) {
           $('mgMsg').textContent = 'SNAP! You got bitten. ' + who + ' looks very smug.';
           setTimeout(function () { $('mgMsg').innerHTML = ''; var b = document.createElement('button'); b.textContent = pike ? 'Carry on' : 'Play again'; b.className = 'bigbtn'; $('mgMsg').appendChild(b); b.addEventListener('click', function () { if (pike) finish(); else reset(); }); }, 900);
@@ -1548,7 +1783,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
       mg.innerHTML = '<h2>Leg it to the bus!</h2><p id="mgMsg">Tap RUN as fast as you can.</p><div class="bar"><div id="runBar"></div></div><div><button class="bigbtn" id="runBtn">RUN!</button></div><p id="mgTime"></p>';
       $('overlay').hidden = false;
       $('runBtn').addEventListener('click', function () {
-        if (done) return; taps++; $('runBar').style.width = Math.min(100, taps / need * 100) + '%';
+        if (done) return; taps++; sfx('snow'); $('runBar').style.width = Math.min(100, taps / need * 100) + '%';
         if (taps >= need) end(true);
       });
       var timer = setInterval(function () {
@@ -1557,7 +1792,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
         if (left <= 0) end(false);
       }, 100);
       function end(ok) {
-        if (done) return; done = true; clearInterval(timer);
+        if (done) return; done = true; clearInterval(timer); sfx('bus');
         $('overlay').hidden = true; busy = false;
         var lines = ok ? [['', 'You skid round the corner just as the bus doors hiss open. Made it!']] : [['', 'You run out of puff halfway up the road…'], ['Pete', 'Hop on!'], ['', 'Pete pulls up on his e-bike. You arrive at the bus stop in a blur of tinsel.']];
         lines.push(['', 'One rail replacement bus to Llanrwst and back later…']);
@@ -1633,6 +1868,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     var dx = me.tx - me.x, dy = me.ty - me.y, d = Math.hypot(dx, dy), step = dt * 0.085;
     if (d <= step) { me.x = me.tx; me.y = me.ty; arrive(); return; }
     me.x += dx / d * step; me.y += dy / d * step; me.phase += dt * 0.012; me.face = dx >= 0 ? 1 : -1;
+    me.stepAcc = (me.stepAcc || 0) + dt; if (me.stepAcc > 270) { me.stepAcc = 0; sfx(SCENES[state.scene].outdoor ? 'snow' : 'wood'); }
   }
   function drawPlayer() {
     if (!FLOOR[state.scene] || state.montage) return;
@@ -1657,7 +1893,9 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
   function hit(p) { var L = spots(); for (var i = L.length - 1; i >= 0; i--) { var sp = L[i]; if (p.x >= sp.x && p.x <= sp.x + sp.w && p.y >= sp.y && p.y <= sp.y + sp.h) return sp; } return null; }
   cv.addEventListener('click', function (e) {
     if (busy) return;
-    if (talking()) { if (queue.length || afterQueue) next(); return; }
+    if (queue.length || afterQueue) { next(); return; }
+    if ($('choices').children.length || $('itChoices').children.length) return;
+    if (itOpen) itHide();
     var pt = toScene(e), sp = hit(pt);
     if (!sp) { if (FLOOR[state.scene]) walkTo(pt.x, pt.y); return; }
     var it = state.sel;
@@ -1669,6 +1907,9 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     var sp = hit(toScene(e));
     if (sp) status(state.sel ? 'Use <b>' + ITEMS[state.sel].name + '</b> on <b>' + sp.name + '</b>' : '<b>' + sp.name + '</b>'); else status();
   });
+  $('intertitle').addEventListener('click', function (e) { if (e.target.tagName === 'BUTTON' || busy && !cut) return; if (cut) return; if (queue.length || afterQueue) next(); else if (!$('itChoices').children.length) itHide(); });
+  $('soundBtn').addEventListener('click', function () { audioInit(); setSound(!soundOn); this.setAttribute('aria-pressed', soundOn); this.classList.toggle('sel', soundOn); this.textContent = soundOn ? 'Sound on' : 'Sound off'; });
+  document.addEventListener('pointerdown', function () { audioInit(); }, true);
   $('dialogue').addEventListener('click', function () { if (queue.length) next(); else if (afterQueue && !$('choices').children.length) next(); });
   $('hintBtn').addEventListener('click', function () { if (!busy) say([['Hint', hint()]]); });
   $('mapBtn').addEventListener('click', function () {
@@ -1722,7 +1963,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     if (sc === 'innOutside' && cut) drawCut(performance.now());
     if (sc === 'meadow') sheepList.forEach(function (sh) { if (!reduce) { sh.x += (sh.tx - sh.x) * 0.04; sh.y += (sh.ty - sh.y) * 0.04; } else { sh.x = sh.tx; sh.y = sh.ty; } sheep(sh.x, sh.y); });
     if (sc === 'station1879') {
-      if (!state.trainArrived) { trainX -= reduce ? 400 : 0.9; if (trainX <= 214) { trainX = 214; state.trainArrived = true; updateGoal(); } }
+      if (!state.trainArrived) { trainX -= reduce ? 400 : 0.9; var nowc = performance.now(); if (nowc - (window._chuff || 0) > 320) { window._chuff = nowc; sfx('chuff'); } if (trainX <= 214) { trainX = 214; state.trainArrived = true; updateGoal(); sfx('whistle'); } }
       trainAt(trainX);
       if (!reduce && Math.random() < 0.4) { ctx.globalAlpha = 0.35; circle(ctx, trainX + 8.5, 128 - Math.random() * 6, 2 + Math.random() * 2, '#e8e8f0'); ctx.globalAlpha = 1; }
       station1879People();
@@ -1735,6 +1976,8 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
       ctx.globalAlpha = 1;
     }
     drawPlayer();
+    var lk0 = SCENES[sc].look; lk0 = typeof lk0 === 'function' ? lk0() : lk0;
+    if (lk0 === 'past' && !reduce) { if (Math.random() < 0.25) { ctx.globalAlpha = 0.22; ctx.fillStyle = '#f4ecd8'; ctx.fillRect(Math.random() * W, 0, 0.35, H); } for (var gd = 0; gd < 6; gd++) { ctx.globalAlpha = 0.3; circle(ctx, Math.random() * W, Math.random() * H, Math.random() * 0.5, Math.random() < 0.5 ? '#000' : '#fff'); } ctx.globalAlpha = 1; }
     spots().forEach(function (sp) {
       if (sp.exit) pill(sp);
       if (sp.pin) pin(sp.pin.x, sp.pin.y, sp.name, sp.pin.dim ? '#8a8fa8' : '#d6403a', sp.pin.dim);

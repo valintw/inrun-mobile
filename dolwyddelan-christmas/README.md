@@ -13,5 +13,6 @@ A point-and-click Christmas adventure set in Dolwyddelan, planned for the villag
 - Walking player character, village and valley maps, goal tracker, hints and era title cards.
 - Mini-games: the crocodile game at Y Gwydyr, the steampunk pike at the Old Fish Inn, and the dash for the rail replacement bus.
 - Animated cutscene of Gethin closing the Old Fish Inn and smashing its sign.
+- Generated music: a theme per location, restyled by era (folk today, silent-film piano for the 1870s, crackly dance band for the 1930s), plus sound effects. Victorian scenes show dialogue as silent-film title cards.
 
 English only for now; the Welsh (North Walian) version comes later. Characters are based on real villagers and need their permission before the game is shared publicly.
