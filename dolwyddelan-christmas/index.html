@@ -41,7 +41,10 @@ canvas.past { filter: sepia(0.8) saturate(0.9) brightness(0.92) contrast(1.06); 
 .speaker { font-family: var(--font-display); color: var(--accent); font-size: 16px; font-weight: 700; min-height: 1em; }
 .line { font-family: var(--font-display); font-size: clamp(16px, 2.6vw, 20px); line-height: 1.35; font-weight: 500; }
 .more { font-size: 12px; color: var(--muted); }
-.choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.choices { display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
+.choices:empty { display: none; }
+.choices button, .choices .linkbtn { text-align: left; border-radius: 10px; padding: 8px 14px; }
+.choices button::before { content: '\203A  '; color: var(--accent); }
 .inv { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-height: 40px; }
 .inv-label { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-right: 2px; }
 .inv-empty { font-size: 13px; color: var(--muted); }
@@ -72,7 +75,8 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
 .it-card { background: #0b0a09; color: #efe8d6; border: 2px solid #d9d0b8; outline: 1px solid #d9d0b8; outline-offset: -8px; padding: clamp(14px, 3vw, 30px) clamp(18px, 4vw, 44px); max-width: 620px; width: 100%; text-align: center; font-family: "IM Fell English", Georgia, "Times New Roman", serif; box-shadow: 0 0 0 6px #0b0a09; }
 .it-who { font-variant: small-caps; letter-spacing: 2px; font-size: clamp(13px, 2.2vw, 17px); color: #cfc6ae; margin-bottom: 6px; min-height: 1em; }
 .it-line { font-size: clamp(18px, 3.4vw, 28px); line-height: 1.3; }
-.it-choices { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 12px; }
+.it-choices { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; text-align: left; }
+.it-choices button { text-align: left; }
 .it-choices:empty { display: none; }
 .it-choices button { font-family: inherit; background: #0b0a09; color: #efe8d6; border: 1px solid #d9d0b8; border-radius: 0; }
 .it-more { font-size: 12px; color: #9a927e; margin-top: 10px; font-style: italic; min-height: 1em; }
@@ -1305,6 +1309,175 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
       case 'bus': n(0.6, 0.15, { filter: ['highpass', 2500] }); v('square', 480, 0.12, 0.05, { at: 0.7, filter: ['lowpass', 1500] }); v('square', 480, 0.12, 0.05, { at: 0.9, filter: ['lowpass', 1500] }); break;
     }
   }
+  /* ---------- conversations with choices ---------- */
+  function convo(name, nodeName) {
+    var tree = TREES[name](), node = tree[nodeName || 'start'];
+    say(node.intro || [], function () { convoOpts(name, tree, node); });
+  }
+  function convoOpts(name, tree, node) {
+    state.said = state.said || {};
+    var opts = node.opts.filter(function (o) { return (!o.if || o.if()) && !(o.once && state.said[name + ':' + o.t]); });
+    choose(opts.map(function (o) {
+      return { t: o.t, f: function () {
+        if (o.once) state.said[name + ':' + o.t] = true;
+        if (o.do) o.do();
+        say([['You', o.t]].concat(o.say || []), function () {
+          if (o.after) { o.after(); return; }
+          if (o.end) return;
+          var fresh = TREES[name]();
+          convoOpts(name, fresh, fresh[o.next || node.id || 'start']);
+        });
+      } };
+    }));
+  }
+  var BYE = function (t) { return { t: t, end: true }; };
+
+  var TREES = {
+    urien: function () {
+      var s = state;
+      return { start: { intro: [['Urien', s.act >= 5 ? 'You look like you have seen a ghost. Several centuries of them.' : 'Noswaith dda! What can I get you?']], opts: [
+        { t: "What's wrong with the tree?", if: function () { return s.act < 5; }, say: [['Urien', 'We moved it this year to sort the power out.'], ['Urien', "It didn't sort the power out."], ['Urien', "And we've lost the star. Siôn Corn will fly straight past us."]] },
+        { t: 'Is it true you were on the telly?', once: true, say: [['Urien', 'Presenting! Aged ten. I peaked early.'], ['Urien', 'Ask Will about his acting career. Go on. He loves it.']] },
+        { t: "What's Nantip cooking tonight?", once: true, say: [['Urien', 'Thai green Christmas curry.'], ['Urien', 'With sprouts.'], ['You', 'Sprouts?'], ['Urien', "It's Christmas. The sprouts are not negotiable."]] },
+        { t: "Who's going to win the barrel race?", once: true, say: [['Urien', 'Boxing Day, up Maes-y-Llan. Most of the training happens in here.'], ['Urien', 'Lifting pints is basically the same muscle.']] },
+        { t: "How do I get a pint of Will's cider?", if: function () { return s.act === 1 && !s.pint; }, say: [['Urien', 'Beat him at the crocodile. Loser buys.'], ['Urien', "He'll tell you it's skill. It isn't."]] },
+        { t: 'Any ideas where I could find a star?', if: function () { return s.act >= 5 && !s.star; }, say: [['Urien', 'If you find one, I will buy you a pint.'], ['Urien', 'A normal pint. Not one of Will’s.']] },
+        BYE('See you in a bit.')
+      ] } };
+    },
+    will: function () {
+      var s = state;
+      if (s.act >= 5) return { start: { intro: [['Will', 'You went a funny colour after that third pint.']], opts: [
+        { t: 'Your cider sent me back to the 1870s.', once: true, say: [['Will', 'Happens. Did you see Gethin Jones?'], ['You', 'He smashed your sign.'], ['Will', "Still not over it. Forty years and I'm still not over it."]] },
+        { t: 'Rematch on the crocodile?', after: function () { crocGame(false, function () { say([['Will', "Beginner's luck. Again."]]); }); } },
+        BYE('Later, Will.')
+      ] } };
+      return { start: { intro: [['Will', 'Christmas batch. Brewed it myself. Mostly with apples.']], opts: [
+        { t: "What's in it?", once: true, say: [['Will', 'Apples, mostly.'], ['Will', 'And a few windfalls from the old tree by the church. Funny tasting, those.'], ['You', 'Funny how?'], ['Will', 'Last fella who drank three pints said he woke up in 1953.']] },
+        { t: 'I hear you were an actor.', once: true, say: [['Will', 'Innkeeper. Aged eleven. Got my inn closed down on national telly.'], ['Will', "Gethin Jones smashed my sign in front of me. I've never fully recovered."]] },
+        { t: 'Is that crocodile safe?', once: true, say: [['Will', "It's bitten everyone in the village. Twice."], ['Will', "It's basically a tradition at this point."]] },
+        { t: 'Can I have a pint?', say: [['Will', 'Beat me at the crocodile first. Loser buys.']], next: 'game' },
+        BYE('Maybe later.')
+      ] }, game: { opts: [
+        { t: "Fine. Crocodile it is.", after: function () { crocGame(false, function () { s.pint = true; give('pint'); say([['Will', 'Bitten by my own crocodile. Fine. Here, your pint.'], ['', 'Tap the pint in your pocket when you are ready to drink it.']]); }); } },
+        { t: 'Can I just pay for it?', say: [['Will', 'Money? On Christmas Eve? What are we, animals?']], next: 'game' },
+        BYE("I'll think about it.")
+      ] } };
+    },
+    farmer: function () {
+      var s = state;
+      return { start: { intro: [['Farmer', "You're not from round here. Odd hat."]], opts: [
+        { t: "Where's the village?", say: [['Farmer', "Village? There's the church, my farm, and a lot of sheep."], ['Farmer', "That's your lot."]] },
+        { t: "Where's the pub?", say: [['Farmer', "Nearest is the Old Fish Inn, miles down the valley."], ['Farmer', "Full of navvies who never finished the bridge."]] },
+        { t: 'What bridge?', say: [['Farmer', "Gethin Jones's viaduct. His men drank instead of building, and the railway stopped dead."], ['You', 'So no railway, no village… no Y Gwydyr.'], ['Farmer', "Don't know what a Y Gwydyr is, but it sounds expensive."], ['You', 'The programme on the pub TV! Gethin was meant to close that inn…']] },
+        { t: "That's a fine-looking sheep.", once: true, say: [['Farmer', "She's a nosy one. Stares at everybody."], ['Farmer', 'Mind, where she goes, the others follow.']] },
+        { t: 'Can I help with anything?', if: function () { return !s.sheepPenned; }, say: [['Farmer', 'Get my sheep in the pen and there is a jar of my cider in it for you.']] },
+        BYE('Hwyl fawr.')
+      ] } };
+    },
+    longhouse: function () {
+      return { start: { intro: [['Longhouse woman', 'Noswaith dda, cariad. Cold one tonight.']], opts: [
+        { t: 'Will you have a star for Christmas?', say: [['Longhouse woman', "A star? We can't run to a candle."], ['Longhouse woman', 'If I had something to make one from, mind…']] },
+        { t: 'Will this house still be here in 150 years?', say: [['Longhouse woman', "This old place? It'll be knocked down for something fancy, you mark my words."], ['Longhouse woman', 'Nothing round here lasts. Except the church.']] },
+        { t: 'What do you make of the railway?', once: true, say: [['Longhouse woman', 'Noisy, smoky, and the men drink like fish.'], ['Longhouse woman', "I can't wait."]] },
+        BYE('Nos da.')
+      ] } };
+    },
+    driver: function () {
+      var s = state;
+      return { start: { intro: [['Driver', "Mind the wheels. They don't stop for anyone."]], opts: [
+        { t: 'Where are you heading?', say: [['Driver', 'Down to the viaduct with a load of stone. Gethin Jones wanted it yesterday.']] },
+        { t: 'You look a lot like someone I know.', once: true, say: [['Driver', 'Everybody says that.'], ['Driver', 'Must be the face. Or the forearms.']] },
+        { t: 'Could I have a lift?', after: function () { s.engineRide = true; say([['Driver', 'Hop on. Hold on to your hat.']], function () { setScene('valleymap'); say([['', 'The engine clanks off down the valley. Pick where to go.']]); }); } },
+        BYE('Never mind.')
+      ] } };
+    },
+    gethin: function () {
+      var s = state;
+      var opts = [
+        { t: 'Where could your men have gone?', if: function () { return !s.visitedInn; }, say: [['Gethin Jones', "If I knew that, I'd drag them back by their ears."]] },
+        { t: 'Have you tried the pub?', once: true, say: [['Gethin Jones', 'My men? In a public house? They are sober, God-fearing navvies.'], ['You', '…Right.']] },
+        { t: 'What happens if the viaduct is never finished?', once: true, say: [['Gethin Jones', 'No railway, no trade, no town. Just sheep.'], ['You', "I've seen that future. It's very quiet."]] },
+        { t: 'Nice hat.', once: true, say: [['Gethin Jones', 'It adds six inches of authority.']] },
+        { t: "Your men are in the Old Fish Inn. I've seen them.", if: function () { return s.visitedInn && !s.toldGethin; }, do: function () { s.toldGethin = true; }, say: [['Gethin Jones', 'Nonsense. My men are loyal.'], ['Gethin Jones', 'Bring me proof, or leave me be.']] },
+        { t: 'What sort of proof?', if: function () { return s.toldGethin; }, say: [['Gethin Jones', 'Something in writing. I trust chalk and paper more than people.']] },
+        BYE("I'll find out.")
+      ];
+      return { start: { intro: [['Gethin Jones', s.toldGethin ? 'Well? Proof, or leave me be.' : 'Half my men have vanished again! This bridge will never be finished!']], opts: opts } };
+    },
+    innkeeper: function () {
+      var s = state;
+      return { start: { intro: [['Innkeeper', 'Welcome to the Old Fish! Finest ale this side of the Lledr.'], ['Innkeeper', 'Only ale this side of the Lledr.']], opts: [
+        { t: 'You look like someone I know.', once: true, say: [['Innkeeper', 'Handsome devil, is he?'], ['You', "He'll have his inn closed down one day."], ['Innkeeper', 'Never! The Old Fish is forever.']] },
+        { t: 'Your customers should be at work.', once: true, say: [['Innkeeper', "Work? It's nearly Christmas."], ['Innkeeper', 'Well. It’s December.']] },
+        { t: "What's that slate on the wall?", say: [['Innkeeper', "My tally slate. Every man's tab. I'd guard it with my life."], ['Innkeeper', "Mind, I can never resist a game on the pike. That's my weakness."]] },
+        { t: 'Fancy a game on the pike?', after: function () { crocGame(true, function () { s.innkeeperBusy = true; say([['', "The pike's jaw jams with a clank. The innkeeper climbs up and starts cranking the gears."], ['', 'He has his back to the bar.']]); }); } },
+        BYE('Just looking.')
+      ] } };
+    },
+    workers: function () {
+      return { start: { intro: [['Worker', 'Pull up a stool!']], opts: [
+        { t: "Shouldn't you be building a viaduct?", say: [['Worker', "It'll still be there tomorrow."], ['Worker', 'Bridges are very patient.']] },
+        { t: "Does Gethin know you're here?", once: true, say: [['Worker', 'Gethin? He thinks we are out measuring.'], ['Worker', 'We are measuring. Pints.']] },
+        { t: "Who's buying?", once: true, say: [['Worker', 'You are!'], ['You', 'I only have pennies from 2026.'], ['Worker', 'Lovely. Shiny.']] },
+        BYE('Carry on.')
+      ] } };
+    },
+    stationmaster: function () {
+      return { start: { intro: [['Stationmaster', 'Dolwyddelan station. Punctual since this morning.']], opts: [
+        { t: "When's the train due?", say: [['Stationmaster', '11:52. Precisely. Not 11:51. Not 11:53.']] },
+        { t: 'What if it’s late?', once: true, say: [['Stationmaster', 'Late? This is the London and North Western Railway, sir.'], ['Stationmaster', 'Late is for omnibuses.']] },
+        { t: 'Lovely platform.', once: true, say: [['Stationmaster', 'An island platform. Trains on both sides. Very modern.'], ['Stationmaster', "One day they'll take one side away to save money. Over my dead body."]] },
+        BYE('Good day.')
+      ] } };
+    },
+    jons1879: function () {
+      var s = state;
+      return { start: { intro: [['Jon R', 'Good morning.'], ['Jon R', 'Morning.']], opts: [
+        { t: 'Which of you is Jon?', once: true, say: [['Jon R', 'Me.'], ['Jon R', 'Me.'], ['You', 'Right.']] },
+        { t: 'Excited?', once: true, say: [['Jon R', 'Moderately.'], ['Jon R', 'Very moderately.']] },
+        { t: "What's so special about this train?", say: [['Jon R', 'First through the new viaduct.'], ['Jon R', 'First stop at Dolwyddelan. Ever.'], ['Jon R', 'We have waited our whole lives.'], ['Jon R', 'Since about Tuesday.']] },
+        { t: 'Shall we celebrate?', if: function () { return s.trainArrived && !s.flaskGot; }, do: function () { s.flaskGot = true; }, say: [['Jon R', 'On time.'], ['Jon R', 'To the second.'], ['Jon R', 'This calls for a celebration.'], ['', 'They hand you a hip flask.']], after: function () { give('flask'); } },
+        BYE('Enjoy the train.')
+      ] } };
+    },
+    jonsToday: function () {
+      var s = state;
+      return { start: { intro: [['Jon R', 'Evening.'], ['Jon R', 'Evening.']], opts: [
+        { t: 'What are you two up to?', say: [['Jon R', 'Waiting for the 17:05.'], ['Jon R', 'It is due at 17:05.']] },
+        { t: 'Has a train ever been late here?', once: true, say: [['Jon R', 'Once. In 1987.'], ['Jon R', '1986.'], ['Jon R', 'We do not talk about it.']] },
+        { t: 'Did you know two Jon Rs met the very first train?', once: true, say: [['Jon R', 'In 1879?'], ['Jon R', 'Top hats?'], ['You', 'And stopwatches.'], ['Jon R', 'Family tradition, then.'], ['Jon R', 'Obviously.']] },
+        { t: 'I need to get to Llanrwst.', if: function () { return s.metResident && !s.turkey; }, say: [['Jon R', 'Then the 17:05 is for you.'], ['Jon R', 'Any minute now.']], after: busDash },
+        BYE('Enjoy your evening.')
+      ] } };
+    },
+    chris: function () {
+      var s = state;
+      return { start: { intro: [['Big Chris', 'Alright? Need something shifting?']], opts: [
+        { t: 'Got anything for lifting a heavy slate step?', if: function () { return !s.crowbar && !s.star; }, do: function () { s.crowbar = true; }, say: [['Big Chris', 'Have I got a crowbar? Course I have.'], ['Big Chris', 'Bring it back. It has sentimental value.']], after: function () { give('crowbar'); } },
+        { t: "That's a big truck.", once: true, say: [['Big Chris', 'Biggest in the valley.'], ['Big Chris', "Don't tell the council."]] },
+        { t: 'Your great-great-grandad drove a traction engine.', once: true, say: [['Big Chris', 'Did he? That explains the oil in my blood.'], ['Big Chris', 'And the forearms.']] },
+        BYE('Cheers, Chris.')
+      ] } };
+    },
+    jason: function () {
+      return { start: { intro: [['Jason', "Careful. She's had her tea, but she's always open to seconds."]], opts: [
+        { t: "What's her name?", once: true, say: [['Jason', 'Not telling. She is shy.'], ['', 'The hawk does not look shy.']] },
+        { t: 'Can she fly in the dark?', once: true, say: [['Jason', 'Better than I can drive in the dark.']] },
+        { t: 'Could she put something on top of that tree?', say: [['Jason', 'If you had something worth putting up there.'], ['Jason', 'She does not do tinsel. Tinsel is beneath her.']] },
+        BYE('Bye, both of you.')
+      ] } };
+    },
+    resident: function () {
+      var s = state;
+      return { start: { intro: [['Terrace resident', 'Oh, hello, love. Everything alright?']], opts: [
+        { t: 'Could the tree run off your outside socket?', if: function () { return !s.metResident; }, do: function () { s.metResident = true; }, say: [['Terrace resident', 'Across the whole junction? Go on then.'], ['Terrace resident', "But my turkey's waiting at the butcher's in Llanrwst, and I can't get there."], ['Terrace resident', 'Bring me my turkey and the socket is yours. Train goes from the station. In theory.']] },
+        { t: 'What do you think about the tree being moved?', once: true, say: [['Terrace resident', 'They moved it to fix the power. It did not fix the power.'], ['Terrace resident', 'I said that at the meeting. Nobody listens.']] },
+        { t: 'Any news on the turkey?', if: function () { return s.metResident && !s.turkey; }, say: [['Terrace resident', "Still in Llanrwst. Probably having a nicer Christmas than me."]] },
+        BYE('Nadolig Llawen!')
+      ] } };
+    }
+  };
   /* ---------- game state ---------- */
   var state;
   function freshState() {
@@ -1368,7 +1541,8 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
   }
   function choose(opts) {
     $('choices').innerHTML = ''; $('itChoices').innerHTML = '';
-    var box = silent() && itOpen ? $('itChoices') : $('choices'); $('more').textContent = ''; $('itMore').textContent = '';
+    if (silent() && !itOpen) itShow('', 'What do you say?', '');
+    var box = silent() ? $('itChoices') : $('choices'); $('more').textContent = ''; $('itMore').textContent = '';
     opts.forEach(function (o) {
       var el;
       if (o.href) { el = document.createElement('a'); el.href = o.href; el.target = '_blank'; el.rel = 'noopener'; el.className = 'linkbtn'; el.textContent = o.t; }
@@ -1522,19 +1696,15 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
       L.push(spot(116, 108, 16, 28, 'End terrace house', function () {
         if (s.act < 5) { say([['Terrace resident', "Not now, love, I'm wrapping presents!"]]); return; }
         if (s.power) { say([['Terrace resident', 'Mind that lead on your way across!']]); return; }
-        if (!s.metResident) { s.metResident = true; say([['You', 'Could the tree run off your outside socket?'], ['Terrace resident', "Across the whole junction? Go on. But fetch my turkey from the butcher's in Llanrwst first."], ['Terrace resident', 'Train goes from the station. In theory.']]); return; }
-        say([['Terrace resident', 'Turkey first, cariad. Llanrwst.']]);
+        convo('resident');
       }, function (it) {
         if (it === 'turkey') { take('turkey'); s.power = true; redraw(); sfx('powerup'); say([['Terrace resident', 'My turkey! You star.'], ['', 'An extension lead goes from the socket, down the bank and right across the junction to the tree.']], checkFinale); }
         else nope();
       }));
       L.push(spot(245, 94, 15, 22, 'Pub sign', function () { say([['', 'The Gwydyr sign shows the castle, guarding the valley.']]); }));
       if (s.act >= 5) {
-        L.push(spot(6, 140, 64, 34, "Big Chris's truck", function () {
-          if (s.crowbar || s.star) { say([['Big Chris', 'Need anything shifting, give us a shout.']]); return; }
-          s.crowbar = true; give('crowbar'); say([['You', 'Chris, have you got anything for lifting a heavy slate step?'], ['Big Chris', 'Have I got a crowbar? Course I have. Bring it back.']]);
-        }));
-        if (!s.starOn) L.push(spot(230, 112, 20, 32, 'Jason and his hawk', function () { say([['Jason', 'She wants to stretch her wings tonight.']]); }, function (it) {
+        L.push(spot(6, 140, 64, 34, "Big Chris's truck", function () { convo('chris'); }));
+        if (!s.starOn) L.push(spot(230, 112, 20, 32, 'Jason and his hawk', function () { convo('jason'); }, function (it) {
           if (it === 'star') { take('star'); s.starOn = true; redraw(); sfx('hawk'); setTimeout(function () { sfx('sparkle'); }, 1000); say([['Jason', 'Up you go, girl!'], ['', 'The hawk sweeps up through the snow and drops the star neatly on the top.'], ['Someone in the crowd', "That's not a star, it's a fish."], ['Urien', "It's a starfish."]], checkFinale); }
           else nope();
         }));
@@ -1548,24 +1718,18 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
         });
       }));
       L.push(spot(164, 100, 26, 54, 'Will', function () {
-        if (s.act >= 5) { say([['Will', 'Rematch on the croc?']], function () { choose([{ t: 'Go on then', f: function () { crocGame(false, function () { say([['Will', "Beginner's luck."]]); }); } }, { t: 'Later', f: function () { say([['Will', 'Coward.']]); } }]); }); return; }
-        if (s.pint) { say([['Will', 'Get that down you!']]); return; }
-        say([['Will', 'Christmas cider? Beat me at the crocodile first. Loser buys.']], function () {
-          choose([{ t: "You're on", f: function () { crocGame(false, function () { s.pint = true; give('pint'); say([['Will', 'Bitten by my own crocodile. Here, your pint.'], ['', 'Tap the pint in your pocket to drink it.']]); }); } }, { t: 'Not yet', f: function () { say([['Will', 'Scared of a plastic crocodile?']]); } }]);
-        });
+        if (s.act === 1 && s.pint) { say([['Will', 'Get that down you!']]); return; }
+        convo('will');
       }));
-      L.push(spot(56, 50, 30, 50, 'Urien', function () {
-        if (s.act >= 5) { say([['Urien', 'Star and power. How hard can it be?']]); return; }
-        say([['Urien', 'Beat Will at the croc and the first one is on him.']]);
-      }));
+      L.push(spot(56, 50, 30, 50, 'Urien', function () { convo('urien'); }));
       L.push(spot(32, 92, 28, 14, 'Crocodile game', function () { say([['', 'The famous crocodile. Press a tooth. Pray.']]); }));
       L.push(spot(274, 64, 38, 70, 'Jukebox', function () { say([['', 'Playing a Christmas song for the 400th time today.']]); }));
     }
     else if (s.scene === 'meadow') {
       L.push(spot(78, 132, 24, 30, 'Farmer', function () {
-        if (s.sheepPenned && !s.jarGiven) { s.jarGiven = true; give('jar'); say([['Farmer', 'Diolch! You have a way with sheep. Have some of my cider. Mind, it’s strong.']]); return; }
-        if (s.jarGiven) { say([['Farmer', "Mind how you go."]]); return; }
-        say([['You', "Where's the village? The pub? The railway?"], ['Farmer', "Railway? The bridge down the valley never got finished. Gethin Jones's men drank at the Old Fish Inn instead of working."], ['You', "The programme on the pub TV! Gethin was meant to close that inn…"], ['Farmer', 'Help me pen these sheep and I’ll be grateful.']]);
+        if (s.sheepPenned && !s.jarGiven) { s.jarGiven = true; give('jar'); say([['Farmer', "Diolch! You've a way with sheep. Have a jar of my cider. Mind, it's strong."]]); return; }
+        if (s.jarGiven) { say([['Farmer', 'Mind how you go. That cider has a kick like a ram.']]); return; }
+        convo('farmer');
       }));
       L.push(spot(98, 104, 46, 36, "St Gwyddelan's church", function () { setScene('church'); }));
       L.push(spot(192, 122, 16, 24, 'Barrel', function () { say([['', "The barrel you woke up on. Right where the pub should be."]]); }));
@@ -1601,15 +1765,15 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     else if (s.scene === 'square1870') {
       L.push(spot(34, 112, 18, 30, 'Woman of the longhouse', function () {
         if (s.starMade) { say([['Longhouse woman', 'Hide it well, cariad. Somewhere that lasts.']]); return; }
-        say([['Longhouse woman', 'Noswaith dda. A star for Christmas would be lovely, if I had anything to make one from.']]);
+        convo('longhouse');
       }, function (it) {
         if (it !== 'starfishPiece') { nope(); return; }
         take('starfishPiece'); s.starMade = true; give('oldStar');
         say([['Longhouse woman', "A starfish! A lick of gold paint and it'll be the finest star in the valley."], ['', 'She paints it on the doorstep and hands it back.'], ['Longhouse woman', "Keep it somewhere safe. Nothing round here lasts, except the church."]]);
       }));
       L.push(spot(192, 128, 62, 46, 'Traction engine', function () {
-        if (!s.engineRide) { s.engineRide = true; say([['Driver', "Down to the viaduct with a load of stone. Hop on if you like."], ['', 'He looks remarkably like Big Chris.']], function () { setScene('valleymap'); say([['', 'The engine clanks off down the valley. Pick where to go.']]); }); return; }
-        setScene('valleymap');
+        if (s.engineRide) { setScene('valleymap'); return; }
+        convo('driver');
       }));
       L.push(spot(144, 60, 98, 60, 'The Gwydyr Arms', function () { say([['', 'The Gwydyr Arms. Respectable, quiet, nothing like the Old Fish.']]); }));
     }
@@ -1617,9 +1781,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
       L.push(spot(56, 54, 30, 48, s.innClosed ? 'The innkeeper (sulking)' : 'The innkeeper', function () {
         if (s.innClosed) { say([['Innkeeper', 'Closed. Licence gone. Sign in the river. Happy now?']]); return; }
         if (s.innkeeperBusy) { say([['Innkeeper', "Hang on, the pike's jammed again…"]]); return; }
-        say([['', 'The innkeeper looks oddly like Will did as a boy.'], ['Innkeeper', 'A go on the pike? Brass gears from Birmingham, she has.']], function () {
-          choose([{ t: 'Play the pike', f: function () { crocGame(true, function () { s.innkeeperBusy = true; say([['', "The pike's jaw jams with a clank. The innkeeper climbs up and starts cranking."], ['', "He's got his back to the bar."]]); }); } }, { t: 'No thanks', f: function () { say([['Innkeeper', 'Suit yourself.']]); } }]);
-        });
+        convo('innkeeper');
       }));
       L.push(spot(12, 42, 34, 26, 'Tally slate', function () {
         if (s.slate || s.innClosed) return;
@@ -1627,15 +1789,14 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
         s.slate = true; give('slate'); redraw(); say([['', 'While he wrestles the pike, you lift the tally slate off the wall. Every worker’s tab.']]);
       }));
       L.push(spot(194, 22, 68, 34, 'The mechanical pike', function () { say([['', 'A stuffed pike rebuilt with brass gears and a snapping jaw. The Victorian crocodile.']]); }));
-      if (!s.innClosed) L.push(spot(156, 100, 48, 36, 'Viaduct workers', function () { say([['Worker', "Viaduct? It'll still be there tomorrow. Another round!"]]); }));
+      if (!s.innClosed) L.push(spot(156, 100, 48, 36, 'Viaduct workers', function () { convo('workers'); }));
       L.push(exitSpot(4, 164, '← Back to the viaduct', function () { setScene('viaduct'); }));
     }
     else if (s.scene === 'viaduct') {
       L.push(spot(20, 112, 22, 38, 'Gethin Jones', function () {
         if (s.innClosed) { say([['Gethin Jones', "Back to work, the lot of them. She'll be finished by spring."]]); return; }
-        if (!s.visitedInn) { s.metGethin = true; say([['Gethin Jones', 'Half my men have vanished again! The bridge will never be finished at this rate.'], ['You', 'Where could they have gone?'], ['Gethin Jones', "If I knew that, I'd drag them back myself. Find them and I'll be grateful."]]); return; }
-        s.metGethin = true; s.toldGethin = true;
-        say([['You', "Your men are in the Old Fish Inn, next door. I've seen them."], ['Gethin Jones', 'Nonsense. My men are loyal. Bring me proof or leave me be.']]);
+        s.metGethin = true;
+        convo('gethin');
       }, function (it) {
         if (it !== 'slate') { nope(); return; }
         take('slate');
@@ -1657,21 +1818,16 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     }
     else if (s.scene === 'station1879') {
       L.push(spot(0, 108, 320, 46, 'Railway line', function () { say([['', s.trainArrived ? 'The first train, steaming gently. The viaduct must be finished.' : 'Shiny new rails, either side of the platform.']]); }));
-      L.push(spot(86, 108, 20, 30, 'Stationmaster', function () { say([['Stationmaster', s.trainArrived ? '11:52, not a second late. As it shall always be.' : 'Due at 11:52 precisely.']]); }));
+      L.push(spot(86, 108, 20, 30, 'Stationmaster', function () { convo('stationmaster'); }));
       L.push(spot(196, 108, 34, 30, 'The two Jon Rs', function () {
-        if (!s.trainArrived) { say([['Jon R', 'Due at 11:52.'], ['Jon R', 'Precisely.']]); return; }
         if (s.flaskGot) { say([['Jon R', 'Bottoms up.'], ['Jon R', 'Bottoms up.']]); return; }
-        s.flaskGot = true; give('flask');
-        say([['Jon R', 'On time.'], ['Jon R', 'To the second.'], ['Jon R', 'This calls for a celebration.'], ['', 'They hand you a hip flask.']]);
+        convo('jons1879');
       }));
     }
     else if (s.scene === 'station') {
       L.push(spot(182, 112, 32, 30, 'The two Jon Rs', function () {
         if (s.turkey) { say([['Jon R', 'Bus was four minutes late.'], ['Jon R', 'Five.']]); return; }
-        if (!s.metResident) { say([['Jon R', 'Nothing due you need, I expect.'], ['Jon R', 'Expect not.']]); return; }
-        say([['Jon R', 'The 17:05 to Llanrwst.'], ['Jon R', 'Any minute now.']], function () {
-          choose([{ t: 'Wait for the train', f: busDash }, { t: 'Leave them to it', f: function () { say([['Jon R', 'Suit yourself.']]); } }]);
-        });
+        convo('jonsToday');
       }));
       L.push(spot(220, 82, 48, 22, 'Station sign', function () { say([['', 'Gorsaf Dolwyddelan. A request stop.']]); }));
     }
@@ -1891,7 +2047,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
   /* ---------- input ---------- */
   function toScene(e) { var r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H }; }
   function hit(p) { var L = spots(); for (var i = L.length - 1; i >= 0; i--) { var sp = L[i]; if (p.x >= sp.x && p.x <= sp.x + sp.w && p.y >= sp.y && p.y <= sp.y + sp.h) return sp; } return null; }
-  cv.addEventListener('click', function (e) {
+  function handleTap(e) {
     if (busy) return;
     if (queue.length || afterQueue) { next(); return; }
     if ($('choices').children.length || $('itChoices').children.length) return;
@@ -1901,13 +2057,14 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     var it = state.sel;
     if (it) { state.sel = null; renderInv(); }
     walkToSpot(sp, function () { if (it) { if (sp.use) sp.use(it); else nope(); } else sp.act(); updateGoal(); });
-  });
+  }
+  cv.addEventListener('click', handleTap);
   cv.addEventListener('mousemove', function (e) {
     if (busy || talking()) return;
     var sp = hit(toScene(e));
     if (sp) status(state.sel ? 'Use <b>' + ITEMS[state.sel].name + '</b> on <b>' + sp.name + '</b>' : '<b>' + sp.name + '</b>'); else status();
   });
-  $('intertitle').addEventListener('click', function (e) { if (e.target.tagName === 'BUTTON' || busy && !cut) return; if (cut) return; if (queue.length || afterQueue) next(); else if (!$('itChoices').children.length) itHide(); });
+  $('intertitle').addEventListener('click', function (e) { if (e.target.tagName === 'BUTTON' || busy && !cut) return; if (cut) return; if (queue.length || afterQueue) next(); else if (!$('itChoices').children.length) { itHide(); handleTap(e); } });
   $('soundBtn').addEventListener('click', function () { audioInit(); setSound(!soundOn); this.setAttribute('aria-pressed', soundOn); this.classList.toggle('sel', soundOn); this.textContent = soundOn ? 'Sound on' : 'Sound off'; });
   document.addEventListener('pointerdown', function () { audioInit(); }, true);
   $('dialogue').addEventListener('click', function () { if (queue.length) next(); else if (afterQueue && !$('choices').children.length) next(); });
