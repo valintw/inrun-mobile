@@ -1171,6 +1171,19 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     rect(g, 20, 26, 280, 4, oakL, 0.45);
     for (var bl = 0; bl < 36; bl++) { var bx = 24 + bl * 7.8; rrect(g, bx, 30, 2.6, 15, 1.2, oakL, 0.25); }
     rect(g, 20, 44, 280, 3, oak);
+    (function dragon() {
+      var c = '#7a5c40', y = 50.2;
+      g.lineCap = 'round';
+      g.beginPath(); g.moveTo(112, y); g.lineTo(124, y); g.lineWidth = 1.6; g.strokeStyle = c; g.stroke();
+      g.beginPath(); g.arc(128, y, 3, 0, Math.PI * 2); g.lineWidth = 1.2; g.stroke();
+      g.beginPath(); g.ellipse(129.5, y, 2.4, 1.6, 0.6, 0, Math.PI * 2); g.lineWidth = 0.9; g.stroke();
+      g.beginPath(); g.moveTo(131, y); g.quadraticCurveTo(150, y + 2.4, 176, y + 0.4); g.quadraticCurveTo(190, y - 0.6, 198, y - 1.6); g.lineWidth = 3.2; g.stroke();
+      for (var f = 0; f < 4; f++) { g.beginPath(); g.moveTo(152 + f * 2.6, y - 2.8); g.lineTo(158 + f * 2.2, y + 1.4); g.lineWidth = 1; g.stroke(); }
+      g.beginPath(); g.moveTo(198, y - 1.6); g.lineTo(205, y - 3.2); g.lineTo(206, y + 0.4); g.lineTo(200, y + 1.6); g.closePath(); g.fillStyle = c; g.fill();
+      circle(g, 202.4, y - 1.2, 0.7, '#2a1e14');
+      g.beginPath(); g.moveTo(205, y - 3); g.lineTo(206.6, y - 4.8); g.lineWidth = 0.6; g.stroke();
+      g.lineCap = 'round';
+    })();
     for (var px2 = 0; px2 < 7; px2++) rect(g, 22 + px2 * 46, 26, 4, 20, oak, 0.4);
     // screen bays
     var posts = [22, 62, 100, 216, 254, 294];
@@ -1753,6 +1766,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
       return { start: { intro: [['Vicar', 'Noswaith dda! Come to practise for the Plygain?']], opts: [
         { t: "What's the Plygain?", say: [['Vicar', 'Carols, sung before dawn on Christmas morning. Old Welsh ones, in three-part harmony.'], ['Vicar', 'Anyone can sing. Most people do. Some of them in tune.']] },
         { t: 'How old is this church?', once: true, say: [['Vicar', 'About 1500, built by Maredudd ab Ieuan.'], ['Vicar', 'And the bell is older still. Eight hundred-ish. AD, not o\u2019clock.']] },
+        { t: 'Is that a dragon carved on the screen?', once: true, say: [['Vicar', 'Our famous dragon. Centuries old, tail in a knot.'], ['Vicar', 'Visitors photograph it. The dragon has never once smiled for them.']] },
         { t: 'Does anything ever change in here?', once: true, say: [['Vicar', 'We got a new kettle in 2009. There were complaints.']] },
         { t: "Can you help me light the village tree?", once: true, say: [['Vicar', 'I can pray for it.'], ['Vicar', 'I would also try Medium Chris. He has tools. Prayer has fewer.']] },
         { t: "What's the strangest thing that's happened here?", once: true, say: [['Vicar', 'Last year someone swore they had seen a woman in a shawl hiding something by the stile.'], ['Vicar', 'In 1870s clothes. On Christmas Eve.'], ['You', '…Must have been the cider.']] },
@@ -1928,6 +1942,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
 
   /* ---------- scenes and cards ---------- */
   function setScene(id) {
+    if (typeof hoverSp !== 'undefined') hoverSp = null;
     var prevScene = lastScene;
     if (id !== 'villagemap' && id !== 'valleymap') lastScene = id;
     if (id === 'inn' && state.act === 3) state.visitedInn = true;
@@ -2181,6 +2196,11 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
         if (ce === 'today') say([['', 'The ancient bronze handbell of St Gwyddelan, about 1,200 years old.'], ['', 'You give it the tiniest ring. It sounds like it has been waiting for someone to do that.'], ['Vicar', 'Not until the Plygain, please!']]);
         else if (ce === '1870') say([['', 'The ancient bell, hanging from the beam.'], ['Vicar', 'Found on Bryn-y-Bedd not thirty years ago. Saint Gwyddelan brought it from Ireland, they say.'], ['Vicar', 'Kindly do not ring it. It frightens the curate.']]);
         else say([['', 'The same ancient bell. Even here, even now, it hangs from the same beam.'], ['You', 'The church never changes.']]);
+      }));
+      L.push(spot(108, 45, 102, 9, 'Carved dragon', function () {
+        if (ce === 'none') say([['', 'The carved dragon, tail tied in a knot, still prowling along the screen.'], ['You', 'Even the dragon never changes.']]);
+        else if (ce === '1870') say([['', 'A dragon carved into the oak, tail tied in a knot.'], ['Vicar', 'Older than anyone can remember. Some say it is the oldest Welsh dragon in Wales.'], ['Vicar', 'It is certainly the grumpiest.']]);
+        else say([['', 'Carved into the screen: a Welsh dragon, centuries old, its tail tied in a knot and a wing folded on its back.'], ['', 'People come from all over to see it. It is said to be one of the oldest carvings of y Ddraig Goch anywhere.'], ['You', 'It looks a bit like Will\u2019s crocodile.'], ['Vicar', 'Please never say that again in this building.']]);
       }));
       L.push(spot(20, 24, 280, 30, 'The rood screen and loft', function () { say([['', 'The great carved oak screen with its loft and gallery, five hundred years old.'], ['', 'Every era you visit, it is exactly the same. Down to the woodworm.']]); }));
       L.push(spot(130, 56, 60, 52, 'Altar and east window', function () { say([['', ce === 'none' ? 'Moonlight through the east window. No candles tonight: there is nobody to light them for.' : 'Candles on the altar and a little brass cross. Simple and lovely.']]); }));
@@ -2498,7 +2518,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
   }
   /* ---------- input ---------- */
   function toScene(e) { var r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H }; }
-  function hit(p) { var L = spots(); for (var i = L.length - 1; i >= 0; i--) { var sp = L[i], tall = !sp.exit && !sp.pin && sp.w <= 40 && sp.h >= 20, top = sp.y - (tall ? 12 : 0), pad = tall ? 3 : 0; if (p.x >= sp.x - pad && p.x <= sp.x + sp.w + pad && p.y >= top && p.y <= sp.y + sp.h) return sp; } return null; }
+  function hit(p) { var L = spots(), best = null, ba = 1e9; for (var i = L.length - 1; i >= 0; i--) { var sp = L[i], tall = !sp.exit && !sp.pin && sp.w <= 40 && sp.h >= 20, top = sp.y - (tall ? 12 : 0), pad = tall ? 3 : 0; if (p.x >= sp.x - pad && p.x <= sp.x + sp.w + pad && p.y >= top && p.y <= sp.y + sp.h) { if (sp.exit || sp.pin) return sp; var ar = sp.w * sp.h; if (ar < ba) { ba = ar; best = sp; } } } return best; }
   function handleTap(e) {
     if (busy) return;
     if (queue.length || afterQueue) { next(); return; }
@@ -2511,9 +2531,12 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     walkToSpot(sp, function () { if (it) { if (sp.use) sp.use(it); else nope(); } else sp.act(); updateGoal(); });
   }
   cv.addEventListener('click', handleTap);
+  var hoverSp = null;
+  cv.addEventListener('mouseleave', function () { hoverSp = null; });
   cv.addEventListener('mousemove', function (e) {
+    hoverSp = null;
     if (busy || talking()) return;
-    var sp = hit(toScene(e));
+    var sp = hit(toScene(e)); if (sp && !sp.exit && !sp.pin) hoverSp = sp;
     if (sp) status(state.sel ? 'Use <b>' + ITEMS[state.sel].name + '</b> on <b>' + sp.name + '</b>' : '<b>' + sp.name + '</b>'); else status();
   });
   $('intertitle').addEventListener('click', function (e) { if (e.target.tagName === 'BUTTON' || busy && !cut) return; if (cut) return; if (queue.length || afterQueue) next(); else if (!$('itChoices').children.length) { itHide(); handleTap(e); } });
@@ -2586,6 +2609,14 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
       ctx.globalAlpha = 1;
     }
     drawPlayer();
+    if (hoverSp && !busy && !talking() && spots().some(function (q) { return q.name === hoverSp.name; })) {
+      var hl = state.sel ? 'Use ' + ITEMS[state.sel].name + ' on ' + hoverSp.name : hoverSp.name;
+      ctx.font = '700 5.2px Grandstander, "Trebuchet MS", sans-serif'; ctx.textAlign = 'center';
+      var hw = ctx.measureText(hl).width + 8, hx = Math.max(hw / 2 + 2, Math.min(W - hw / 2 - 2, hoverSp.x + hoverSp.w / 2)), hy = Math.max(12, hoverSp.y - 14 - 2);
+      rrect(ctx, hx - hw / 2, hy - 8, hw, 9.5, 4, 'rgba(255,255,255,0.96)', 0.45);
+      poly(ctx, [[hx - 2, hy + 1.4], [hx + 2, hy + 1.4], [hx, hy + 4]]); ctx.fillStyle = 'rgba(255,255,255,0.96)'; ctx.fill();
+      ctx.fillStyle = INK; ctx.fillText(hl, hx, hy - 1.6);
+    }
     var lk0 = SCENES[sc].look; lk0 = typeof lk0 === 'function' ? lk0() : lk0;
     if (lk0 === 'past' && !reduce) { if (Math.random() < 0.25) { ctx.globalAlpha = 0.22; ctx.fillStyle = '#f4ecd8'; ctx.fillRect(Math.random() * W, 0, 0.35, H); } for (var gd = 0; gd < 6; gd++) { ctx.globalAlpha = 0.3; circle(ctx, Math.random() * W, Math.random() * H, Math.random() * 0.5, Math.random() < 0.5 ? '#000' : '#fff'); } ctx.globalAlpha = 1; }
     spots().forEach(function (sp) {
