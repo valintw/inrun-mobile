@@ -564,7 +564,8 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     rrect(g, x + 0.6, y + 6.4, 6.8, 1.4, 0.7, '#e8bb3c', 0.3); rrect(g, x + 5.2, y + 7, 1.4, 3.6, 0.6, '#e8bb3c', 0.3);
   }
 
-  function sheep(x, y) {
+  function sheep(x, y) { g.save(); g.translate(x + 6, y + 11); g.scale(1.35, 1.35); g.translate(-x - 6, -y - 11); sheepRaw(x, y); g.restore(); }
+  function sheepRaw(x, y) {
     ellipse(g, x + 6, y + 11.5, 8, 1.1, 'rgba(40,40,70,0.25)');
     rect(g, x + 2, y + 6, 1.2, 5, '#2a2a2a'); rect(g, x + 9, y + 6, 1.2, 5, '#2a2a2a');
     var blobs = [[2, 3, 3], [6, 2, 3.4], [10, 3, 3], [4, 6, 3], [8.5, 6, 3]];
@@ -613,9 +614,10 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
   }
 
   /* ---------- extra drawing ---------- */
+  var CS = 1.4;
   function person(x, y, o) {
     o = o || {};
-    var s = o.s || 1, coat = o.coat || '#3b5fa0', skin = o.skin || '#f1cfb0', legs = o.legs || '#23263a';
+    var s = (o.s || 1) * CS, coat = o.coat || '#3b5fa0', skin = o.skin || '#f1cfb0', legs = o.legs || '#23263a';
     g.save(); g.translate(x, y); g.scale(s, s);
     ellipse(g, 0, 0.4, 5.5, 1, 'rgba(30,30,60,0.25)');
     if (o.dress) { poly(g, [[-5, 0], [5, 0], [3.5, -11], [-3.5, -11]]); fs(g, o.dress, 0.4); }
@@ -1157,9 +1159,9 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
       }
       signPiece(pc.p, x, y, rot);
     });
-    if (t > 2600 && t < 3500) bubble(gx, 110, 'INNKEEPER!');
-    if (t > 5600 && t < 6300) bubble(gx, 110, 'CLOSED!');
-    if (t > 10000 && t < 11800) bubble(177, 112, 'My sign…');
+    if (t > 2600 && t < 3500) bubble(gx, 94, 'INNKEEPER!');
+    if (t > 5600 && t < 6300) bubble(gx, 94, 'CLOSED!');
+    if (t > 10000 && t < 11800) bubble(177, 100, 'My sign…');
     if (t > 12000 && cut) { var d = cut.done; cut = null; busy = false; itHide(); d(); }
   }
   /* ---------- sound: music and effects, all generated live ---------- */
@@ -1866,7 +1868,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
       L.push(spot(250, 134, 50, 16, 'Sheep pen', function () { say([['', s.sheepPenned ? 'All penned.' : 'An empty pen. The sheep have other ideas.']]); }));
       sheepList.forEach(function (sh, i) {
         if (sh.penned) return;
-        L.push(spot(sh.x - 6, sh.y - 4, 18, 16, i === 0 ? 'The staring sheep' : 'Sheep', function () {
+        L.push(spot(sh.x - 9, sh.y - 7, 24, 20, i === 0 ? 'The staring sheep' : 'Sheep', function () {
           sfx('baa');
           if (i === 0) { sheepList.forEach(function (q, k) { q.tx = 262 + k * 5; q.ty = 128 + (k % 2) * 3; q.penned = true; }); s.sheepPenned = true; say([['', 'The staring sheep sighs and trots into the pen. The others follow.']]); }
           else { sh.tx = Math.max(20, Math.min(300, sh.x + (Math.random() < 0.5 ? -30 : 30))); say([['Sheep', 'Baa.'], ['', 'It glances at the staring sheep, as if waiting for orders.']]); }
@@ -2236,7 +2238,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     if (!FLOOR[state.scene] || state.montage) return;
     var bob = me.moving ? Math.abs(Math.sin(me.phase)) * 1.1 : 0;
     var swing = me.moving ? Math.sin(me.phase) * 1.6 : 0;
-    g.save(); g.translate(me.x, me.y); g.scale(me.face, 1);
+    g.save(); g.translate(me.x, me.y); g.scale(me.face * CS, CS);
     ellipse(g, 0, 0.4, 5.5, 1, 'rgba(30,30,60,0.28)');
     rrect(g, -3.4 + swing, -7, 2.8, 7, 0.8, '#22263a'); rrect(g, 0.6 - swing, -7, 2.8, 7, 0.8, '#22263a');
     g.translate(0, -bob);
@@ -2252,7 +2254,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
   }
   /* ---------- input ---------- */
   function toScene(e) { var r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H }; }
-  function hit(p) { var L = spots(); for (var i = L.length - 1; i >= 0; i--) { var sp = L[i]; if (p.x >= sp.x && p.x <= sp.x + sp.w && p.y >= sp.y && p.y <= sp.y + sp.h) return sp; } return null; }
+  function hit(p) { var L = spots(); for (var i = L.length - 1; i >= 0; i--) { var sp = L[i], tall = !sp.exit && !sp.pin && sp.w <= 40 && sp.h >= 20, top = sp.y - (tall ? 12 : 0), pad = tall ? 3 : 0; if (p.x >= sp.x - pad && p.x <= sp.x + sp.w + pad && p.y >= top && p.y <= sp.y + sp.h) return sp; } return null; }
   function handleTap(e) {
     if (busy) return;
     if (queue.length || afterQueue) { next(); return; }
