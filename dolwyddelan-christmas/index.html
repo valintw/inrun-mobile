@@ -1070,6 +1070,85 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     else if (ali.carry === 1) { ellipse(g, cx, cy - 4, 6, 1.6, '#5a3820', 0.35); rect(g, cx - 0.6, cy - 4, 1.2, 7, '#3a2414'); }
     else { rrect(g, cx - 4, cy - 8, 8, 9, 1, '#2f6a4f', 0.35); circle(g, cx, cy - 3.5, 1.5, '#e2b65a'); }
   }
+  /* ---------- the school ---------- */
+  function schoolOutside() {
+    sky();
+    mountain(100, 52, 0.018, 1, '#39417a', '#262d5a', 74, 1);
+    ellipse(g, 70, 100, 60, 26, '#3a3f5e', 0.4); ellipse(g, 250, 96, 70, 30, '#363b58', 0.4);
+    ellipse(g, 70, 76, 30, 6, '#e8eefb'); ellipse(g, 252, 68, 34, 7, '#e8eefb');
+    g.fillStyle = vgrad(g, 128, 180, '#d7e0f4', '#f1f5fd'); g.fillRect(0, 128, W, 52);
+    var x0 = 24, x1 = 296, top = 92, base = 136;
+    poly(g, [[x0 - 6, top + 2], [x1 + 6, top + 2], [x1 - 6, top - 22], [x0 + 6, top - 22]]); fs(g, vgrad(g, top - 22, top, '#4d5c86', '#33405f'), 0.6);
+    snowCap(x0 + 5, x1 - 5, top - 23, top - 19, 81);
+    for (var d = 0; d < 6; d++) {
+      var dx = 52 + d * 44;
+      rect(g, dx - 7, top - 18, 14, 9, '#e9e7e0', 0.4); poly(g, [[dx - 8.5, top - 18], [dx + 8.5, top - 18], [dx, top - 23]]); fs(g, '#3a4560', 0.35);
+      win(dx - 5, top - 16.4, 10, 6, d % 2 === 0); ellipse(g, dx, top - 23, 6, 1, '#f5f8ff');
+    }
+    chimney(70, top - 34, 7, 12); chimney(246, top - 34, 7, 12);
+    rect(g, x0, top, x1 - x0, base - top, '#e9e7e0', 0.6);
+    var st = rng(83); for (var i = 0; i < 160; i++) { g.globalAlpha = 0.35; circle(g, x0 + st() * (x1 - x0), top + st() * (base - top), 0.35, '#c8c6be'); }
+    g.globalAlpha = 1;
+    for (var w = 0; w < 5; w++) { var wx = 36 + w * 52; if (w === 2) continue; win(wx, top + 10, 28, 20, w !== 4); }
+    g.beginPath(); g.moveTo(148, base); g.lineTo(148, top + 16); g.arc(160, top + 16, 12, Math.PI, 0); g.lineTo(172, base); g.closePath(); fs(g, '#d9d6ca', 0.5);
+    rect(g, 153, top + 18, 14, base - top - 18, '#2f4a6a', 0.45); circle(g, 164, top + 31, 0.8, '#e2b65a');
+    g.beginPath(); g.arc(160, top + 13, 3.6, 0, Math.PI * 2); g.lineWidth = 2; g.strokeStyle = '#2f7a4c'; g.stroke();
+    rrect(g, 132, top + 2, 56, 8, 1.5, '#2f6a4f', 0.4);
+    g.fillStyle = '#f2efe4'; g.font = '700 4.4px Grandstander, sans-serif'; g.textAlign = 'center'; g.fillText('YSGOL DOLWYDDELAN', 160, top + 7.6);
+    var pc = ['#ff6a6a', '#ffd84a', '#6ad8ff', '#8dff98'];
+    [[38, top + 12], [90, top + 12], [194, top + 12]].forEach(function (p0, k) { for (var f = 0; f < 4; f++) circle(g, p0[0] + 5 + f * 5, p0[1] + 6 + (f % 2) * 3, 1.4, pc[(f + k) % 4], 0.25); });
+    rect(g, 0, 136, W, 6, '#d2d6e2', 0.4);
+    g.strokeStyle = '#2a2f45'; g.lineWidth = 0.8;
+    for (var r = 4; r < W; r += 6) { if (r > 140 && r < 180) continue; g.beginPath(); g.moveTo(r, 142); g.lineTo(r, 130); g.stroke(); }
+    g.beginPath(); g.moveTo(0, 132); g.lineTo(140, 132); g.moveTo(180, 132); g.lineTo(W, 132); g.stroke();
+    person(268, 150, { coat: '#c0392b', hat: 'bobble', hatCol: '#fff', s: 0.6 }); person(282, 150, { coat: '#2f6a4f', hat: 'bobble', hatCol: '#e8bb3c', s: 0.55 });
+    circle(g, 300, 146, 5, '#f4f7ff', 0.4); circle(g, 300, 138, 3.6, '#f4f7ff', 0.4); poly(g, [[300, 138], [304, 138.6], [300, 139.4]]); fs(g, '#e07a2a');
+  }
+
+  function schoolKitchen() {
+    g.fillStyle = '#e8ecef'; g.fillRect(0, 0, W, 126);
+    g.strokeStyle = 'rgba(120,140,150,0.35)'; g.lineWidth = 0.3;
+    for (var ty = 0; ty < 126; ty += 6) { g.beginPath(); g.moveTo(0, ty); g.lineTo(W, ty); g.stroke(); }
+    for (var tx = 0; tx < W; tx += 6) { g.beginPath(); g.moveTo(tx, 0); g.lineTo(tx, 126); g.stroke(); }
+    rect(g, 0, 0, W, 8, '#cfd6dc');
+    for (var b = 0; b < 3; b++) { rect(g, 40 + b * 100, 8, 40, 3, '#f6f8ff', 0.3); glow(g, 60 + b * 100, 12, 18, '255,250,230', 0.25); }
+    g.fillStyle = vgrad(g, 126, 180, '#9aa6b0', '#b8c2ca'); g.fillRect(0, 126, W, 54);
+    g.strokeStyle = 'rgba(70,80,90,0.25)'; g.lineWidth = 0.4;
+    for (var fx = -20; fx < W; fx += 10) { g.beginPath(); g.moveTo(fx, 126); g.lineTo(fx - 8, 180); g.stroke(); }
+    for (var fy = 132; fy < 180; fy += 9) { g.beginPath(); g.moveTo(0, fy); g.lineTo(W, fy); g.stroke(); }
+    rrect(g, 216, 22, 60, 40, 2, '#2b3359', 0.6);
+    g.fillStyle = vgrad(g, 24, 60, '#1d2450', '#3a3f6a'); g.fillRect(218, 24, 56, 36);
+    for (var sn = 0; sn < 14; sn++) circle(g, 220 + (sn * 37) % 52, 26 + (sn * 23) % 32, 0.6, '#fff');
+    g.fillStyle = '#e8eefb'; g.fillRect(218, 54, 56, 6);
+    g.strokeStyle = '#e9ebf4'; g.lineWidth = 1; g.beginPath(); g.moveTo(246, 24); g.lineTo(246, 60); g.moveTo(218, 42); g.lineTo(274, 42); g.stroke();
+    var pics = ['#ffd84a', '#ff8ad8', '#6ad8ff', '#8dff98', '#ffb347'];
+    for (var pi = 0; pi < 5; pi++) { var px = 14 + pi * 22, py = 16 + (pi % 2) * 4; rect(g, px, py, 18, 14, '#fffdf4', 0.3); circle(g, px + 9, py + 7, 3, pics[pi]); rect(g, px + 7, py - 1.5, 4, 2, 'rgba(230,200,120,0.8)'); }
+    rrect(g, 126, 14, 66, 10, 2, '#c0392b', 0.4); g.fillStyle = '#fff6e0'; g.font = '700 4.6px Grandstander, sans-serif'; g.textAlign = 'center'; g.fillText('Nadolig Llawen, Mrs Ali!', 159, 20.6);
+    rect(g, 8, 46, 110, 4, '#9aa3ad', 0.4);
+    [[14, 2], [30, 1], [46, 0], [62, 2], [80, 1]].forEach(function (pn) { rrect(g, pn[0], 37 + pn[1], 12, 9 - pn[1], 1, '#c9ccd8', 0.35); rect(g, pn[0] + 12, 40, 4, 1.2, '#2a2a30'); });
+    if (!state.reel) { circle(g, 104, 39, 6, '#c0392b', 0.45); circle(g, 104, 39, 2.4, '#2a2a30'); g.strokeStyle = '#f2b0a8'; g.lineWidth = 0.4; for (var rr = 3; rr < 6; rr += 1) { g.beginPath(); g.arc(104, 39, rr, 0, Math.PI * 2); g.stroke(); } rect(g, 100, 44, 8, 2, '#3a3a40'); }
+    rect(g, 8, 64, 130, 62, '#c9ccd8', 0.6);
+    rect(g, 8, 64, 130, 4, '#e6e8ef', 0.4);
+    for (var ov = 0; ov < 3; ov++) { var ox = 14 + ov * 42; rrect(g, ox, 74, 36, 28, 2, '#3a3f4a', 0.45); rrect(g, ox + 3, 77, 30, 18, 1.5, '#ffb347', 0.35); glow(g, ox + 18, 86, 16, '255,160,60', 0.35); rect(g, ox + 6, 98, 24, 1.4, '#d0d4de'); for (var k = 0; k < 2; k++) circle(g, ox + 11 + k * 14, 106, 2, '#2a2a30', 0.3); }
+    rect(g, 8, 112, 130, 14, '#b8bcc8', 0.5);
+    [[30, 64], [66, 64], [104, 64]].forEach(function (pt, k) { rrect(g, pt[0] - 9, pt[1] - 12, 18, 12, 2, '#9aa0ad', 0.45); rect(g, pt[0] - 10, pt[1] - 13, 20, 2, '#6a707e'); });
+    rect(g, 150, 70, 52, 40, '#4a3a30', 0.5); rect(g, 154, 74, 44, 32, '#1f1a18');
+    for (var h = 0; h < 4; h++) { rect(g, 158 + h * 10, 82, 6, 20, '#6b4630', 0.3); }
+    rect(g, 150, 108, 52, 4, '#a8a8b0', 0.4);
+    rrect(g, 150, 96, 52, 3, 1, '#d8d8e0', 0.35);
+    rect(g, 150, 112, 52, 14, '#c9ccd8', 0.5);
+    for (var pd = 0; pd < 4; pd++) { var dx = 156 + pd * 12; ellipse(g, dx + 3, 95.6, 4.2, 1, '#e6e8ef', 0.3); g.beginPath(); g.arc(dx + 3, 95, 3.4, Math.PI, 0); g.closePath(); fs(g, '#4a2a1a', 0.3); ellipse(g, dx + 3, 92.4, 2.2, 0.9, '#f4ecd8'); circle(g, dx + 3, 91.2, 0.8, '#2f8a4a'); circle(g, dx + 3.8, 91.2, 0.5, '#c0392b'); }
+    rect(g, 282, 64, 34, 62, '#c9ccd8', 0.5); rect(g, 284, 66, 30, 28, '#dfe3ea', 0.3); rect(g, 284, 96, 30, 28, '#dfe3ea', 0.3); rect(g, 286, 76, 1.2, 8, '#6a707e'); rect(g, 286, 104, 1.2, 8, '#6a707e');
+    g.fillStyle = '#2a2a30'; g.font = '700 3px Inter, sans-serif'; g.fillText('CUSTARD', 287, 72);
+  }
+  function kitchenFolk() {
+    var ax = 116;
+    person(ax, 154, { coat: '#f2f2f6', hair: '#5a3a2a', apron: '#7a5a9a' });
+    rrect(g, ax - 3.6, 154 - 37, 7.2, 5, 2, '#ffffff', 0.35); ellipse(g, ax, 154 - 37.5, 5, 2.2, '#ffffff', 0.35);
+    if (!state.tableMoved) { rect(g, 210, 134, 46, 3, '#8a6a44', 0.45); rect(g, 213, 137, 2, 16, '#6b4630'); rect(g, 251, 137, 2, 16, '#6b4630'); }
+    else { rect(g, 196, 134, 46, 3, '#8a6a44', 0.45); rect(g, 199, 137, 2, 16, '#6b4630'); rect(g, 237, 137, 2, 16, '#6b4630'); }
+    for (var c = 0; c < 3; c++) { var cx = (state.tableMoved ? 200 : 214) + c * 14; rect(g, cx, 146, 8, 1.6, '#3a7ab0', 0.3); rect(g, cx, 140, 1.2, 14, '#3a7ab0'); rect(g, cx + 0.5, 147, 1, 6, '#3a7ab0'); rect(g, cx + 7, 147, 1, 6, '#3a7ab0'); }
+  }
   /* ---------- Gethin's cutscene ---------- */
   function innOutside() {
     sky();
@@ -1234,6 +1313,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     church: { bpb: 8, tempo: 150, chords: ['F', 'Bb', 'C', 'F', 'F', 'Bb', 'C', 'F'], mel: seq([[[65, 4], [69, 2], [72, 2]], [[70, 4], [69, 4]], [[67, 2], [69, 2], [70, 2], [72, 2]], [[69, 8]], [[72, 4], [74, 2], [72, 2]], [[70, 4], [69, 2], [67, 2]], [[65, 2], [67, 2], [69, 2], [67, 2]], [[65, 8]]]) },
     viaduct: { bpb: 8, tempo: 230, chords: ['Em', 'D', 'Em', 'B', 'Em', 'Am', 'B', 'Em'], mel: seq([[[64, 2], [64, 1], [67, 1], [71, 2], [67, 2]], [[66, 2], [66, 1], [69, 1], [74, 2], [69, 2]], [[71, 2], [72, 1], [71, 1], [69, 2], [67, 2]], [[66, 4], [59, 4]], [[64, 2], [67, 1], [71, 1], [76, 2], [74, 2]], [[72, 2], [71, 1], [69, 1], [67, 2], [64, 2]], [[66, 2], [67, 2], [69, 2], [63, 2]], [[64, 8]]]) },
     station: { bpb: 8, tempo: 300, chords: ['C', 'F', 'C', 'G', 'Dm', 'G', 'G7', 'C'], mel: seq([[[72, 1], [76, 1], [79, 2], [76, 1], [72, 1], [67, 2]], [[69, 1], [72, 1], [77, 2], [76, 2], [74, 2]], [[72, 1], [76, 1], [79, 2], [81, 2], [79, 2]], [[77, 2], [76, 2], [74, 4]], [[74, 1], [77, 1], [81, 2], [79, 1], [77, 1], [76, 2]], [[74, 1], [76, 1], [77, 2], [79, 4]], [[81, 1], [79, 1], [77, 1], [76, 1], [74, 2], [71, 2]], [[72, 4], [60, 4]]]) },
+    school: { bpb: 8, tempo: 260, chords: ['C', 'G', 'Am', 'F', 'C', 'G', 'F', 'C'], mel: seq([[[72, 2], [74, 2], [76, 2], [79, 2]], [[79, 2], [77, 2], [76, 2], [74, 2]], [[72, 2], [76, 2], [81, 4]], [[77, 4], [76, 2], [74, 2]], [[72, 2], [74, 2], [76, 2], [79, 2]], [[81, 2], [79, 2], [77, 2], [74, 2]], [[72, 2], [74, 2], [77, 2], [76, 2]], [[72, 8]]]) },
     inn: { bpb: 6, tempo: 330, chords: ['Am', 'E', 'Am', 'Dm', 'C', 'G', 'E', 'Am'], mel: seq([[[69, 2], [69, 1], [71, 1], [72, 2]], [[71, 2], [69, 2], [68, 2]], [[69, 2], [72, 2], [76, 2]], [[74, 6]], [[72, 2], [72, 1], [74, 1], [76, 2]], [[74, 2], [72, 2], [71, 2]], [[69, 2], [68, 2], [71, 2]], [[69, 6]]]) },
     agitato: { bpb: 8, tempo: 340, chords: ['Dm', 'A', 'Dm', 'Bb', 'Dm', 'A', 'Bb', 'A'], mel: [] }
   };
@@ -1281,6 +1361,12 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
       if (p % 2 === 0) I.harp(ch[(p / 2) % 3], t, 0.035);
       if (p === 0) I.harp(root, t, 0.05);
     },
+    glock: function (s, p, bar, t, th, e, ch, root, n) {
+      if (n) I.bell(n[0] + 12, t, 0.06);
+      if (p % 4 === 0) I.bass(root, t, e * 2, 0.16);
+      if (p % 2 === 1) ch.forEach(function (m) { I.harp(m + 12, t, 0.018); });
+      if (p === 2 || p === 6) I.brush(t, 0.04);
+    },
     musicbox: function (s, p, bar, t, th, e, ch, root, n) {
       if (n) I.bell(n[0] + 12, t, 0.05);
       if (p === 0) I.bell(root + 24, t, 0.03);
@@ -1311,6 +1397,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     if (sc === 'innOutside') return ['agitato', 'agitato'];
     if (sc === 'station1879') return ['station', 'silent'];
     if (sc === 'station') return ['station', 'folk'];
+    if (sc === 'school' || sc === 'kitchen') return ['school', 'glock'];
     return [a === 3 ? 'viaduct' : 'square', 'musicbox'];
   }
   function updateMusic() {
@@ -1401,6 +1488,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
         { t: "What's Namthip cooking tonight?", once: true, say: [['Urien', 'Thai green Christmas curry.'], ['Urien', 'With sprouts.'], ['You', 'Sprouts?'], ['Urien', "It's Christmas. The sprouts are not negotiable."]] },
         { t: "Who's going to win the barrel race?", once: true, say: [['Urien', 'Boxing Day, up Maes-y-Llan. Most of the training happens in here.'], ['Urien', 'Lifting pints is basically the same muscle.']] },
         { t: "How do I get a pint of Will's cider?", if: function () { return s.act === 1 && !s.pint; }, say: [['Urien', 'Beat him at the crocodile. Loser buys.'], ['Urien', "He'll tell you it's skill. It isn't."]] },
+        { t: "Where's Ali gone?", if: function () { return s.act >= 5; }, once: true, say: [['Urien', 'Up the school, doing puddings. She ran out of chairs to move in here.']] },
         { t: 'Any ideas where I could find a star?', if: function () { return s.act >= 5 && !s.star; }, say: [['Urien', 'If you find one, I will buy you a pint.'], ['Urien', 'A normal pint. Not one of Will’s.']] },
         BYE('See you in a bit.')
       ] } };
@@ -1592,6 +1680,22 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
         BYE('Carry on, Ali.')
       ] } };
     },
+    aliSchool: function () {
+      var s = state;
+      return { start: { intro: [['Ali', s.reel ? 'Bring that reel back by the summer fair!' : 'Forty-two puddings. Thirty dinners tomorrow… oh no, it\u2019s Christmas. Habit.']], opts: [
+        { t: 'Could I borrow that extension reel?', if: function () { return !s.reel; }, say: s.tableMoved ? [] : [['Ali', 'The school one? Fifty metres, that is.'], ['Ali', "You can have it if you help me with this table. It's not right."]], next: s.tableMoved ? 'give' : 'table' },
+        { t: 'Why are you here on Christmas Eve?', once: true, say: [['Ali', 'The ovens are bigger than mine.'], ['Ali', "And nobody minds if I move the tables. Well. Nobody's here to mind."]] },
+        { t: 'Do the children like your dinners?', once: true, say: [['Ali', 'They love the roast. They tolerate the sprouts.'], ['Ali', 'One of them painted me holding a ladle like a sword. I have it framed.']] },
+        { t: 'Weren\u2019t you just in the pub moving chairs?', once: true, say: [['Ali', 'That was a different set of chairs.'], ['Ali', 'I like to spread myself around.']] },
+        BYE('Good luck with the puddings!')
+      ] }, table: { intro: [['Ali', 'Right. Where should it go?']], opts: [
+        { t: 'By the window?', say: [['Ali', 'Too draughty. The custard will get a chill.']], next: 'table' },
+        { t: 'Next to the ovens?', say: [['Ali', 'Too warm. The children would melt.']], next: 'table' },
+        { t: 'In the middle of the room?', say: [['Ali', 'Too… middly.']], next: 'table' },
+        { t: 'Exactly where it was this morning?', do: function () { s.tableMoved = true; }, say: [['', 'You both heave the table a foot to the left.'], ['Ali', 'PERFECT.'], ['Ali', 'Why did nobody suggest that before? Go on, take the reel.']], after: function () { s.reel = true; give('reel'); redraw(); say([['', "You've got the school's extension reel. It's very long, and very red."]]); } },
+        BYE('Let me think about it.')
+      ] }, give: { intro: [], opts: [ { t: 'Thanks, Ali!', do: function () { s.reel = true; }, after: function () { give('reel'); redraw(); } } ] } };
+    },
     resident: function () {
       var s = state;
       return { start: { intro: [['Terrace resident', 'Oh, hello, love. Everything alright?']], opts: [
@@ -1622,6 +1726,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     flask: { name: "Jon R's flask", drink: true, look: "The Jons' celebration flask. It's definitely not tea." },
     crowbar: { name: "Big Chris's crowbar", look: 'Heavy, cold, and very good at lifting things.' },
     star: { name: 'The starfish star', look: '150 years under a step, and still shining.' },
+    reel: { name: 'Extension reel', look: "The school's 50-metre extension reel. Labelled 'SCHOOL FAIR ONLY'. It's Christmas, it counts." },
     turkey: { name: 'Christmas turkey', look: 'Collected from Llanrwst by rail replacement bus. It has had a journey.' }
   };
 
@@ -1636,6 +1741,8 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     square1930: { label: 'The square · 1930s', outdoor: true, look: 'mid', draw: function () { square('1930'); } },
     square1870: { label: 'The square · 1870s', outdoor: true, look: 'past', draw: function () { square('1870'); } },
     station1879: { label: 'Dolwyddelan station · 1879', outdoor: true, look: 'past', draw: station1879 },
+    school: { label: 'Ysgol Dolwyddelan · the school', outdoor: true, look: '', draw: schoolOutside },
+    kitchen: { label: "The school kitchen · Ali's domain", outdoor: false, look: '', draw: function () { schoolKitchen(); kitchenFolk(); } },
     station: { label: 'Gorsaf Dolwyddelan · today', outdoor: true, look: '', draw: stationToday },
     villagemap: { label: 'Map · the village', outdoor: false, look: function () { return state.act === 3 ? 'past' : ''; }, draw: function () { villageMap(mapEra()); } },
     valleymap: { label: 'Map · the valley', outdoor: false, look: function () { return state.act === 3 ? 'past' : ''; }, draw: valleyMap }
@@ -1717,7 +1824,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     }
     if (s.act === 4) return s.trainArrived ? 'Celebrate with the Jon Rs, then head home' : 'See if the railway is really here';
     if (s.finale) return 'Nadolig Llawen!';
-    var need = []; if (!s.star) need.push('find the star'); if (!s.power) need.push('get power'); if (s.star && !s.starOn) need.push('get the star on top');
+    var need = []; if (!s.star) need.push('find the star'); if (!s.power) need.push(s.turkeyGiven ? 'find a long enough lead' : 'get power'); if (s.star && !s.starOn) need.push('get the star on top');
     return 'Light the tree: ' + need.join(', ');
   }
   function updateGoal() { if (state) $('goal').innerHTML = '<b>Goal:</b> ' + goal(); }
@@ -1733,7 +1840,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     $('sceneName').textContent = sc.label;
     redraw();
     if (!silent() && itOpen) itHide();
-    var pair = prevScene + '>' + id; if (['square>pub', 'pub>square', 'viaduct>inn', 'inn>viaduct'].indexOf(pair) >= 0) sfx('door');
+    var pair = prevScene + '>' + id; if (['square>pub', 'pub>square', 'viaduct>inn', 'inn>viaduct', 'school>kitchen', 'kitchen>school'].indexOf(pair) >= 0) sfx('door');
     updateMusic();
   }
   function redraw() { setup(g); g.clearRect(0, 0, W, H); SCENES[state.scene].draw(); }
@@ -1820,9 +1927,12 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
       L.push(spot(116, 108, 16, 28, 'End terrace house', function () {
         if (s.act < 5) { say([['Terrace resident', "Not now, love, I'm wrapping presents!"]]); return; }
         if (s.power) { say([['Terrace resident', 'Mind that lead on your way across!']]); return; }
+        if (s.turkeyGiven) { say([['Terrace resident', 'Socket\u2019s all yours. Just need a lead long enough. Fifty metres, I reckon.']]); return; }
         convo('resident');
       }, function (it) {
-        if (it === 'turkey') { take('turkey'); s.power = true; redraw(); sfx('powerup'); say([['Terrace resident', 'My turkey! You star.'], ['', 'An extension lead goes from the socket, down the bank and right across the junction to the tree.']], checkFinale); }
+        if (it === 'turkey') { take('turkey'); s.turkeyGiven = true; say([['Terrace resident', 'My turkey! You star. The socket is yours.'], ['Terrace resident', "Mind, my lead only reaches the gate. You'll want something fifty metres long to get across that junction."]]); return; }
+        if (it === 'reel' && !s.turkeyGiven) { say([['Terrace resident', "A lead? Lovely. But I'm not lending my socket to anyone who hasn't fetched my turkey."]]); return; }
+        if (it === 'reel') { take('reel'); s.power = true; redraw(); sfx('powerup'); say([['', "You plug the school's reel into the socket and unroll it down the bank and right across the junction to the tree."], ['Terrace resident', 'If the council asks, I know nothing.']], checkFinale); }
         else nope();
       }));
       L.push(spot(245, 94, 15, 22, 'Pub sign', function () { say([['', 'The Gwydyr sign shows the castle, guarding the valley.']]); }));
@@ -1847,7 +1957,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
       }));
       L.push(spot(56, 50, 30, 50, 'Urien', function () { convo('urien'); }));
       L.push(spot(104, 84, 20, 22, 'Namthip', function () { convo('namthip'); }));
-      L.push(spot(ali.x - 8, 134, 16, 28, 'Ali', function () { ali.pause = 4000; convo('ali'); }));
+      if (s.act < 5) L.push(spot(ali.x - 8, 134, 16, 28, 'Ali', function () { ali.pause = 4000; convo('ali'); }));
       L.push(spot(140, 124, 16, 30, 'Pete', function () { convo('pete'); }));
       L.push(spot(216, 126, 15, 26, 'Edwin', function () { convo('edwin'); }));
       L.push(spot(236, 126, 16, 26, 'Liz', function () { convo('liz'); }));
@@ -1964,6 +2074,22 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
         convo('jons1879');
       }));
     }
+    else if (s.scene === 'school') {
+      L.push(spot(148, 104, 24, 34, 'Kitchen door', function () { setScene('kitchen'); if (!s.metAliSchool) { s.metAliSchool = true; say([['Ali', "Oh, hello! Don't mind me, just doing tomorrow's puddings."], ['Ali', 'And moving a few things. They were in the wrong place.']]); } }));
+      L.push(spot(132, 92, 56, 10, 'School sign', function () { say([['', 'Ysgol Dolwyddelan. Built in the 1940s, and the paintings in the windows say Nadolig Llawen in at least six spellings.']]); }));
+      L.push(spot(258, 120, 50, 34, 'Children and a snowman', function () { say([['Child', 'We made a snowman!'], ['Other child', 'It looks like Gethin Jones.'], ['', 'It does, slightly. It has a top hat made of a bucket.']]); }));
+      L.push(spot(30, 100, 110, 30, 'Classroom windows', function () { say([['', 'Paper chains, glitter snowflakes, and a painting of what is clearly a crocodile in a Santa hat.']]); }));
+    }
+    else if (s.scene === 'kitchen') {
+      L.push(exitSpot(4, 164, '← Outside', function () { setScene('school'); }));
+      L.push(spot(104, 112, 24, 44, 'Ali', function () { convo('aliSchool'); }));
+      if (!s.reel) L.push(spot(96, 30, 16, 18, 'Extension reel', function () { say([['Ali', s.tableMoved ? 'Take it, cariad. Bring it back by the summer fair.' : "That's the school's. Ask nicely."]]); }));
+      L.push(spot(8, 70, 130, 42, 'Ovens', function () { say([['', 'Three ovens, all full of Christmas puddings. Ali has a timer for each, and a fourth timer for the timers.']]); }));
+      L.push(spot(150, 86, 52, 12, 'Christmas puddings', function () { say([['Ali', "Hands off. They're counted."], ['Ali', 'Forty-two. I know because I counted them twice.']]); }));
+      L.push(spot(196, 130, 64, 26, 'Table', function () { say([['', s.tableMoved ? 'The table, back exactly where it started. Ali is delighted.' : 'A dinner table. It has clearly been moved recently. And before that.']]); }));
+      L.push(spot(14, 14, 100, 26, "Children's paintings", function () { say([['', '"Nadolig Llawen, Mrs Ali!" One painting shows Ali holding a giant ladle like a sword.']]); }));
+      L.push(spot(282, 64, 34, 62, 'Fridge', function () { say([['', 'Mostly custard. An unnerving amount of custard.']]); }));
+    }
     else if (s.scene === 'station') {
       L.push(spot(182, 112, 32, 30, 'The two Jon Rs', function () {
         if (s.turkey) { say([['Jon R', 'Bus was four minutes late.'], ['Jon R', 'Five.']]); return; }
@@ -1980,7 +2106,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
       }, e === 'none'));
       L.push(pinSpot(138, 82, "St Gwyddelan's church", function () { if (s.act === 1) { say([['You', "Later. There's a pint waiting."]]); return; } setScene('church'); }, s.act === 1));
       L.push(pinSpot(200, 66, 'The meadow', function () { if (s.act === 2) setScene('meadow'); else say([['', s.act === 3 ? 'Haymaking is over for the year.' : 'Sheep. Lots of sheep. One of them looks at you knowingly.']]); }));
-      L.push(pinSpot(229, 140, 'The school', function () { say([['', e === 'today' ? "Ali's busy with tomorrow's dinners. (A scene for a later draft.)" : 'Not built yet.']]); }, e !== 'today'));
+      L.push(pinSpot(229, 140, 'The school', function () { if (e !== 'today') { say([['', 'Not built yet. Not for about seventy years.']]); return; } if (s.act === 1) { say([['You', "Locked for the holidays. And there's a pint waiting."]]); return; } setScene('school'); }, e !== 'today' || s.act === 1));
       L.push(pinSpot(268, 164, 'The station', function () { if (e !== 'today') { say([['', 'No station. No railway. Yet.']]); return; } if (s.act === 1) { say([['You', "Not tonight. There's a pint with my name on it."]]); return; } setScene('station'); }, e !== 'today' || s.act === 1));
       L.push(pinSpot(262, 22, 'Down the valley', function () {
         if (s.act === 3 && !s.engineRide) { say([['You', "It's miles down the valley. That traction engine in the square looks like it's heading that way."]]); return; }
@@ -2189,6 +2315,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     }
     if (s.act === 4) return s.trainArrived ? 'Talk to the two Jon Rs, then drink from their flask.' : 'Wait for the train.';
     if (!s.star) return s.crowbar ? 'Map to the church and use the crowbar on the stile steps.' : "Big Chris's truck is in the square. Ask him for something to lift a step.";
+    if (!s.power && s.turkeyGiven) return s.reel ? 'Use the extension reel on the end terrace house.' : 'Ali has a long extension reel in the school kitchen (Map → the school).';
     if (!s.power) return s.turkey ? 'Give the turkey to the end terrace house.' : s.metResident ? 'Map to the station and talk to the Jon Rs.' : 'Knock at the end terrace house about power.';
     if (!s.starOn) return 'Use the star on Jason and his hawk.';
     return 'Enjoy the lights!';
@@ -2204,10 +2331,12 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     viaduct: { y0: 164, y1: 178, x0: 10, x1: 310, start: [70, 172] },
     square1870: { y0: 146, y1: 176, x0: 8, x1: 312, start: [150, 166] },
     station1879: { y0: 126, y1: 138, x0: 20, x1: 300, start: [150, 134] },
-    station: { y0: 142, y1: 176, x0: 10, x1: 310, start: [60, 160] }
+    station: { y0: 142, y1: 176, x0: 10, x1: 310, start: [60, 160] },
+    school: { y0: 146, y1: 176, x0: 10, x1: 310, start: [60, 164] },
+    kitchen: { y0: 140, y1: 176, x0: 10, x1: 310, start: [290, 168] }
   };
   var me = { x: 150, y: 166, tx: 150, ty: 166, face: 1, moving: false, phase: 0, then: null, last: 0 };
-  var ENTRY = { 'pub>square': [193, 150], 'inn>viaduct': [250, 172], 'church>square': [150, 166] };
+  var ENTRY = { 'kitchen>school': [160, 150], 'pub>square': [193, 150], 'inn>viaduct': [250, 172], 'church>square': [150, 166] };
   function placePlayer(id, from) { var f = FLOOR[id]; if (!f) return; var st = ENTRY[from + '>' + id] || f.start; me.x = me.tx = st[0]; me.y = me.ty = st[1]; me.moving = false; me.then = null; }
   function clampF(f, x, y) { return [Math.max(f.x0, Math.min(f.x1, x)), Math.max(f.y0, Math.min(f.y1, y))]; }
   function walkTo(x, y, then) {
@@ -2326,7 +2455,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
       }
     }
     if (sc === 'innOutside' && cut) drawCut(performance.now());
-    if (sc === 'pub') { updateAli(performance.now()); drawAli(); }
+    if (sc === 'pub' && state.act < 5) { updateAli(performance.now()); drawAli(); }
     if (sc === 'meadow') sheepList.forEach(function (sh) { if (!reduce) { sh.x += (sh.tx - sh.x) * 0.04; sh.y += (sh.ty - sh.y) * 0.04; } else { sh.x = sh.tx; sh.y = sh.ty; } sheep(sh.x, sh.y); });
     if (sc === 'station1879') {
       if (!state.trainArrived) { trainX -= reduce ? 400 : 0.9; var nowc = performance.now(); if (nowc - (window._chuff || 0) > 320) { window._chuff = nowc; sfx('chuff'); } if (trainX <= 214) { trainX = 214; state.trainArrived = true; updateGoal(); sfx('whistle'); } }
