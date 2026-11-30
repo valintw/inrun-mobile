@@ -1149,6 +1149,74 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     else { rect(g, 196, 134, 46, 3, '#8a6a44', 0.45); rect(g, 199, 137, 2, 16, '#6b4630'); rect(g, 237, 137, 2, 16, '#6b4630'); }
     for (var c = 0; c < 3; c++) { var cx = (state.tableMoved ? 200 : 214) + c * 14; rect(g, cx, 146, 8, 1.6, '#3a7ab0', 0.3); rect(g, cx, 140, 1.2, 14, '#3a7ab0'); rect(g, cx + 0.5, 147, 1, 6, '#3a7ab0'); rect(g, cx + 7, 147, 1, 6, '#3a7ab0'); }
   }
+  /* ---------- inside St Gwyddelan's ---------- */
+  function churchEra() { return state.act === 2 ? 'none' : state.act === 3 ? '1870' : 'today'; }
+  function churchInterior() {
+    var era = churchEra(), oak = '#3a2a1e', oakL = '#5a4230', dark = era === 'none';
+    g.fillStyle = vgrad(g, 0, 140, '#f2f0ea', '#e2ded4'); g.fillRect(0, 0, W, 140);
+    var st = rng(101); for (var i = 0; i < 90; i++) { g.globalAlpha = 0.22; rrect(g, st() * W, st() * 130, 10, 5, 2, st() < 0.5 ? '#d6d2c6' : '#ffffff'); } g.globalAlpha = 1;
+    g.fillStyle = '#efece4'; g.beginPath(); g.moveTo(0, 0); g.lineTo(W, 0); g.lineTo(W, 18); g.lineTo(160, 0); g.lineTo(0, 18); g.closePath(); g.fill();
+    for (var r = 0; r < 4; r++) { var rx = 40 + r * 80; g.beginPath(); g.moveTo(rx - 34, 30); g.quadraticCurveTo(rx, -6, rx + 34, 30); g.lineWidth = 3; g.strokeStyle = oak; g.stroke(); }
+    rect(g, 0, 0, W, 3, oak);
+    // chancel seen through the screen
+    g.fillStyle = '#e8e4da'; g.fillRect(96, 40, 128, 86);
+    rect(g, 152, 56, 14, 18, dark ? '#9fb0cc' : '#dfe8d4', 0.4); g.strokeStyle = '#8a8a90'; g.lineWidth = 0.4; g.beginPath(); g.moveTo(159, 56); g.lineTo(159, 74); g.stroke();
+    glow(g, 159, 65, 16, dark ? '200,215,255' : '255,245,215', 0.35);
+    rect(g, 186, 70, 14, 40, '#24346a', 0.35);
+    rect(g, 144, 92, 30, 14, '#8a2a2a', 0.35); rect(g, 144, 90, 30, 3, '#e8e2d6', 0.3);
+    if (!dark) { rect(g, 148, 84, 1.4, 6, '#f4ecd8'); glow(g, 148.7, 83, 5, '255,200,110', 0.6); rect(g, 169, 84, 1.4, 6, '#f4ecd8'); glow(g, 169.7, 83, 5, '255,200,110', 0.6); }
+    rect(g, 158, 82, 1.2, 8, '#c9a24a'); rect(g, 155.6, 84, 6, 1.2, '#c9a24a');
+    // the screen: beam, loft, balustrade
+    rect(g, 20, 46, 280, 8, oak, 0.5);
+    rect(g, 20, 26, 280, 4, oakL, 0.45);
+    for (var bl = 0; bl < 36; bl++) { var bx = 24 + bl * 7.8; rrect(g, bx, 30, 2.6, 15, 1.2, oakL, 0.25); }
+    rect(g, 20, 44, 280, 3, oak);
+    for (var px2 = 0; px2 < 7; px2++) rect(g, 22 + px2 * 46, 26, 4, 20, oak, 0.4);
+    // screen bays
+    var posts = [22, 62, 100, 216, 254, 294];
+    posts.forEach(function (x) { rect(g, x, 54, 5, 72, oak, 0.45); });
+    [[27, 62], [67, 100], [221, 254], [259, 294]].forEach(function (bay) {
+      var a = bay[0], b2 = bay[1];
+      g.strokeStyle = oak; g.lineWidth = 1.2;
+      for (var k = 0; k < 3; k++) { var cx = a + (b2 - a) * (k + 0.5) / 3; g.beginPath(); g.arc(cx, 54, (b2 - a) / 6, 0, Math.PI); g.stroke(); }
+      rect(g, a, 96, b2 - a, 30, oak, 0.4);
+      g.strokeStyle = oakL; g.lineWidth = 0.6; for (var m = 0; m < 3; m++) { g.strokeRect(a + 2 + m * (b2 - a - 4) / 3, 99, (b2 - a - 4) / 3 - 2, 24); }
+    });
+    g.strokeStyle = oak; g.lineWidth = 1.4; g.beginPath(); g.moveTo(105, 64); g.quadraticCurveTo(160, 50, 216, 64); g.stroke();
+    // floor
+    g.fillStyle = vgrad(g, 126, 180, '#6a6a70', '#8a8a90'); g.fillRect(0, 126, W, 54);
+    g.strokeStyle = 'rgba(30,30,40,0.3)'; g.lineWidth = 0.4;
+    for (var fy = 132; fy < 180; fy += 9) { g.beginPath(); g.moveTo(0, fy); g.lineTo(W, fy); g.stroke(); }
+    poly(g, [[144, 126], [176, 126], [196, 180], [124, 180]]); fs(g, '#2f4a9a');
+    g.strokeStyle = 'rgba(255,255,255,0.12)'; g.lineWidth = 0.5; g.beginPath(); g.moveTo(160, 126); g.lineTo(160, 180); g.stroke();
+    // pews with spindles and cushions
+    for (var p = 0; p < 3; p++) {
+      var py = 122 + p * 20;
+      [[0, 126 - p * 8], [194 + p * 8, W]].forEach(function (rg) {
+        var x0 = rg[0], x1 = rg[1];
+        rect(g, x0, py - 13, x1 - x0, 2.4, oakL, 0.4);
+        for (var sp = x0 + 3; sp < x1 - 2; sp += 5) rect(g, sp, py - 11, 1.4, 7, oakL);
+        rect(g, x0, py - 4, x1 - x0, 3, oak, 0.4);
+        rect(g, x0, py - 1, x1 - x0, 2.6, oakL, 0.35);
+        for (var cu = x0 + 6; cu < x1 - 10; cu += 24) { rrect(g, cu, py - 2.6, 14, 3.2, 1.2, (cu / 24 | 0) % 2 ? '#a83232' : '#2f4a9a', 0.25); if (era === 'today' && p === 0) rect(g, cu + 3, py - 4.2, 6, 1.4, '#f4ecd8'); }
+        rect(g, x0 + 1, py + 1, 2, 10, oak); rect(g, x1 - 3, py + 1, 2, 10, oak);
+      });
+    }
+    // the bell, hanging from the screen beam
+    rect(g, 239, 54, 0.8, 10, '#2a2a30');
+    g.beginPath(); g.moveTo(235.5, 64); g.lineTo(242.5, 64); g.lineTo(244.5, 73); g.lineTo(233.5, 73); g.closePath(); fs(g, '#8a6a3a', 0.5);
+    circle(g, 239, 74.4, 1.2, '#6a4a2a', 0.3);
+    if (era === 'today') { rect(g, 284, 100, 26, 22, oak, 0.5); rect(g, 284, 96, 26, 5, '#2a1e16', 0.4); for (var kk = 0; kk < 6; kk++) rect(g, 286 + kk * 4, 108, 3, 3, '#f4ecd8', 0.2); }
+    if (dark) for (var sh = 0; sh < 3; sh++) sheep(214 + sh * 30, 100 + (sh % 2) * 4);
+  }
+  function churchFolk() {
+    var era = churchEra(), x = 112, y = 150;
+    if (era === 'today') person(x, y, { coat: '#1f1f26', hair: '#8a8a90' });
+    else if (era === '1870') person(x, y, { coat: '#14141a', hair: '#e8e8ea', beard: '#e8e8ea', hat: 'top', hatCol: '#14141a' });
+    else person(x, y, { coat: '#2a2a33', hair: '#6a5040' });
+    rect(g, x - 1.4 * CS, y - 17.2 * CS, 2.8 * CS, 1.2 * CS, '#ffffff');
+    if (era === 'none') { rect(g, x + 5 * CS, y - 19 * CS, 1.2 * CS, 5 * CS, '#f4ecd8'); glow(g, x + 5.6 * CS, y - 20 * CS, 7, '255,200,110', 0.6); }
+  }
   /* ---------- Gethin's cutscene ---------- */
   function innOutside() {
     sky();
@@ -1391,7 +1459,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     if (sc === 'square1930') return ['square', 'dance30'];
     if (sc === 'pub') return ['pub', 'pubfolk'];
     if (sc === 'meadow') return ['meadow', 'pastoral'];
-    if (sc === 'church') return ['church', a === 2 ? 'harpsolo' : a === 3 ? 'silent' : 'organ'];
+    if (sc === 'church' || sc === 'churchIn') return ['church', a === 2 ? 'harpsolo' : a === 3 ? 'silent' : 'organ'];
     if (sc === 'inn') return ['inn', 'silent'];
     if (sc === 'viaduct') return ['viaduct', 'silent'];
     if (sc === 'innOutside') return ['agitato', 'agitato'];
@@ -1436,6 +1504,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
       case 'click': v('triangle', 1200, 0.03, 0.08, { pluck: 0.05 }); break;
       case 'gulp': for (var k = 0; k < 3; k++) v('sine', 320, 0.12, 0.25, { glide: 140, pluck: 0.16, at: k * 0.28 }); break;
       case 'warp': n(2.2, 0.18, { filter: ['bandpass', 300, 2], sweep: 4000 }); [72, 76, 79, 84].forEach(function (m, i) { v('sine', mtof(m), 1.4, 0.05, { at: i * 0.15, attack: 0.3, release: 0.8, vib: [7, 0.02] }); }); break;
+      case 'handbell': [0, 0.5, 1].forEach(function (d, i) { v('sine', mtof(88), 1.6, 0.12 - i * 0.03, { at: d, pluck: 2 }); v('sine', mtof(88) * 2.4, 0.6, 0.04, { at: d, pluck: 0.8 }); }); break;
       case 'chime': [79, 83, 86].forEach(function (m, i) { v('sine', mtof(m), 0.4, 0.06, { at: i * 0.12, pluck: 1 }); }); break;
       case 'tooth': v('square', 900, 0.03, 0.06, { pluck: 0.05, filter: ['bandpass', 1200, 3] }); break;
       case 'clank': v('square', 220, 0.05, 0.08, { pluck: 0.12, filter: ['bandpass', 1500, 6] }); v('square', 330, 0.05, 0.06, { pluck: 0.1, at: 0.05, filter: ['bandpass', 2400, 6] }); break;
@@ -1680,6 +1749,33 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
         BYE('Carry on, Ali.')
       ] } };
     },
+    vicarToday: function () {
+      return { start: { intro: [['Vicar', 'Noswaith dda! Come to practise for the Plygain?']], opts: [
+        { t: "What's the Plygain?", say: [['Vicar', 'Carols, sung before dawn on Christmas morning. Old Welsh ones, in three-part harmony.'], ['Vicar', 'Anyone can sing. Most people do. Some of them in tune.']] },
+        { t: 'How old is this church?', once: true, say: [['Vicar', 'About 1500, built by Maredudd ab Ieuan.'], ['Vicar', 'And the bell is older still. Eight hundred-ish. AD, not o\u2019clock.']] },
+        { t: 'Does anything ever change in here?', once: true, say: [['Vicar', 'We got a new kettle in 2009. There were complaints.']] },
+        { t: "Can you help me light the village tree?", once: true, say: [['Vicar', 'I can pray for it.'], ['Vicar', 'I would also try Medium Chris. He has tools. Prayer has fewer.']] },
+        { t: "What's the strangest thing that's happened here?", once: true, say: [['Vicar', 'Last year someone swore they had seen a woman in a shawl hiding something by the stile.'], ['Vicar', 'In 1870s clothes. On Christmas Eve.'], ['You', '…Must have been the cider.']] },
+        BYE('See you at the Plygain!')
+      ] } };
+    },
+    vicar1870: function () {
+      return { start: { intro: [['Vicar', 'Good evening. You are not one of the navvies, I trust?']], opts: [
+        { t: 'Is the railway good for the village?', say: [['Vicar', 'It will bring trade, visitors, and a great deal of sin.'], ['Vicar', 'On balance, I am in favour. Sin fills pews.']] },
+        { t: 'Will this church still be here in 150 years?', say: [['Vicar', 'Young man, this church has stood since before the Tudors.'], ['Vicar', 'Whatever else is pulled down and built up, she will not change.']] },
+        { t: 'Do you know Gethin Jones?', once: true, say: [['Vicar', 'Mr Jones builds bridges and writes poetry.'], ['Vicar', 'His bridges are better.']] },
+        { t: 'Nice hat.', once: true, say: [['Vicar', 'It is regulation.'], ['Vicar', 'It is not regulation. I simply like it.']] },
+        BYE('Good evening, Vicar.')
+      ] } };
+    },
+    vicarNone: function () {
+      return { start: { intro: [['Vicar', 'A visitor! Goodness. Please, sit anywhere. Not there, that is Mrs Baa\u2019s seat.']], opts: [
+        { t: 'Where is everyone?', say: [['Vicar', 'Everyone is here. Three sheep, the farmer on feast days, and me.'], ['Vicar', 'There was talk of a railway once. It came to nothing.']] },
+        { t: 'Has this church always looked like this?', say: [['Vicar', 'Since about 1500, give or take a slate.'], ['Vicar', 'Whatever happens out there, this church stays exactly as it is.'], ['You', '…The one thing that never changes.']] },
+        { t: 'Do the sheep enjoy the sermons?', once: true, say: [['Vicar', 'They have never once fallen asleep.'], ['Vicar', 'Unlike the farmer.']] },
+        BYE('Bless you, Vicar.')
+      ] } };
+    },
     aliSchool: function () {
       var s = state;
       return { start: { intro: [['Ali', s.reel ? 'Bring that reel back by the summer fair!' : 'Forty-two puddings. Thirty dinners tomorrow… oh no, it\u2019s Christmas. Habit.']], opts: [
@@ -1741,6 +1837,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     square1930: { label: 'The square · 1930s', outdoor: true, look: 'mid', draw: function () { square('1930'); } },
     square1870: { label: 'The square · 1870s', outdoor: true, look: 'past', draw: function () { square('1870'); } },
     station1879: { label: 'Dolwyddelan station · 1879', outdoor: true, look: 'past', draw: station1879 },
+    churchIn: { label: "Inside St Gwyddelan's", outdoor: false, look: function () { return state.act === 3 ? 'past' : ''; }, draw: function () { churchInterior(); churchFolk(); } },
     school: { label: 'Ysgol Dolwyddelan · the school', outdoor: true, look: '', draw: schoolOutside },
     kitchen: { label: "The school kitchen · Ali's domain", outdoor: false, look: '', draw: function () { schoolKitchen(); kitchenFolk(); } },
     station: { label: 'Gorsaf Dolwyddelan · today', outdoor: true, look: '', draw: stationToday },
@@ -1840,7 +1937,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     $('sceneName').textContent = sc.label;
     redraw();
     if (!silent() && itOpen) itHide();
-    var pair = prevScene + '>' + id; if (['square>pub', 'pub>square', 'viaduct>inn', 'inn>viaduct', 'school>kitchen', 'kitchen>school'].indexOf(pair) >= 0) sfx('door');
+    var pair = prevScene + '>' + id; if (['church>churchIn', 'churchIn>church', 'square>pub', 'pub>square', 'viaduct>inn', 'inn>viaduct', 'school>kitchen', 'kitchen>school'].indexOf(pair) >= 0) sfx('door');
     updateMusic();
   }
   function redraw() { setup(g); g.clearRect(0, 0, W, H); SCENES[state.scene].draw(); }
@@ -1992,6 +2089,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
         else if (era === '1870') say([['', "The same church. The same bellcote. 150 years from now it'll look just like this."]]);
         else say([['', "St Gwyddelan's, quiet in the snow. Some things never change."]]);
       }));
+      L.push(spot(142, 96, 30, 36, 'Church door', function () { setScene('churchIn'); }));
       L.push(spot(14, 116, 42, 48, 'Lychgate', function () { say([['', 'The lychgate, with its little timber roof.']]); }, function (it) { if (it === 'oldStar') say([['You', 'That roof will be mended a dozen times. Somewhere more permanent.']]); else nope(); }));
       L.push(spot(264, 146, 36, 18, 'Stile steps', function () {
         if (era === 'today' && s.star) { say([['', 'An empty hollow under the step. 150 years of hiding, done.']]); return; }
@@ -2074,6 +2172,22 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
         convo('jons1879');
       }));
     }
+    else if (s.scene === 'churchIn') {
+      var ce = churchEra();
+      L.push(exitSpot(4, 164, '← Outside', function () { setScene('church'); }));
+      L.push(spot(100, 116, 26, 40, 'The vicar', function () { convo(ce === 'today' ? 'vicarToday' : ce === '1870' ? 'vicar1870' : 'vicarNone'); }));
+      L.push(spot(230, 56, 18, 22, 'Cloch Wyddelan', function () {
+        sfx('handbell');
+        if (ce === 'today') say([['', 'The ancient bronze handbell of St Gwyddelan, about 1,200 years old.'], ['', 'You give it the tiniest ring. It sounds like it has been waiting for someone to do that.'], ['Vicar', 'Not until the Plygain, please!']]);
+        else if (ce === '1870') say([['', 'The ancient bell, hanging from the beam.'], ['Vicar', 'Found on Bryn-y-Bedd not thirty years ago. Saint Gwyddelan brought it from Ireland, they say.'], ['Vicar', 'Kindly do not ring it. It frightens the curate.']]);
+        else say([['', 'The same ancient bell. Even here, even now, it hangs from the same beam.'], ['You', 'The church never changes.']]);
+      }));
+      L.push(spot(20, 24, 280, 30, 'The rood screen and loft', function () { say([['', 'The great carved oak screen with its loft and gallery, five hundred years old.'], ['', 'Every era you visit, it is exactly the same. Down to the woodworm.']]); }));
+      L.push(spot(130, 56, 60, 52, 'Altar and east window', function () { say([['', ce === 'none' ? 'Moonlight through the east window. No candles tonight: there is nobody to light them for.' : 'Candles on the altar and a little brass cross. Simple and lovely.']]); }));
+      if (ce === 'today') L.push(spot(284, 94, 28, 30, 'Harmonium', function () { say([['', 'A wheezy old harmonium. One note sounds like a goose.'], ['Vicar', 'We call that one Gerald.']]); }));
+      if (ce === 'none') L.push(spot(206, 92, 100, 26, 'Congregation of sheep', function () { sfx('baa'); say([['', 'Three sheep sit in the pews, facing the front.'], ['', 'They are the most attentive congregation you have ever seen.']]); }));
+      L.push(spot(4, 104, 116, 60, 'Pews', function () { say([['', ce === 'today' ? 'Oak pews with red and blue cushions, and a carol sheet for the Plygain on every seat.' : 'Old oak pews, polished by generations of Sunday best.']]); }));
+    }
     else if (s.scene === 'school') {
       L.push(spot(148, 104, 24, 34, 'Kitchen door', function () { setScene('kitchen'); if (!s.metAliSchool) { s.metAliSchool = true; say([['Ali', "Oh, hello! Don't mind me, just doing tomorrow's puddings."], ['Ali', 'And moving a few things. They were in the wrong place.']]); } }));
       L.push(spot(132, 92, 56, 10, 'School sign', function () { say([['', 'Ysgol Dolwyddelan. Built in the 1940s, and the paintings in the windows say Nadolig Llawen in at least six spellings.']]); }));
@@ -2135,7 +2249,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
   }
   function credits() {
     var mg = $('mg');
-    mg.innerHTML = '<h2>Nadolig Llawen!</h2><p>Boxing Day: the barrel race up Maes-y-Llan to the square, with the whole village cheering.</p><p style="font-size:14px;color:var(--muted)">Starring Urien, Namthip, Will, Ali, Big (now Medium) Chris, Jason (and the hawk), Pete, Liz, Edwin, the two Jon Rs and one very determined sheep.</p><div><button class="bigbtn" id="againBtn">Play again</button></div>';
+    mg.innerHTML = '<h2>Nadolig Llawen!</h2><p>Boxing Day: the barrel race up Maes-y-Llan to the square, with the whole village cheering.</p><p style="font-size:14px;color:var(--muted)">Starring Urien, Namthip, Will, Ali, the Vicar, Big (now Medium) Chris, Jason (and the hawk), Pete, Liz, Edwin, the two Jon Rs and one very determined sheep.</p><div><button class="bigbtn" id="againBtn">Play again</button></div>';
     $('overlay').hidden = false;
     $('againBtn').addEventListener('click', function () { $('overlay').hidden = true; restart(); });
   }
@@ -2332,11 +2446,12 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     square1870: { y0: 146, y1: 176, x0: 8, x1: 312, start: [150, 166] },
     station1879: { y0: 126, y1: 138, x0: 20, x1: 300, start: [150, 134] },
     station: { y0: 142, y1: 176, x0: 10, x1: 310, start: [60, 160] },
+    churchIn: { y0: 150, y1: 178, x0: 10, x1: 310, start: [160, 172] },
     school: { y0: 146, y1: 176, x0: 10, x1: 310, start: [60, 164] },
     kitchen: { y0: 140, y1: 176, x0: 10, x1: 310, start: [290, 168] }
   };
   var me = { x: 150, y: 166, tx: 150, ty: 166, face: 1, moving: false, phase: 0, then: null, last: 0 };
-  var ENTRY = { 'kitchen>school': [160, 150], 'pub>square': [193, 150], 'inn>viaduct': [250, 172], 'church>square': [150, 166] };
+  var ENTRY = { 'churchIn>church': [157, 172], 'kitchen>school': [160, 150], 'pub>square': [193, 150], 'inn>viaduct': [250, 172], 'church>square': [150, 166] };
   function placePlayer(id, from) { var f = FLOOR[id]; if (!f) return; var st = ENTRY[from + '>' + id] || f.start; me.x = me.tx = st[0]; me.y = me.ty = st[1]; me.moving = false; me.then = null; }
   function clampF(f, x, y) { return [Math.max(f.x0, Math.min(f.x1, x)), Math.max(f.y0, Math.min(f.y1, y))]; }
   function walkTo(x, y, then) {
