@@ -764,25 +764,56 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
   function stationToday() {
     sky();
     mountain(100, 52, 0.018, 1, '#39417a', '#262d5a', 74, 1);
-    treeline();
-    rect(g, 120, 80, 70, 36, '#4d4a54', 0.5); poly(g, [[116, 81], [194, 81], [186, 68], [124, 68]]); fs(g, '#3a4560', 0.5); snowCap(123, 187, 67, 70, 61);
-    rect(g, 0, 116, W, 8, '#7a7a84', 0.4); rect(g, 0, 115, W, 1.5, '#e2c24a');
-    g.strokeStyle = '#5a4030'; g.lineWidth = 1;
-    for (var px = 0; px < W; px += 3) { g.beginPath(); g.moveTo(px, 124); g.lineTo(px, 136); g.stroke(); }
-    g.beginPath(); g.moveTo(0, 127); g.lineTo(W, 127); g.moveTo(0, 133); g.lineTo(W, 133); g.stroke();
-    rrect(g, 70, 92, 70, 26, 1, 'rgba(180,220,230,0.35)', 0.5); rect(g, 66, 89, 78, 3, '#2a6a6a', 0.5);
-    g.fillStyle = vgrad(g, 136, 180, '#9aa5c4', '#bfc8e0'); g.fillRect(0, 136, W, 44);
-    g.strokeStyle = '#d63a3a'; g.lineWidth = 1.2;
-    for (var r = 0; r < 3; r++) { g.beginPath(); g.moveTo(10, 142 + r * 6); g.lineTo(150 - r * 10, 136 + r * 6); g.stroke(); }
-    for (var rp = 14; rp < 150; rp += 16) { g.beginPath(); g.moveTo(rp, 140); g.lineTo(rp, 156); g.stroke(); }
-    rect(g, 236, 98, 1.6, 40, '#262a40');
-    rrect(g, 222, 84, 44, 18, 1.2, '#f2f3f8', 0.5); rect(g, 222, 84, 44, 4, '#c0392b');
+    g.beginPath(); g.moveTo(170, 106); g.quadraticCurveTo(220, 40, 330, 30); g.lineTo(330, 106); g.closePath(); fs(g, '#2a3352', 0.4);
+    var rs = rng(64);
+    for (var i = 0; i < 14; i++) { var tx = 190 + rs() * 130, ty = 52 + rs() * 46; ellipse(g, tx, ty, 6 + rs() * 6, 8 + rs() * 6, rs() < 0.5 ? '#1f3a2e' : '#24443a', 0.3); ellipse(g, tx, ty - 6, 4, 1.2, '#eef3fc'); }
+    for (var rk = 0; rk < 5; rk++) { var rx = 210 + rk * 22; rrect(g, rx, 44 + (rk % 3) * 10, 12, 8, 3, '#6a6f84', 0.3); ellipse(g, rx + 6, 44 + (rk % 3) * 10, 5, 1.2, '#f2f5ff'); }
+    g.fillStyle = vgrad(g, 96, 112, '#cfd8ea', '#bcc7de'); g.fillRect(0, 96, W, 16);
+    rect(g, 22, 64, 34, 30, '#eef0f4', 0.5); poly(g, [[18, 65], [60, 65], [52, 54], [26, 54]]); fs(g, '#3a4560', 0.45); snowCap(25, 53, 53, 56, 67);
+    win(28, 72, 7, 7, true); win(44, 72, 7, 7, false); rect(g, 37, 82, 6, 12, '#2f4a6a', 0.35); chimney(46, 46, 4, 8);
+    g.strokeStyle = '#f2f3f8'; g.lineWidth = 0.7;
+    for (var pf = 0; pf < 70; pf += 3.5) { g.beginPath(); g.moveTo(pf, 96); g.lineTo(pf, 89); g.stroke(); }
+    g.beginPath(); g.moveTo(0, 91); g.lineTo(70, 91); g.moveTo(0, 94); g.lineTo(70, 94); g.stroke();
+    for (var e = 0; e < W; e += 9) rrect(g, e, 100, 8, 3, 0.6, '#8a8a92', 0.25);
+    ellipse(g, 160, 104, 150, 2, 'rgba(255,255,255,0.4)');
+    g.fillStyle = '#4a4440'; g.fillRect(0, 108, W, 12);
+    g.strokeStyle = '#2a2420'; g.lineWidth = 1.1; for (var sl = 0; sl < W; sl += 5) { g.beginPath(); g.moveTo(sl, 109); g.lineTo(sl + 1.4, 119); g.stroke(); }
+    g.strokeStyle = '#b8b8c0'; g.lineWidth = 0.9; g.beginPath(); g.moveTo(0, 111); g.lineTo(W, 111); g.moveTo(0, 117); g.lineTo(W, 117); g.stroke();
+    rect(g, 0, 120, W, 4, '#9a9aa4', 0.4); rect(g, 0, 124, W, 1.6, '#f0d44a');
+    g.fillStyle = vgrad(g, 125, 180, '#a8afc4', '#c4cadb'); g.fillRect(0, 125.6, W, 54);
+    g.globalAlpha = 0.5; for (var sn = 0; sn < 10; sn++) ellipse(g, rs() * W, 140 + rs() * 36, 8 + rs() * 10, 1, '#eef3fc'); g.globalAlpha = 1;
+    rrect(g, 26, 98, 56, 4, 1, '#2f6a6a', 0.45);
+    rect(g, 28, 102, 1.6, 34, '#2f6a6a'); rect(g, 78, 102, 1.6, 34, '#2f6a6a');
+    rrect(g, 30, 102, 48, 32, 1, 'rgba(190,225,235,0.35)', 0.4);
+    rrect(g, 36, 124, 36, 3, 1, '#2f6a6a', 0.3); rect(g, 40, 127, 1.4, 6, '#2f6a6a'); rect(g, 67, 127, 1.4, 6, '#2f6a6a');
+    ellipse(g, 54, 97.6, 28, 1, '#f5f8ff');
+    rect(g, 98, 104, 26, 20, '#2f4a3a', 0.45); rect(g, 100, 106, 22, 16, '#f4f2ea');
+    rect(g, 102, 107, 9, 13, '#fff7d8', 0.2); rect(g, 102, 107, 9, 3, '#c0392b');
+    g.fillStyle = '#1c1733'; g.font = '700 1.7px Inter, sans-serif'; g.textAlign = 'left';
+    g.fillText('SAFLE BWS', 102.6, 112.6); g.fillText('YN LLE TRÊN', 102.6, 114.8); g.fillText('RAIL REPLACE-', 102.6, 117); g.fillText('MENT BUS STOP', 102.6, 119.2);
+    for (var tl = 0; tl < 6; tl++) rect(g, 113, 108 + tl * 2, 7, 0.6, '#8a8a92');
+    rect(g, 104, 124, 1.4, 12, '#2a2f45'); rect(g, 117, 124, 1.4, 12, '#2a2f45');
+    rect(g, 250, 82, 1.6, 54, '#262a40');
+    rrect(g, 232, 70, 40, 16, 1.2, '#f2f3f8', 0.5); rect(g, 232, 70, 40, 3.6, '#c0392b');
     g.fillStyle = '#1c1733'; g.font = '700 3.6px Inter, sans-serif'; g.textAlign = 'center';
-    g.fillText('Gorsaf Dolwyddelan', 244, 94); g.fillText('Station', 244, 99);
-    person(190, 140, { coat: '#3a6a3a', hat: 'bobble', hatCol: '#2a4a8a', scarf: '#c9a24a' });
-    person(205, 140, { coat: '#3a5a8a', hat: 'cap', hatCol: '#2a2a2a', scarf: '#c0392b' });
+    g.fillText('Dolwyddelan', 252, 79); g.font = '500 2.6px Inter, sans-serif'; g.fillText('Request stop · Arhosfa ar gais', 252, 83.4);
+    g.strokeStyle = '#d63a3a'; g.lineWidth = 1.2;
+    g.beginPath(); g.moveTo(0, 150); g.lineTo(26, 150); g.lineTo(60, 140); g.moveTo(0, 156); g.lineTo(26, 156); g.lineTo(60, 146); g.stroke();
+    for (var rp = 4; rp <= 60; rp += 8) { var ry = rp < 26 ? 150 : 150 - (rp - 26) * 0.29; g.beginPath(); g.moveTo(rp, ry); g.lineTo(rp, ry + 14); g.stroke(); }
+    rrect(g, 268, 140, 30, 3, 1, '#6b4630', 0.35); rect(g, 270, 143, 1.6, 6, '#3a2a20'); rect(g, 295, 143, 1.6, 6, '#3a2a20'); ellipse(g, 283, 139.8, 13, 0.8, '#f5f8ff');
+    rect(g, 140, 114, 1.2, 22, '#4a4a54'); rect(g, 138, 132, 5, 1.2, '#4a4a54');
+    rrect(g, 136.6, 110, 8, 6, 1, '#f2c84a', 0.35); g.fillStyle = '#1c1733'; g.font = '700 2px Inter, sans-serif'; g.fillText('HELP', 140.6, 113.8);
   }
-
+  function stationFolk() {
+    var s = state, armA = !s.flag && !s.turkey;
+    person(176, 150, { coat: '#3a6a3a', hat: 'bobble', hatCol: '#2a4a8a', scarf: '#c9a24a', armUp: armA, glove: '#d8c8a8' });
+    person(198, 150, { coat: '#3a5a8a', hat: 'cap', hatCol: '#2a2a2a', scarf: '#c0392b', armUp: armA, glove: '#d8c8a8' });
+    rrect(g, 182, 128, 4, 5, 0.6, '#f4f2ea', 0.3); rrect(g, 192, 128, 4, 5, 0.6, '#f4f2ea', 0.3);
+    rect(g, 211, 140, 3.4, 9, '#8a8f9e', 0.3); rrect(g, 210.6, 139, 4.2, 1.6, 0.6, '#2a2a30');
+    var tx = 226; g.strokeStyle = '#2a2a30'; g.lineWidth = 0.6; g.beginPath(); g.moveTo(tx, 136); g.lineTo(tx - 4, 150); g.moveTo(tx, 136); g.lineTo(tx + 4, 150); g.moveTo(tx, 136); g.lineTo(tx, 150); g.stroke();
+    rrect(g, tx - 4, 131, 8, 5, 1, '#2a2a30', 0.3); circle(g, tx + 4, 133.5, 1.6, '#4a5a7a', 0.25);
+    if (!s.flag && !s.turkey) { rect(g, 216, 128, 0.8, 12, '#6b4630'); rect(g, 216.8, 128, 6, 4, '#c0392b', 0.2); }
+  }
   function meadowScene() {
     sky();
     mountain(100, 52, 0.018, 1, '#39417a', '#262d5a', 74, 1);
@@ -1674,12 +1705,18 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     },
     jonsToday: function () {
       var s = state;
-      return { start: { intro: [['Jon R', 'Evening.'], ['Jon R', 'Evening.']], opts: [
-        { t: 'What are you two up to?', say: [['Jon R', 'Waiting for the 17:05.'], ['Jon R', 'It is due at 17:05.']] },
+      return { start: { intro: [s.flag ? ['Jon R', 'Wave it like you mean it.'] : ['Jon R', 'Two tracks!'], s.flag ? ['Jon R', 'With conviction.'] : ['Jon R', 'One track!']], opts: [
+        { t: 'What are you two arguing about?', if: function () { return !s.flag; }, say: [['Jon R', 'He says there was only ever one track through Dolwyddelan.'], ['Jon R', 'He says there were two. Which is absurd.'], ['Jon R', 'There is a photograph.'], ['Jon R', 'The photograph is ambiguous.']], next: 'arg' },
         { t: 'Has a train ever been late here?', once: true, say: [['Jon R', 'Once. In 1987.'], ['Jon R', '1986.'], ['Jon R', 'We do not talk about it.']] },
-        { t: 'Did you know two Jon Rs met the very first train?', once: true, say: [['Jon R', 'In 1879?'], ['Jon R', 'Top hats?'], ['You', 'And stopwatches.'], ['Jon R', 'Family tradition, then.'], ['Jon R', 'Obviously.']] },
-        { t: 'I need to get to Llanrwst.', if: function () { return s.metResident && !s.turkey; }, say: [['Jon R', 'Then the 17:05 is for you.'], ['Jon R', 'Any minute now.']], after: busDash },
+        { t: 'Which of you is Jon?', once: true, say: [['Jon R', 'Me.'], ['Jon R', 'Me.'], ['Jon R', 'We get that a lot.']] },
+        { t: 'Did you know two Jon Rs met the very first train?', once: true, if: function () { return s.saw1879; }, say: [['Jon R', 'In 1879?'], ['Jon R', 'Top hats?'], ['You', 'And stopwatches.'], ['Jon R', 'Family tradition, then.'], ['Jon R', 'Obviously.']] },
+        { t: 'I need to get to Llanrwst.', if: function () { return s.metResident && !s.turkey; }, say: s.flag ? [['Jon R', 'Request stop. Flag it down.'], ['Jon R', 'Use the flag on the line when you are ready.']] : [['Jon R', 'This is a request stop. You must signal the driver.'], ['Jon R', 'Correctly.'], ['Jon R', 'We would lend you our flag, but we are using it to settle an argument.']] },
         BYE('Enjoy your evening.')
+      ] }, arg: { intro: [['Jon R', 'You decide. One track or two?']], opts: [
+        { t: 'One track. Definitely.', say: [['Jon R', 'Ha!'], ['Jon R', 'Nonsense. Have you even been to 1879?'], ['', 'They carry on arguing.']], next: 'arg' },
+        { t: 'Does it matter?', say: [['Jon R', 'Does it MATTER?'], ['Jon R', 'Does it MATTER?'], ['', 'For once, they agree completely. They are horrified.']], next: 'arg' },
+        { t: 'Two tracks, with the platform in the middle.', if: function () { return s.saw1879; }, do: function () { s.flag = true; }, say: [['You', 'An island platform. Trains both sides. The stationmaster told me himself.'], ['Jon R', '…An island platform.'], ['Jon R', 'I said two tracks.'], ['Jon R', 'You did not say island.'], ['Jon R', 'Here. You have earned the flag. Use it on the line when you want the 17:05 to stop.']], after: function () { give('flag'); redraw(); } },
+        BYE("I'll think about it.")
       ] } };
     },
     chris: function () {
@@ -1697,7 +1734,8 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
       return { start: { intro: [['Jason', "Careful. She's had her tea, but she's always open to seconds."]], opts: [
         { t: "What's her name?", once: true, say: [['Jason', 'Not telling. She is shy.'], ['', 'The hawk does not look shy.']] },
         { t: 'Can she fly in the dark?', once: true, say: [['Jason', 'Better than I can drive in the dark.']] },
-        { t: 'Could she put something on top of that tree?', say: [['Jason', 'If you had something worth putting up there.'], ['Jason', 'She does not do tinsel. Tinsel is beneath her.']] },
+        { t: 'Could she put something on top of that tree?', say: [['Jason', 'If you had something worth putting up there.'], ['Jason', 'She does not do tinsel. Tinsel is beneath her.']].concat(state.hawkFed ? [] : [['Jason', 'And she will not lift a feather until she has been fed. Something meaty. She is very Christmassy that way.']]) },
+        { t: 'What does she eat?', once: true, say: [['Jason', 'Mice, mostly. At Christmas, anything turkey-shaped.'], ['Jason', 'Last year she stole a pig in blanket off the vicar.']] },
         BYE('Bye, both of you.')
       ] } };
     },
@@ -1837,6 +1875,8 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     crowbar: { name: "Big Chris's crowbar", look: 'Heavy, cold, and very good at lifting things.' },
     star: { name: 'The starfish star', look: '150 years under a step, and still shining.' },
     reel: { name: 'Extension reel', look: "The school's 50-metre extension reel. Labelled 'SCHOOL FAIR ONLY'. It's Christmas, it counts." },
+    giblets: { name: 'Bag of giblets', look: 'Turkey giblets in a paper bag. Not for human consumption. Possibly not for any consumption.' },
+    flag: { name: 'Signal flag', look: "The Jon Rs' red flag. For emergencies, request stops and winning arguments." },
     turkey: { name: 'Christmas turkey', look: 'Collected from Llanrwst by rail replacement bus. It has had a journey.' }
   };
 
@@ -1854,7 +1894,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     churchIn: { label: "Inside St Gwyddelan's", outdoor: false, look: function () { return state.act === 3 ? 'past' : ''; }, draw: function () { churchInterior(); churchFolk(); } },
     school: { label: 'Ysgol Dolwyddelan · the school', outdoor: true, look: '', draw: schoolOutside },
     kitchen: { label: "The school kitchen · Ali's domain", outdoor: false, look: '', draw: function () { schoolKitchen(); kitchenFolk(); } },
-    station: { label: 'Gorsaf Dolwyddelan · today', outdoor: true, look: '', draw: stationToday },
+    station: { label: 'Gorsaf Dolwyddelan · today', outdoor: true, look: '', draw: function () { stationToday(); stationFolk(); } },
     villagemap: { label: 'Map · the village', outdoor: false, look: function () { return state.act === 3 ? 'past' : ''; }, draw: function () { villageMap(mapEra()); } },
     valleymap: { label: 'Map · the valley', outdoor: false, look: function () { return state.act === 3 ? 'past' : ''; }, draw: valleyMap }
   };
@@ -1935,7 +1975,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     }
     if (s.act === 4) return s.trainArrived ? 'Celebrate with the Jon Rs, then head home' : 'See if the railway is really here';
     if (s.finale) return 'Nadolig Llawen!';
-    var need = []; if (!s.star) need.push('find the star'); if (!s.power) need.push(s.turkeyGiven ? 'find a long enough lead' : 'get power'); if (s.star && !s.starOn) need.push('get the star on top');
+    var need = []; if (!s.star) need.push('find the star'); if (!s.power) need.push(s.turkeyGiven ? 'find a long enough lead' : 'get power'); if (s.star && !s.starOn) need.push(s.hawkFed ? 'get the star on top' : 'get the hawk on side');
     return 'Light the tree: ' + need.join(', ');
   }
   function updateGoal() { if (state) $('goal').innerHTML = '<b>Goal:</b> ' + goal(); }
@@ -1945,6 +1985,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     if (typeof hoverSp !== 'undefined') hoverSp = null;
     var prevScene = lastScene;
     if (id !== 'villagemap' && id !== 'valleymap') lastScene = id;
+    if (id === 'station1879') state.saw1879 = true;
     if (id === 'inn' && state.act === 3) state.visitedInn = true;
     var from = prevScene; state.scene = id; placePlayer(id, from);
     var sc = SCENES[id], look = typeof sc.look === 'function' ? sc.look() : sc.look;
@@ -2042,7 +2083,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
         if (s.turkeyGiven) { say([['Terrace resident', 'Socket\u2019s all yours. Just need a lead long enough. Fifty metres, I reckon.']]); return; }
         convo('resident');
       }, function (it) {
-        if (it === 'turkey') { take('turkey'); s.turkeyGiven = true; say([['Terrace resident', 'My turkey! You star. The socket is yours.'], ['Terrace resident', "Mind, my lead only reaches the gate. You'll want something fifty metres long to get across that junction."]]); return; }
+        if (it === 'turkey') { take('turkey'); s.turkeyGiven = true; give('giblets'); say([['Terrace resident', 'My turkey! You star. The socket is yours.'], ['Terrace resident', 'Here, have the giblets. I never use them.'], ['Terrace resident', "Mind, my lead only reaches the gate. You'll want something fifty metres long to get across that junction."]]); return; }
         if (it === 'reel' && !s.turkeyGiven) { say([['Terrace resident', "A lead? Lovely. But I'm not lending my socket to anyone who hasn't fetched my turkey."]]); return; }
         if (it === 'reel') { take('reel'); s.power = true; redraw(); sfx('powerup'); say([['', "You plug the school's reel into the socket and unroll it down the bank and right across the junction to the tree."], ['Terrace resident', 'If the council asks, I know nothing.']], checkFinale); }
         else nope();
@@ -2051,6 +2092,8 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
       if (s.act >= 5) {
         L.push(spot(6, 140, 64, 34, "Medium Chris and Big Truck", function () { convo('chris'); }));
         if (!s.starOn) L.push(spot(230, 112, 20, 32, 'Jason and his hawk', function () { convo('jason'); }, function (it) {
+          if (it === 'giblets') { take('giblets'); s.hawkFed = true; say([['Jason', 'Giblets! Her favourite.'], ['', 'The hawk gulps them down in three bites and fluffs up, very pleased with herself.'], ['Jason', "She'll do anything for you now. Within reason."]]); return; }
+          if (it === 'star' && !s.hawkFed) { say([['', 'The hawk looks at the star, then at you, then turns her back.'], ['Jason', "She won't work on an empty stomach. She's on strike till she's had her tea."]]); return; }
           if (it === 'star') { take('star'); s.starOn = true; redraw(); sfx('hawk'); setTimeout(function () { sfx('sparkle'); }, 1000); say([['Jason', 'Up you go, girl!'], ['', 'The hawk sweeps up through the snow and drops the star neatly on the top.'], ['Someone in the crowd', "That's not a star, it's a fish."], ['Urien', "It's a starfish."]], checkFinale); }
           else nope();
         }));
@@ -2225,11 +2268,19 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
       L.push(spot(282, 64, 34, 62, 'Fridge', function () { say([['', 'Mostly custard. An unnerving amount of custard.']]); }));
     }
     else if (s.scene === 'station') {
-      L.push(spot(182, 112, 32, 30, 'The two Jon Rs', function () {
+      L.push(spot(164, 116, 44, 36, 'The two Jon Rs', function () {
         if (s.turkey) { say([['Jon R', 'Bus was four minutes late.'], ['Jon R', 'Five.']]); return; }
         convo('jonsToday');
       }));
-      L.push(spot(220, 82, 48, 22, 'Station sign', function () { say([['', 'Gorsaf Dolwyddelan. A request stop.']]); }));
+      L.push(spot(0, 106, 320, 16, 'The railway line', function () { say([['', s.flag && !s.turkey ? 'The line to Llanrwst. A request stop: you have to flag the train down.' : 'A single line, curving away down the valley towards Llanrwst.']]); }, function (it) { if (it === 'flag' && !s.turkey) flagTrain(); else nope(); }));
+      L.push(spot(232, 68, 40, 18, 'Station sign', function () { say([['', 'Dolwyddelan. Request stop · Arhosfa ar gais.'], ['', 'If you want the train to stop, you have to make it.']]); }, function (it) { if (it === 'flag' && !s.turkey) flagTrain(); else nope(); }));
+      L.push(spot(0, 96, 320, 10, 'Grass beyond the track', function () { say([['', 'A strip of grass and an old line of platform edge stones beyond the track.'], ['You', "That's where the second track ran, with the platform in the middle. I've seen it."]]); }));
+      L.push(spot(98, 104, 26, 20, 'Noticeboard', function () { say([['', 'A poster: SAFLE BWS YN LLE TRÊN · RAIL REPLACEMENT BUS STOP.'], ['', 'It looks like it has been there a very long time. It looks like it is planning to stay.']]); }));
+      L.push(spot(26, 96, 58, 40, 'Shelter', function () { say([['', 'A glass shelter with a bench made for people who do not plan to sit for long.']]); }));
+      L.push(spot(134, 108, 12, 28, 'Help point', function () { say([['', 'You press the help button.'], ['Help point', '*crackle* Your call is important to us. Please wait for the next available rail replacement.']]); }));
+      L.push(spot(20, 52, 42, 44, 'White house', function () { say([['', 'The old station house, white-washed, with a picket fence along the line.']]); }));
+      L.push(spot(220, 128, 14, 24, "Jon R's camera", function () { say([['', 'A camera on a tripod, aimed precisely at where the 17:05 will appear.'], ['Jon R', 'Do not touch the tripod.'], ['Jon R', 'It is calibrated.']]); }));
+      L.push(spot(0, 138, 62, 22, 'Red railings', function () { say([['', 'Red railings down the ramp. Somebody has hung a bauble on one.']]); }));
     }
     else if (s.scene === 'villagemap') {
       var e = mapEra();
@@ -2332,8 +2383,14 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     $('mgQuit').addEventListener('click', function () { $('overlay').hidden = true; busy = false; say([[who, pike ? 'Suit yourself.' : 'Ha! Knew you would bottle it.']]); });
   }
 
+  function flagTrain() {
+    var s = state;
+    if (!s.metResident) { say([['You', 'No need to stop the train. Nowhere to go yet.']]); return; }
+    sfx('whistle'); take('flag');
+    say([['', 'You wave the red flag at the line with great conviction.'], ['Jon R', 'Textbook.'], ['Jon R', 'Textbook.'], ['', 'You hand the flag back. The Jon Rs fold it with tremendous care.']], busDash);
+  }
   function busDash() {
-    say([['', 'A train-shaped silence. Then a man in a hi-vis jacket sticks a sign on the shelter.'], ['', 'SAFLE BWS YN LLE TRÊN · RAIL REPLACEMENT BUS. Departs from Y Gwydyr in 3 minutes.'], ['Jon R', 'Outrageous.'], ['Jon R', 'Disgraceful.'], ['You', "The pub's 500 yards away! RUN!"]], function () {
+    say([['', 'Silence. No train. Then a man in a hi-vis jacket sticks a sign on the shelter.'], ['', 'SAFLE BWS YN LLE TRÊN · RAIL REPLACEMENT BUS. Departs from Y Gwydyr in 3 minutes.'], ['Jon R', 'Outrageous.'], ['Jon R', 'Disgraceful.'], ['You', "The pub's 500 yards away! RUN!"]], function () {
       busy = true;
       var mg = $('mg'), taps = 0, need = 22, t0 = Date.now(), dur = 5000, done = false;
       mg.innerHTML = '<h2>Leg it to the bus!</h2><p id="mgMsg">Tap RUN as fast as you can.</p><div class="bar"><div id="runBar"></div></div><div><button class="bigbtn" id="runBtn">RUN!</button></div><p id="mgTime"></p>';
@@ -2450,8 +2507,10 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     if (s.act === 4) return s.trainArrived ? 'Talk to the two Jon Rs, then drink from their flask.' : 'Wait for the train.';
     if (!s.star) return s.crowbar ? 'Map to the church and use the crowbar on the stile steps.' : "Big Chris's truck is in the square. Ask him for something to lift a step.";
     if (!s.power && s.turkeyGiven) return s.reel ? 'Use the extension reel on the end terrace house.' : 'Ali has a long extension reel in the school kitchen (Map → the school).';
+    if (!s.power && s.metResident && !s.turkey && !s.flag) return 'Map to the station. Settle the Jon Rs\u2019 argument: you saw the platform in 1879.';
+    if (!s.power && s.metResident && !s.turkey) return 'Use the signal flag on the railway line to stop the train.';
     if (!s.power) return s.turkey ? 'Give the turkey to the end terrace house.' : s.metResident ? 'Map to the station and talk to the Jon Rs.' : 'Knock at the end terrace house about power.';
-    if (!s.starOn) return 'Use the star on Jason and his hawk.';
+    if (!s.starOn) return s.hawkFed ? 'Use the star on Jason and his hawk.' : (s.inv.indexOf('giblets') >= 0 ? 'The hawk is hungry. Use the giblets on Jason and his hawk.' : 'The hawk will not fly hungry. The terrace resident might have something meaty.');
     return 'Enjoy the lights!';
   }
 
@@ -2465,7 +2524,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     viaduct: { y0: 164, y1: 178, x0: 10, x1: 310, start: [70, 172] },
     square1870: { y0: 146, y1: 176, x0: 8, x1: 312, start: [150, 166] },
     station1879: { y0: 126, y1: 138, x0: 20, x1: 300, start: [150, 134] },
-    station: { y0: 142, y1: 176, x0: 10, x1: 310, start: [60, 160] },
+    station: { y0: 150, y1: 176, x0: 10, x1: 310, start: [80, 166] },
     churchIn: { y0: 150, y1: 178, x0: 10, x1: 310, start: [160, 172] },
     school: { y0: 146, y1: 176, x0: 10, x1: 310, start: [60, 164] },
     kitchen: { y0: 140, y1: 176, x0: 10, x1: 310, start: [290, 168] }
