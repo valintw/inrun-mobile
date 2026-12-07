@@ -916,9 +916,6 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     rect(g, 23, 140, 24, 22, '#6b4a30', 0.4); for (var gb = 0; gb < 4; gb++) rect(g, 25 + gb * 6, 141, 1, 20, '#4a3020');
     for (var s = 0; s < 4; s++) { rrect(g, 268 + s * 5, 160 - s * 4, 14, 2.6, 0.6, '#5a5f6e', 0.4); ellipse(g, 275 + s * 5, 159.6 - s * 4, 6, 0.6, '#f5f8ff'); }
     g.fillStyle = vgrad(g, 164, 180, '#a3aecb', '#bfc8e0'); g.fillRect(0, 164, W, 16);
-    if (era === 'today') {
-      rect(g, 66, 150, 14, 4, '#7a7a84', 0.4); rect(g, 70, 132, 6, 18, '#8a8a92', 0.4); rect(g, 71, 126, 4, 6, '#8a8a92', 0.35); ellipse(g, 73, 125.6, 2.4, 0.6, '#f5f8ff');
-    }
   }
 
   function station1879() {
@@ -1287,6 +1284,44 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     g.fillStyle = '#f2f5ff'; g.fillRect(x0 + 12, top - 0.8, w - 24, 1.6);
     for (var gr = 0; gr < 18; gr++) { var gx = x0 - 6 + st() * (w + 12); g.strokeStyle = '#7a8a6a'; g.lineWidth = 0.5; g.beginPath(); g.moveTo(gx, base + 1); g.lineTo(gx - 1, base - 4); g.moveTo(gx, base + 1); g.lineTo(gx + 1.2, base - 5); g.stroke(); }
   }
+  function memorialScene() {
+    sky();
+    mountain(100, 40, 0.02, 2, '#39417a', '#262d5a', 70, 2);
+    g.beginPath(); g.moveTo(0, 104); g.quadraticCurveTo(120, 70, 220, 84); g.quadraticCurveTo(280, 92, 320, 76); g.lineTo(320, 120); g.lineTo(0, 120); g.closePath(); fs(g, '#2f3a5a', 0.3);
+    ellipse(g, 282, 80, 34, 12, '#1f3a2e', 0.3); ellipse(g, 282, 72, 22, 3, '#eef3fc');
+    var hs = [[40, 98, 1], [92, 94, 1], [132, 90, 0], [178, 92, 1], [210, 88, 0], [250, 96, 1], [300, 100, 1]];
+    hs.forEach(function (h, k) { rect(g, h[0], h[1], 14, 9, k === 3 ? '#5a5f72' : '#6a6f82', 0.35); poly(g, [[h[0] - 1, h[1]], [h[0] + 15, h[1]], [h[0] + 7, h[1] - 5]]); fs(g, '#3a4058', 0.3); ellipse(g, h[0] + 7, h[1] - 4.6, 6, 1, '#f2f5ff'); win(h[0] + 3, h[1] + 3, 3, 3, h[2]); win(h[0] + 9, h[1] + 3, 3, 3, !h[2]); });
+    rect(g, 168, 82, 22, 18, '#5a5f72', 0.4); poly(g, [[166, 82], [192, 82], [179, 74]]); fs(g, '#3a4058', 0.35); win(172, 86, 4, 6, true); win(182, 86, 4, 6, true);
+    g.fillStyle = vgrad(g, 104, 130, '#dfe7f6', '#cdd8ea'); g.fillRect(0, 106, W, 26);
+    sheep(250, 112); sheep(286, 116);
+    var arc = function (x) { return 132 + 20 * Math.pow((x - 160) / 160, 2); };
+    g.fillStyle = vgrad(g, 120, 150, '#e6edf8', '#d2dcee'); g.beginPath(); g.moveTo(0, 116); g.lineTo(W, 116); for (var x = W; x >= 0; x -= 8) g.lineTo(x, arc(x)); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(186, 140); g.quadraticCurveTo(200, 128, 230, 122); g.lineWidth = 5; g.strokeStyle = '#a6aec0'; g.stroke();
+    [[56, 106], [132, 104], [248, 106]].forEach(function (b) { rrect(g, b[0], b[1], 18, 2.4, 0.8, '#6b4630', 0.35); rect(g, b[0] + 1, b[1] - 5, 16, 1.6, '#6b4630'); rect(g, b[0] + 1, b[1] + 2.4, 1, 4, '#3a2a20'); rect(g, b[0] + 16, b[1] + 2.4, 1, 4, '#3a2a20'); ellipse(g, b[0] + 9, b[1] - 0.2, 8, 0.6, '#f5f8ff'); });
+    [[30, 112], [92, 110], [210, 110], [300, 112]].forEach(function (s0) { ellipse(g, s0[0], s0[1], 10, 7, '#2a4a36', 0.35); ellipse(g, s0[0], s0[1] - 5, 7, 1.6, '#f2f5ff'); });
+    [[72, 1], [112, 0], [214, 1], [266, 0]].forEach(function (bz) { var bx = bz[0]; rect(g, bx, 82, 1.4, 30, '#efeff2', 0.3); g.strokeStyle = '#8a8a92'; g.lineWidth = 0.4; g.beginPath(); g.moveTo(bx + 0.7, 90); g.lineTo(bx - 6, 78); g.moveTo(bx + 0.7, 86); g.lineTo(bx + 7, 74); g.moveTo(bx + 0.7, 96); g.lineTo(bx + 6, 88); g.stroke(); });
+    [[140, 108], [182, 108]].forEach(function (ib) { rect(g, ib[0], ib[1], 1, 8, '#4a4a54'); rect(g, ib[0] + 7, ib[1], 1, 8, '#4a4a54'); rect(g, ib[0] - 1, ib[1] - 7, 10, 8, '#e8e4d8', 0.3); });
+    var mx = 160;
+    rect(g, mx - 13, 120, 26, 4, '#a8a6a0', 0.45); rect(g, mx - 10, 115, 20, 5, '#b4b2aa', 0.45); rect(g, mx - 7, 104, 14, 11, '#c4c2ba', 0.45);
+    poly(g, [[mx - 5, 104], [mx + 5, 104], [mx + 4, 74], [mx - 4, 74]]); fs(g, '#cfcdc6', 0.5);
+    rect(g, mx - 5.6, 72, 11.2, 3, '#b4b2aa', 0.4); circle(g, mx, 68.6, 3.6, '#cfcdc6', 0.45);
+    g.strokeStyle = 'rgba(60,60,70,0.4)'; g.lineWidth = 0.35; for (var ln = 0; ln < 7; ln++) { g.beginPath(); g.moveTo(mx - 3, 79 + ln * 3); g.lineTo(mx + 3, 79 + ln * 3); g.stroke(); }
+    ellipse(g, mx, 65, 3.4, 0.8, '#f5f8ff'); ellipse(g, mx, 71.6, 5.6, 0.7, '#f5f8ff'); ellipse(g, mx, 114.6, 9.6, 0.7, '#f5f8ff');
+    g.beginPath(); g.arc(mx, 110, 3, 0, Math.PI * 2); g.lineWidth = 1.6; g.strokeStyle = '#2f6a3a'; g.stroke();
+    for (var pp = 0; pp < 6; pp++) { var an = pp / 6 * Math.PI * 2; circle(g, mx + Math.cos(an) * 3, 110 + Math.sin(an) * 3, 0.9, '#c0392b'); }
+    g.fillStyle = vgrad(g, 150, 180, '#8f98b4', '#a8b0c8'); g.beginPath(); for (var x2 = 0; x2 <= W; x2 += 8) g.lineTo(x2, arc(x2) + 18); g.lineTo(W, 180); g.lineTo(0, 180); g.closePath(); g.fill();
+    g.beginPath(); for (var x3 = 0; x3 <= W; x3 += 8) g.lineTo(x3, arc(x3) + 12); for (var x4 = W; x4 >= 0; x4 -= 8) g.lineTo(x4, arc(x4) + 18); g.closePath(); fs(g, '#bcc4d8');
+    g.beginPath(); for (var x5 = 0; x5 <= W; x5 += 4) g.lineTo(x5, arc(x5)); for (var x6 = W; x6 >= 0; x6 -= 4) g.lineTo(x6, arc(x6) + 12); g.closePath(); fs(g, '#3f3d48', 0.5);
+    var st = rng(301); for (var sv = 0; sv < 90; sv++) { var sx = st() * W; rrect(g, sx, arc(sx) + 2 + st() * 8, 4, 2, 0.6, st() < 0.5 ? '#4f4c58' : '#35333d'); }
+    g.beginPath(); for (var x7 = 0; x7 <= W; x7 += 4) g.lineTo(x7, arc(x7)); g.lineWidth = 1.6; g.strokeStyle = '#f2f5ff'; g.stroke();
+    g.strokeStyle = '#1f5a3a'; g.lineWidth = 0.7;
+    for (var rx = 2; rx < W; rx += 3.2) { if (rx > 246 && rx < 262) continue; var ry = arc(rx); g.beginPath(); g.moveTo(rx, ry); g.lineTo(rx, ry - 12); g.stroke(); }
+    g.lineWidth = 1; g.beginPath(); for (var x8 = 0; x8 <= W; x8 += 4) g.lineTo(x8, arc(x8) - 11); g.stroke();
+    g.beginPath(); for (var x9 = 0; x9 <= W; x9 += 4) g.lineTo(x9, arc(x9) - 4); g.stroke();
+    for (var dm = 6; dm < W; dm += 12) { var dy = arc(dm) - 7.5; poly(g, [[dm, dy - 2], [dm + 1.6, dy], [dm, dy + 2], [dm - 1.6, dy]]); g.strokeStyle = '#1f5a3a'; g.lineWidth = 0.5; g.stroke(); }
+    rect(g, 246, arc(246) - 15, 2.4, 27, '#1f5a3a'); rect(g, 261, arc(261) - 15, 2.4, 27, '#1f5a3a'); circle(g, 247.2, arc(246) - 16, 1.3, '#1f5a3a'); circle(g, 262.2, arc(261) - 16, 1.3, '#1f5a3a');
+    for (var gt = 249; gt < 261; gt += 2.4) { g.beginPath(); g.moveTo(gt, arc(gt) - 12); g.lineTo(gt, arc(gt) + 8); g.lineWidth = 0.6; g.stroke(); }
+  }
   /* ---------- Gethin's cutscene ---------- */
   function innOutside() {
     sky();
@@ -1536,6 +1571,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     if (sc === 'station1879') return ['station', 'silent'];
     if (sc === 'station') return ['station', 'folk'];
     if (sc === 'school' || sc === 'kitchen') return ['school', 'glock'];
+    if (sc === 'memorial') return ['church', 'harpsolo'];
     return [a === 3 ? 'viaduct' : 'square', 'musicbox'];
   }
   function updateMusic() {
@@ -1918,6 +1954,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     square1870: { label: 'The square · 1870s', outdoor: true, look: 'past', draw: function () { square('1870'); } },
     station1879: { label: 'Dolwyddelan station · 1879', outdoor: true, look: 'past', draw: station1879 },
     churchIn: { label: "Inside St Gwyddelan's", outdoor: false, look: function () { return state.act === 3 ? 'past' : ''; }, draw: function () { churchInterior(); churchFolk(); } },
+    memorial: { label: 'The war memorial garden', outdoor: true, look: '', draw: memorialScene },
     school: { label: 'Ysgol Dolwyddelan · the school', outdoor: true, look: '', draw: schoolOutside },
     kitchen: { label: "The school kitchen · Ali's domain", outdoor: false, look: '', draw: function () { schoolKitchen(); kitchenFolk(); } },
     station: { label: 'Gorsaf Dolwyddelan · today', outdoor: true, look: '', draw: function () { stationToday(); stationFolk(); } },
@@ -2185,7 +2222,6 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
         else nope();
       }));
       L.push(spot(92, 128, 180, 18, 'Gravestones', function () { say([['', 'Slate headstones, names in Welsh, frosted with snow.']]); }, function (it) { if (it === 'oldStar') say([['You', "I'm not hiding it in somebody's grave."]]); else nope(); }));
-      if (era === 'today') L.push(spot(62, 120, 18, 34, 'War memorial', function () { say([['', 'The war memorial. The names of those from the village who never came home. You stop for a moment.']]); }));
     }
     else if (s.scene === 'square1870') {
       L.push(spot(34, 112, 18, 30, 'Woman of the longhouse', function () {
@@ -2278,6 +2314,13 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
       if (ce === 'none') L.push(spot(206, 92, 100, 26, 'Congregation of sheep', function () { sfx('baa'); say([['', 'Three sheep sit in the pews, facing the front.'], ['', 'They are the most attentive congregation you have ever seen.']]); }));
       L.push(spot(4, 104, 116, 60, 'Pews', function () { say([['', ce === 'today' ? 'Oak pews with red and blue cushions, and a carol sheet for the Plygain on every seat.' : 'Old oak pews, polished by generations of Sunday best.']]); }));
     }
+    else if (s.scene === 'memorial') {
+      L.push(spot(146, 62, 28, 62, 'War memorial', function () { say([['', 'The village war memorial, with the names of those from Dolwyddelan who went to war and did not come home.'], ['', 'Someone has laid a fresh wreath of holly and poppies at its foot.'], ['', 'You stand quietly for a moment.']]); }));
+      L.push(spot(50, 96, 100, 14, 'Benches', function () { say([['', 'Benches facing the memorial and the meadow. A good place to sit and remember.']]); }));
+      L.push(spot(136, 100, 56, 14, 'Information boards', function () { say([['', 'Boards telling the stories of some of the names on the memorial, put together by people in the village.']]); }));
+      L.push(spot(0, 104, 320, 14, 'The meadow and the village', function () { say([['', 'Across the meadow: the chapel, the houses climbing the hillside, and sheep, unbothered by the snow.']]); }));
+      L.push(spot(246, 122, 18, 34, 'Garden gate', function () { say([['', 'The green iron gate into the memorial garden. The railings curve all the way round with the road.']]); }));
+    }
     else if (s.scene === 'school') {
       L.push(spot(148, 104, 24, 34, 'Kitchen door', function () { setScene('kitchen'); if (!s.metAliSchool) { s.metAliSchool = true; say([['Ali', "Oh, hello! Don't mind me, just doing tomorrow's puddings."], ['Ali', 'And moving a few things. They were in the wrong place.']]); } }));
       L.push(spot(132, 92, 56, 10, 'School sign', function () { say([['', 'Ysgol Dolwyddelan. Built in the 1940s, and the paintings in the windows say Nadolig Llawen in at least six spellings.']]); }));
@@ -2317,6 +2360,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
         setScene(e === '1870' ? 'square1870' : 'square');
       }));
       L.push(pinSpot(138, 82, "St Gwyddelan's church", function () { if (s.act === 1) { say([['You', "Later. There's a pint waiting."]]); return; } setScene('church'); }, s.act === 1));
+      L.push(pinSpot(158, 70, 'War memorial', function () { if (e !== 'today') { say([['', e === 'none' ? 'Nothing here but meadow.' : 'Just the meadow. The memorial will come later, after the Great War.']]); return; } if (s.act === 1) { say([['You', "I'll pay my respects later. There's a pint waiting."]]); return; } setScene('memorial'); }, e !== 'today' || s.act === 1));
       L.push(pinSpot(200, 66, 'The meadow', function () { if (s.act === 2) setScene('meadow'); else say([['', s.act === 3 ? 'Haymaking is over for the year.' : 'Sheep. Lots of sheep. One of them looks at you knowingly.']]); }));
       L.push(pinSpot(229, 140, 'The school', function () { if (e !== 'today') { say([['', 'Not built yet. Not for about seventy years.']]); return; } if (s.act === 1) { say([['You', "Locked for the holidays. And there's a pint waiting."]]); return; } setScene('school'); }, e !== 'today' || s.act === 1));
       L.push(pinSpot(268, 164, 'The station', function () { if (e !== 'today') { say([['', 'No station. No railway. Yet.']]); return; } if (s.act === 1) { say([['You', "Not tonight. There's a pint with my name on it."]]); return; } setScene('station'); }, e !== 'today' || s.act === 1));
@@ -2553,6 +2597,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     station1879: { y0: 126, y1: 138, x0: 20, x1: 300, start: [150, 134] },
     station: { y0: 150, y1: 176, x0: 10, x1: 310, start: [80, 166] },
     churchIn: { y0: 150, y1: 178, x0: 10, x1: 310, start: [160, 172] },
+    memorial: { y0: 166, y1: 178, x0: 10, x1: 310, start: [60, 172] },
     school: { y0: 146, y1: 176, x0: 10, x1: 310, start: [60, 164] },
     kitchen: { y0: 140, y1: 176, x0: 10, x1: 310, start: [290, 168] }
   };
