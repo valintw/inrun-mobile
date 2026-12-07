@@ -978,7 +978,6 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     if (era === '1870') { longhouse(); pub('1870'); lamp(true); tractionEngine(198, 172); return; }
     if (era === '1930') { terrace(); pub1930(); lamp(true); telegraphPole(304); vintageCar(236, 160); return; }
     garden(); terrace(); pub('today'); pubSign(); lamp(false); squareProps();
-    if (!state.montage) person(216, 152, { coat: '#2f2f3a', hair: '#2a2420', scarf: '#c0392b' });
     if (state.act >= 5 && !state.montage) moustacheMan(110, 152);
     tree(state.power);
     if (state.act >= 5) {
@@ -1548,6 +1547,31 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     rect(g, 246, arc(246) - 15, 2.4, 27, '#1f5a3a'); rect(g, 261, arc(261) - 15, 2.4, 27, '#1f5a3a'); circle(g, 247.2, arc(246) - 16, 1.3, '#1f5a3a'); circle(g, 262.2, arc(261) - 16, 1.3, '#1f5a3a');
     for (var gt = 249; gt < 261; gt += 2.4) { g.beginPath(); g.moveTo(gt, arc(gt) - 12); g.lineTo(gt, arc(gt) + 8); g.lineWidth = 0.6; g.stroke(); }
   }
+  function drawUrien(t) {
+    var s = state; if (s.montage) return;
+    var x = 216, y = 152, R = !reduce, ph = R ? Math.floor(t / 1500) % 4 : 0;
+    if (s.finale) { person(x, y, { coat: '#2f2f3a', hair: '#2a2420', scarf: '#c0392b', armUp: R && Math.floor(t / 400) % 2 === 0, glove: '#f1cfb0' }); return; }
+    if (s.act >= 5) {
+      person(x, y, { coat: '#2f2f3a', hair: '#2a2420', scarf: '#c0392b', armUp: ph !== 3, glove: '#f1cfb0' });
+      var mx = x + 4.8 * CS, my = y - 22.5 * CS; rrect(g, mx - 2, my - 1, 4, 5, 0.8, '#c0392b', 0.3); rect(g, mx + 2, my, 1.2, 2.4, '#c0392b');
+      if (R) { g.globalAlpha = 0.45; circle(g, mx, my - 3 - (t % 1200) / 300, 1 + (t % 1200) / 900, '#ffffff'); g.globalAlpha = 1; }
+      return;
+    }
+    if (ph < 2) {
+      var dig = R ? Math.abs(Math.sin(t * 0.006)) : 0;
+      person(x, y, { coat: '#2f2f3a', hair: '#2a2420', scarf: '#c0392b' });
+      g.strokeStyle = '#6b4630'; g.lineWidth = 1; g.beginPath(); g.moveTo(x + 4, y - 18 - dig * 3); g.lineTo(x + 12, y - 2 - dig * 2); g.stroke();
+      rrect(g, x + 10, y - 3 - dig * 2, 6, 3.4, 0.8, '#8a8f9e', 0.3);
+      if (dig > 0.8) { circle(g, x + 17, y - 6, 0.7, '#ffffff'); circle(g, x + 19, y - 8, 0.6, '#ffffff'); circle(g, x + 18, y - 4, 0.5, '#ffffff'); }
+    } else if (ph === 2) {
+      var hop = R ? Math.abs(Math.sin(t * 0.02)) * 1.2 : 0;
+      person(x, y - hop, { coat: '#2f2f3a', hair: '#2a2420', scarf: '#c0392b', armUp: true, glove: '#f1cfb0' });
+      if (R) { g.globalAlpha = 0.5; circle(g, x + 3, y - 30 - (t % 1500) / 400, 1.2, '#ffffff'); g.globalAlpha = 1; }
+    } else {
+      person(x, y, { coat: '#2f2f3a', hair: '#2a2420', scarf: '#c0392b' });
+      if (R && !s.metUrien) bubble(x, 104, ['Any minute now…', 'Come on, lights…', 'Brrr!'][Math.floor(t / 6000) % 3]);
+    }
+  }
   function moustacheMan(x, y) {
     person(x, y, { coat: '#6a3a2a', hair: '#7a5030', scarf: '#2f6a4f' });
     var my = y - 18.4 * CS;
@@ -1920,11 +1944,14 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
       if (s.act >= 5) return { start: { intro: [['Urien', 'Back out in the cold? Any luck with that star?']], opts: [
         { t: "What's in that mug?", once: true, say: [['Urien', 'Mulled wine. Namthip made it. There is chilli in it.'], ['Urien', 'There is chilli in everything this year.']] },
         { t: 'Who actually moved the tree?', once: true, say: [['Urien', 'It was a democratic decision.'], ['You', 'Who voted?'], ['Urien', 'Me.']] },
+        { t: 'Can I have some mulled wine?', once: true, say: [['Urien', 'When the tree is lit.'], ['Urien', 'Motivation, you see. I learnt that from Will and his crocodile.']] },
         { t: 'Any tips for lighting it?', say: [['Urien', 'Power and a star. The terrace has sockets. Somebody up there must have a star.']] },
         BYE('Back to it.')
       ] } };
       return { start: { intro: [['Urien', 'Noswaith dda! Come to admire our tree?']], opts: [
         { t: "Why is the tree dark?", do: function () { s.metUrien = true; }, say: [['Urien', 'We moved it this year to sort the power out.'], ['Urien', "It didn't sort the power out. And we've lost the star."], ['Urien', 'Without lights, Siôn Corn will fly straight past Dolwyddelan.']] },
+        { t: "Why are you shovelling snow?", once: true, say: [['Urien', 'Health and safety.'], ['Urien', 'Also, if Siôn Corn does land here, I want the step clear. First impressions.']] },
+        { t: 'Who are you talking to?', once: true, say: [['Urien', 'The tree.'], ['Urien', 'I have been encouraging it. It is not listening.']] },
         { t: 'Where did it used to be?', once: true, say: [['Urien', 'Over there, in front of the terrace. Perfectly good spot.'], ['You', 'So why move it?'], ['Urien', 'Progress.']] },
         { t: 'Are you ready for the barrel race?', once: true, say: [['Urien', 'Boxing Day, up Maes-y-Llan. We organise it.'], ['Urien', 'Namthip does the organising. I do the shouting.']] },
         { t: 'Is it always this quiet out here?', once: true, say: [['Urien', 'Out here, yes. In there, no.'], ['Urien', 'Will has opened his Christmas cider. Everyone is pretending they are only having one.']] },
@@ -3144,6 +3171,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
       }
     }
     if (sc === 'innOutside' && cut) drawCut(performance.now());
+    if (sc === 'square') { var svq = g; g = ctx; drawUrien(t); g = svq; }
     if (sc === 'inn') { pikeClockwork(t); var svi = g; g = ctx; drawInnLife(t); g = svi; }
     if (sc === 'station') { var svs = g; g = ctx; drawJons(t); g = svs; }
     if (sc === 'churchIn') { var svc = g; g = ctx; updateVicar(performance.now()); drawChurchLife(t); g = svc; }
