@@ -901,9 +901,22 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     for (var i = 0; i < 4; i++) rect(g, 263 + i * 3.6, 139, 1, 9, '#5a4a3a');
     barrel(196, 132, true);
     horseCart(18, 168);
-    person(126, 164, { coat: '#5a4a3a', hat: 'cap', hatCol: '#4a4038', beard: '#9a8a7a', scarf: '#8a3a2a' });
-    rect(g, 134, 140, 1, 24, '#6b4630'); g.beginPath(); g.moveTo(134.5, 140); g.lineTo(128, 136); g.lineWidth = 0.6; g.strokeStyle = '#6b4630'; g.stroke();
-    dog(70, 172, '#3a3430'); circle(g, 75.4, 166.6, 0.6, '#fff'); 
+
+  }
+  function drawMeadowLife(t) {
+    var s = state, slow = reduce ? 0 : t;
+    var fx = 126, fy = 164, wave = !s.sheepPenned && !reduce && Math.floor(slow / 700) % 2 === 0;
+    person(fx, fy, { coat: '#5a4a3a', hat: 'cap', hatCol: '#4a4038', beard: '#9a8a7a', scarf: '#8a3a2a', armUp: wave, glove: '#6b4630' });
+    g.strokeStyle = '#6b4630'; g.lineWidth = 1;
+    if (wave) { g.beginPath(); g.moveTo(fx + 6.7, fy - 32); g.lineTo(fx + 14, fy - 46); g.stroke(); g.beginPath(); g.arc(fx + 15.6, fy - 46, 1.8, Math.PI, Math.PI * 2.4); g.stroke(); }
+    else { g.beginPath(); g.moveTo(fx + 8, fy); g.lineTo(fx + 8, fy - 24); g.stroke(); g.beginPath(); g.arc(fx + 6.4, fy - 24, 1.6, Math.PI * 1.9, Math.PI * 0.9, true); g.stroke(); }
+    var hx = 70, hy = 168, sw = reduce ? 0 : Math.sin(t * 0.004) * 3;
+    g.beginPath(); g.moveTo(hx - 3, hy - 18); g.quadraticCurveTo(hx - 8 + sw, hy - 12, hx - 6 + sw, hy - 5); g.lineWidth = 1.8; g.strokeStyle = '#2a1a10'; g.stroke();
+    if (!reduce && Math.floor(t / 1800) % 2 === 0 && (t % 1800) < 500) { var k = (t % 1800) / 500; ctx.globalAlpha = 0.5 * (1 - k); circle(ctx, hx + 34 + k * 6, hy - 27 - k * 2, 1.6 + k * 2, '#ffffff'); ctx.globalAlpha = 1; }
+    var peek = reduce ? 0 : Math.max(0, Math.sin(t * 0.0012)) * 3;
+    dog(62 + peek, 172, '#3a3430'); circle(g, 67.4 + peek, 166.6, 0.6, '#fff');
+    if (!reduce && Math.floor(t / 900) % 3 === 0) { g.globalAlpha = 0.45; circle(g, fx + 3.6, fy - 30 - (t % 900) / 200, 1.2 + (t % 900) / 600, '#ffffff'); g.globalAlpha = 1; }
+    if (!s.sheepPenned && !reduce && Math.floor(t / 2500) % 4 === 1) bubble(fx, 112, 'Come by!');
   }
   function horseCart(x, y) {
     ellipse(g, x + 40, y + 1, 42, 2.4, 'rgba(40,40,70,0.25)');
@@ -1930,12 +1943,15 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
         { t: 'Is that your dog?', once: true, say: [['Farmer', 'Best sheepdog in the valley.'], ['Farmer', 'Terrified of sheep, mind.'], ['You', 'I know someone with exactly the same dog.'], ['Farmer', 'Runs in the family, then.']] },
         { t: "What's the horse called?", once: true, say: [['Farmer', 'Gethin.'], ['You', 'After the bridge builder?'], ['Farmer', "After the bridge builder. They're both stubborn and neither of them has finished anything."]] },
         { t: 'Do you know anyone called Edwin?', once: true, say: [['Farmer', "That's me. Edwin. Like my father, and his father."], ['Farmer', "And no doubt some great-great-grandson of mine will be Edwin, sat in some pub that doesn't exist, talking sheep."]] },
+        { t: 'Why do you keep shouting "Come by"?', once: true, say: [['Farmer', 'It is what you shout at a sheepdog.'], ['You', 'He is hiding behind the cart.'], ['Farmer', 'I shout it at the sheep now. They are more help.']] },
+        { t: "Isn't it cold out here?", once: true, say: [['Farmer', 'Cold? This is a warm one. In 1814 the Lledr froze so hard we held a market on it.'], ['You', 'Were you there?'], ['Farmer', 'My grandad was. He sold a sheep to itself.']] },
         { t: 'What do people do for fun round here?', once: true, say: [['Farmer', 'Fun? We count the sheep. On a good night, twice.']] },
         { t: "That's a fine-looking sheep.", once: true, say: [['Farmer', "She's a nosy one. Stares at everybody."], ['Farmer', 'Mind, where she goes, the others follow.']] },
         { t: 'Can I help with anything?', if: function () { return !s.sheepPenned; }, say: [['Farmer', 'Get my sheep in the pen and there is a jar of my cider in it for you.'], ['Farmer', "The dog's no use. Look at him."]] },
         BYE('Hwyl fawr.')
       ] }, after: { intro: [['Farmer', 'Mind how you go. That cider has a kick like a ram.']], opts: [
         { t: 'What exactly is in your cider?', once: true, say: [['Farmer', 'Apples. From the old tree in the churchyard.'], ['Farmer', 'Funny things happen to folk who drink too much of it. My cousin woke up in Bala.'], ['You', 'Bala?'], ['Farmer', 'In 1702.']] },
+        { t: 'Will the sheep be all right without me?', once: true, say: [['Farmer', 'The staring one will look after them.'], ['', 'Behind you, the staring sheep stares. You feel oddly reassured.']] },
         { t: 'Any advice before I go?', once: true, say: [['Farmer', 'If you see Gethin Jones, tell him the sheep want their railway.'], ['Farmer', 'They have never said so. But I can tell.']] },
         BYE('Diolch, Edwin.')
       ] } };
@@ -3093,6 +3109,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     if (sc === 'viaduct') { var sv = g; g = ctx; viaductWorkers(t); g = sv; }
     if (sc === 'pub' && state.act < 5) { updateAli(performance.now()); drawAli(); }
     if (sc === 'meadow' && !reduce && Math.random() < 0.03) { ctx.globalAlpha = 0.4; circle(ctx, 33, 108 - Math.random() * 6, 1.2 + Math.random(), '#cfd4e8'); ctx.globalAlpha = 1; }
+    if (sc === 'meadow') { var svm = g; g = ctx; drawMeadowLife(t); g = svm; }
     if (sc === 'meadow') sheepList.forEach(function (sh) { if (!reduce) { sh.x += (sh.tx - sh.x) * 0.04; sh.y += (sh.ty - sh.y) * 0.04; } else { sh.x = sh.tx; sh.y = sh.ty; } sheep(sh.x, sh.y); });
     if (sc === 'station1879') {
       if (!state.trainArrived) { trainX -= reduce ? 400 : 0.9; var nowc = performance.now(); if (nowc - (window._chuff || 0) > 320) { window._chuff = nowc; sfx('chuff'); } if (trainX <= 214) { trainX = 214; state.trainArrived = true; updateGoal(); sfx('whistle'); } }
