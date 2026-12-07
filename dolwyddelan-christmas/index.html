@@ -774,32 +774,68 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     else { g.beginPath(); g.arc(x, y - 18 * CS, 1.4 * CS, 0.2, Math.PI - 0.2, true); g.lineWidth = 0.5; g.strokeStyle = INK; g.stroke(); }
   }
   function viaductScene() {
+    var done = state.innClosed;
     sky();
     mountain(100, 52, 0.018, 1, '#39417a', '#262d5a', 74, 1);
     g.fillStyle = vgrad(g, 70, 150, '#2c3a52', '#1e2a3e'); g.fillRect(0, 96, W, 54);
+    var rs = rng(77); for (var tr = 0; tr < 16; tr++) { var tx = rs() * W, ty = 96 + rs() * 14; ellipse(g, tx, ty, 6, 9, '#1c2e2a', 0.25); ellipse(g, tx, ty - 7, 4, 1.2, '#e8eefb'); }
     var piers = [40, 104, 168, 232, 296];
-    rect(g, 20, 58, 300, 14, '#6e6a72', 0.5);
-    for (var i = 0; i < piers.length - 1; i++) {
+    rect(g, 20, 58, 226, 14, '#6e6a72', 0.5);
+    for (var i = 0; i < 3; i++) {
       var a = piers[i], b = piers[i + 1];
       g.beginPath(); g.moveTo(a, 72); g.lineTo(b, 72); g.lineTo(b, 140); g.lineTo(b - 6, 140); g.lineTo(b - 6, 104); g.arc((a + b) / 2, 104, (b - a) / 2 - 6, 0, Math.PI, true); g.lineTo(a + 6, 140); g.lineTo(a, 140); g.closePath(); fs(g, '#7a7680', 0.5);
+      for (var vs = 0; vs < 9; vs++) { var an = Math.PI + vs * Math.PI / 8; g.beginPath(); g.moveTo((a + b) / 2 + Math.cos(an) * 26, 104 + Math.sin(an) * 26); g.lineTo((a + b) / 2 + Math.cos(an) * 32, 104 + Math.sin(an) * 32); g.lineWidth = 0.4; g.strokeStyle = 'rgba(30,25,40,0.5)'; g.stroke(); }
     }
+    rect(g, 226, 72, 12, 68, '#7a7680', 0.5);
+    rect(g, 290, 110, 12, 30, '#7a7680', 0.5); rect(g, 288, 106, 16, 4, '#8a8690', 0.3);
+    g.beginPath(); g.moveTo(238, 104); g.arc(264, 104, 26, Math.PI, Math.PI * 1.45); g.lineWidth = 6; g.strokeStyle = '#7a7680'; g.stroke();
+    g.strokeStyle = '#a07a4a'; g.lineWidth = 1.2;
+    g.beginPath(); g.arc(264, 106, 23, Math.PI, 0); g.stroke();
+    for (var rb = 0; rb < 7; rb++) { var ra = Math.PI + rb * Math.PI / 6; g.beginPath(); g.moveTo(264, 128); g.lineTo(264 + Math.cos(ra) * 23, 106 + Math.sin(ra) * 23); g.lineWidth = 0.8; g.stroke(); }
+    g.beginPath(); g.moveTo(240, 128); g.lineTo(288, 128); g.lineWidth = 1.4; g.stroke();
     g.strokeStyle = 'rgba(30,25,40,0.35)'; g.lineWidth = 0.3;
-    for (var y = 62; y < 140; y += 3.5) { g.beginPath(); g.moveTo(20, y); g.lineTo(320, y); g.stroke(); }
-    rect(g, 20, 56, 300, 3, '#f5f8ff');
+    for (var y = 62; y < 140; y += 3.5) { g.beginPath(); g.moveTo(20, y); g.lineTo(238, y); g.stroke(); }
+    rect(g, 20, 56, 226, 3, '#f5f8ff');
+    for (var pp = 22; pp < 240; pp += 5) rect(g, pp, 52, 3, 4, '#6e6a72', 0.25);
     g.strokeStyle = '#8a6a44'; g.lineWidth = 0.9;
-    for (var sx = 60; sx < 320; sx += 20) { g.beginPath(); g.moveTo(sx, 140); g.lineTo(sx, 88); g.stroke(); }
-    g.beginPath(); g.moveTo(50, 110); g.lineTo(320, 110); g.moveTo(50, 90); g.lineTo(320, 90); g.lineWidth = 1.6; g.stroke();
-    for (var w = 0; w < 4; w++) person(130 + w * 34, 89, { s: 0.55, coat: '#5a4a3a', hat: 'cap', hatCol: '#3a3028' });
+    for (var sx = 228; sx < 312; sx += 12) { g.beginPath(); g.moveTo(sx, 140); g.lineTo(sx, 54); g.stroke(); }
+    g.lineWidth = 1.3; for (var hy = 66; hy < 140; hy += 18) { g.beginPath(); g.moveTo(226, hy); g.lineTo(312, hy); g.stroke(); }
+    g.lineWidth = 0.6; for (var lx = 0; lx < 4; lx++) { g.beginPath(); g.moveTo(228 + lx * 24, 140 - lx * 18); g.lineTo(240 + lx * 24, 122 - lx * 18); g.stroke(); }
+    g.strokeStyle = '#6a4a2a'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(300, 140); g.lineTo(306, 66); g.moveTo(303, 140); g.lineTo(309, 66); g.stroke();
+    for (var lr = 0; lr < 10; lr++) { g.beginPath(); g.moveTo(300.4 + lr * 0.6, 136 - lr * 7); g.lineTo(303.4 + lr * 0.6, 136 - lr * 7); g.stroke(); }
+    var cx0 = 250;
+    rect(g, cx0, 26, 2, 30, '#5a3d22', 0.3);
+    g.strokeStyle = '#5a3d22'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(cx0 + 1, 50); g.lineTo(cx0 + 34, 30); g.stroke();
+    g.lineWidth = 0.4; g.strokeStyle = '#2a2a30'; g.beginPath(); g.moveTo(cx0 + 1, 26); g.lineTo(cx0 + 34, 30); g.moveTo(cx0 + 1, 26); g.lineTo(cx0 - 10, 56); g.stroke();
+    rect(g, 236, 62, 10, 6, '#a8a4a0', 0.35); rect(g, 238, 56, 9, 6, '#9a968e', 0.35);
+    lantern(234, 64, done); lantern(300, 60, done);
     g.fillStyle = vgrad(g, 138, 162, '#3a5a7a', '#5a7a9a'); g.fillRect(0, 140, W, 22);
     g.strokeStyle = 'rgba(255,255,255,0.35)'; g.lineWidth = 0.5;
     for (var r = 0; r < 10; r++) { g.beginPath(); g.moveTo(r * 34, 146 + (r % 3) * 4); g.lineTo(r * 34 + 16, 146 + (r % 3) * 4); g.stroke(); }
     g.fillStyle = vgrad(g, 160, 180, '#dfe7f6', '#f1f5fd'); g.fillRect(0, 160, W, 20);
-    g.fillStyle = vgrad(g, 140, 162, '#dfe7f6', '#cdd6ec'); g.fillRect(0, 148, 60, 14);
+    g.fillStyle = vgrad(g, 140, 162, '#dfe7f6', '#cdd6ec'); g.beginPath(); g.moveTo(0, 146); g.lineTo(96, 146); g.quadraticCurveTo(108, 154, 104, 162); g.lineTo(0, 162); g.closePath(); g.fill();
+    [[74, 154], [84, 154], [79, 148], [92, 155]].forEach(function (bk) { rrect(g, bk[0], bk[1] - 6, 9, 6, 0.6, '#9a968e', 0.35); ellipse(g, bk[0] + 4.5, bk[1] - 6.2, 4, 0.8, '#f5f8ff'); });
+    rect(g, 44, 136, 22, 2, '#6b4630', 0.35); rect(g, 46, 138, 1.4, 12, '#4a3020'); rect(g, 63, 138, 1.4, 12, '#4a3020'); g.beginPath(); g.moveTo(46, 150); g.lineTo(50, 138); g.moveTo(64, 150); g.lineTo(60, 138); g.lineWidth = 0.8; g.strokeStyle = '#4a3020'; g.stroke();
+    rect(g, 45, 132.6, 18, 3.6, '#2f4a7a', 0.25); g.strokeStyle = '#dfe8f4'; g.lineWidth = 0.3; for (var pa = 0; pa < 4; pa++) { g.beginPath(); g.arc(48 + pa * 4.2, 135.6, 1.8, Math.PI, 0); g.stroke(); }
+    circle(g, 62, 132, 1.1, '#1a1a20'); rect(g, 61.6, 128, 0.4, 4, '#e8e8f0');
     person(31, 150, { coat: '#2a2a33', hat: 'top', beard: '#5a4a3a', waistcoat: '#8a3a2a' });
     if (!state.boathook) { g.strokeStyle = '#5a3a20'; g.lineWidth = 1.1; g.beginPath(); g.moveTo(116, 140); g.lineTo(124, 104); g.stroke(); g.beginPath(); g.arc(124.5, 102.5, 1.6, Math.PI * 1.2, Math.PI * 0.4); g.lineWidth = 0.8; g.strokeStyle = '#6a6a72'; g.stroke(); }
+    if (!done) { person(150, 56, { s: 0.5, coat: '#5a4a3a', hat: 'cap', hatCol: '#3a3028' }); g.fillStyle = '#e8eefb'; g.font = '700 4px Grandstander, sans-serif'; g.textAlign = 'left'; g.fillText('z z', 156, 40); }
     if (state.innClosed && !state.starfishPiece) { rrect(g, 182, 147, 10, 3, 0.6, '#8a6a44', 0.3); rrect(g, 230, 152, 8, 2.5, 0.6, '#8a6a44', 0.3); g.save(); starfish(g, 212, 150, 3); g.restore(); }
   }
-
+  function lantern(x, y, lit) { rect(g, x - 0.3, y - 6, 0.6, 6, '#2a2a30'); rrect(g, x - 1.6, y, 3.2, 4, 0.6, lit ? '#ffd27a' : '#6a6a72', 0.3); if (lit) glow(g, x, y + 2, 7, '255,210,120', 0.45); }
+  function viaductWorkers(t) {
+    if (!state.innClosed) return;
+    var crew = [[70, 56], [118, 56], [186, 56], [258, 74], [278, 110]];
+    crew.forEach(function (c, k) {
+      var hit = reduce ? 0 : Math.sin(t * 0.008 + k * 1.7);
+      person(c[0], c[1], { s: 0.55, coat: k % 2 ? '#4a4a3a' : '#5a4a3a', hat: 'cap', hatCol: '#3a3028', armUp: hit > 0, glove: '#6a6a72' });
+      if (!reduce && hit > 0.96) { for (var sp = 0; sp < 3; sp++) circle(ctx, c[0] + 4 + Math.random() * 3, c[1] - 12 + Math.random() * 3, 0.4, '#ffd27a'); }
+    });
+    var sway = reduce ? 0 : Math.sin(t * 0.0015) * 2;
+    g.strokeStyle = '#2a2a30'; g.lineWidth = 0.35; g.beginPath(); g.moveTo(284, 30); g.lineTo(284 + sway, 46); g.stroke();
+    rrect(g, 280 + sway, 46, 8, 5, 0.6, '#a8a4a0', 0.35);
+  }
   function stationToday() {
     sky();
     mountain(100, 52, 0.018, 1, '#39417a', '#262d5a', 74, 1);
@@ -1807,6 +1843,8 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
       var opts = [
         { t: 'Where could your men have gone?', if: function () { return !s.visitedInn; }, say: [['Gethin Jones', "If I knew that, I'd drag them back by their ears."]] },
         { t: 'Have you tried the pub?', once: true, say: [['Gethin Jones', 'My men? In a public house? They are sober, God-fearing navvies.'], ['You', '…Right.']] },
+        { t: "What's on your plans?", once: true, say: [['Gethin Jones', 'The finest viaduct in Wales. Every stone numbered, every arch true.'], ['Gethin Jones', 'Every arch but the last, which is currently imaginary.']] },
+        { t: 'I hear you write poetry.', once: true, say: [['Gethin Jones', 'I do. Would you like to hear my latest?'], ['You', '…Go on.'], ['Gethin Jones', 'O bridge of stone, O arches grand, / Why are my men not close at hand?'], ['You', 'Moving.'], ['Gethin Jones', 'It is a work in progress. Like the bridge.']] },
         { t: 'What happens if the viaduct is never finished?', once: true, say: [['Gethin Jones', 'No railway, no trade, no town. Just sheep.'], ['You', "I've seen that future. It's very quiet."]] },
         { t: 'Nice hat.', once: true, say: [['Gethin Jones', 'It adds six inches of authority.']] },
         { t: 'Gosh, you remind me of someone I went to school with…', once: true, say: [['Gethin Jones', 'Impossible. There is only one Gethin Jones.'], ['You', 'He was called Niall. He played you in a TV programme.'], ['Gethin Jones', 'A what programme?'], ['You', 'Never mind. He was very good. Very shouty.'], ['Gethin Jones', 'Then he was clearly studying the master.']] },
@@ -1814,7 +1852,13 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
         { t: 'What sort of proof?', if: function () { return s.toldGethin; }, say: [['Gethin Jones', 'Something in writing. I trust chalk and paper more than people.']] },
         BYE("I'll find out.")
       ];
-      return { start: { intro: [['Gethin Jones', s.toldGethin ? 'Well? Proof, or leave me be.' : 'Half my men have vanished again! This bridge will never be finished!']], opts: opts } };
+      return { start: { intro: [['Gethin Jones', s.toldGethin ? 'Well? Proof, or leave me be.' : 'Half my men have vanished again! This bridge will never be finished!']], opts: opts },
+        after: { intro: [['Gethin Jones', "Back to work, the lot of them. She'll be finished by spring."]], opts: [
+          { t: 'Do you feel bad about the inn?', once: true, say: [['Gethin Jones', 'Bad? I feel magnificent.'], ['Gethin Jones', 'A little bad about the sign. It was well painted.']] },
+          { t: 'When will the railway reach Dolwyddelan?', once: true, say: [['Gethin Jones', 'Within the year, if these men stay sober.'], ['Gethin Jones', 'Within the decade, if they do not.']] },
+          { t: 'Got a new poem?', once: true, say: [['Gethin Jones', 'O bridge of stone, O arches grand, / Now my men are close at hand.'], ['You', 'Happy ending.'], ['Gethin Jones', 'I am rather pleased with it.']] },
+          BYE('Good luck with the bridge, Mr Jones.')
+        ] } };
     },
     innkeeper: function () {
       var s = state;
@@ -2222,6 +2266,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
   /* ---------- hotspots ---------- */
   function spot(x, y, w, h, name, act, use, exit) { return { x: x, y: y, w: w, h: h, name: name, act: act, use: use, exit: exit }; }
   function exitSpot(x, y, name, act) { return spot(x, y, 4 + name.length * 3.1, 9, name, act, null, true); }
+  function done() { return state.innClosed; }
   function nope() { say([['You', "That doesn't seem to work."]]); }
   function pinSpot(x, y, label, act, dim) { var sp = spot(x - 6, y - 14, 14 + label.length * 2.8, 16, label, act); sp.pin = { x: x, y: y, dim: dim }; return sp; }
 
@@ -2375,7 +2420,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     }
     else if (s.scene === 'viaduct') {
       L.push(spot(20, 112, 22, 38, 'Gethin Jones', function () {
-        if (s.innClosed) { say([['Gethin Jones', "Back to work, the lot of them. She'll be finished by spring."]]); return; }
+        if (s.innClosed) { convo('gethin', 'after'); return; }
         s.metGethin = true;
         convo('gethin');
       }, function (it) {
@@ -2395,6 +2440,12 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
         if (it === 'boathook' && s.innClosed && !s.starfishPiece) { sfx('splash'); s.starfishPiece = true; take('boathook'); give('starfishPiece'); redraw(); say([['You', "It's a star! …It's a fish."], ['You', "It's a starfish. That'll do."]]); }
         else nope();
       }));
+      L.push(spot(42, 126, 26, 14, "Gethin's plans", function () { say([['', 'Plans for the viaduct, weighed down with an inkpot. Every stone numbered in a very firm hand.'], ['', 'Underneath is a notebook of poems. The top one is about a bridge.']]); }));
+      L.push(spot(236, 76, 56, 54, 'Unfinished arch', function () { say([['', done() ? 'Stones going up again on the timber frame. Clink, clink, clink.' : 'The last arch, half built on its timber frame, and stopped dead.'], ['You', done() ? 'Finish it, lads. A whole village is waiting.' : 'This is where the railway stops. And where the village never starts.']]); }));
+      L.push(spot(248, 24, 40, 30, 'Derrick crane', function () { say([['', 'A wooden crane for lifting the stone blocks into place.'], ['', done() ? 'A block swings gently from it as the men work.' : 'Its rope hangs slack. Nobody to work it.']]); }));
+      L.push(spot(70, 142, 32, 14, 'Stone blocks', function () { say([['', 'Cut and dressed stone blocks, waiting under the snow for someone to lift them.']]); }));
+      L.push(spot(30, 46, 200, 26, done() ? 'The workers' : 'Sleeping navvy', function () { say(done() ? [['Worker', 'Back at it! Mr Jones is in a mood.'], ['Worker', 'And the Old Fish is shut. So there\u2019s nowhere else to be.']] : [['', 'One navvy has stayed at work. He is fast asleep on the parapet.'], ['Navvy', '…zzz… five more minutes, Mr Jones…']]); }));
+      L.push(spot(20, 72, 206, 68, 'The viaduct', function () { say([['', 'Gethin Jones\u2019s viaduct across the Lledr. Fine stone arches, the first ones finished, the last one not.']]); }));
       L.push(exitSpot(232, 164, 'The Old Fish Inn →', function () { setScene('inn'); }));
     }
     else if (s.scene === 'station1879') {
@@ -2888,6 +2939,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     }
     if (sc === 'innOutside' && cut) drawCut(performance.now());
     if (sc === 'inn') pikeClockwork(t);
+    if (sc === 'viaduct') { var sv = g; g = ctx; viaductWorkers(t); g = sv; }
     if (sc === 'pub' && state.act < 5) { updateAli(performance.now()); drawAli(); }
     if (sc === 'meadow' && !reduce && Math.random() < 0.03) { ctx.globalAlpha = 0.4; circle(ctx, 33, 108 - Math.random() * 6, 1.2 + Math.random(), '#cfd4e8'); ctx.globalAlpha = 1; }
     if (sc === 'meadow') sheepList.forEach(function (sh) { if (!reduce) { sh.x += (sh.tx - sh.x) * 0.04; sh.y += (sh.ty - sh.y) * 0.04; } else { sh.x = sh.tx; sh.y = sh.ty; } sheep(sh.x, sh.y); });
