@@ -938,7 +938,9 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     treeline();
     if (era === '1870') { longhouse(); pub('1870'); lamp(true); tractionEngine(198, 172); return; }
     if (era === '1930') { terrace(); pub1930(); lamp(true); telegraphPole(304); vintageCar(236, 160); return; }
-    garden(); terrace(); pub('today'); pubSign(); lamp(false);
+    garden(); terrace(); pub('today'); pubSign(); lamp(false); squareProps();
+    if (!state.montage) person(216, 152, { coat: '#2f2f3a', hair: '#2a2420', scarf: '#c0392b' });
+    if (state.act >= 5 && !state.montage) moustacheMan(110, 152);
     tree(state.power);
     if (state.act >= 5) {
       truck();
@@ -1437,6 +1439,27 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     rect(g, 246, arc(246) - 15, 2.4, 27, '#1f5a3a'); rect(g, 261, arc(261) - 15, 2.4, 27, '#1f5a3a'); circle(g, 247.2, arc(246) - 16, 1.3, '#1f5a3a'); circle(g, 262.2, arc(261) - 16, 1.3, '#1f5a3a');
     for (var gt = 249; gt < 261; gt += 2.4) { g.beginPath(); g.moveTo(gt, arc(gt) - 12); g.lineTo(gt, arc(gt) + 8); g.lineWidth = 0.6; g.stroke(); }
   }
+  function moustacheMan(x, y) {
+    person(x, y, { coat: '#6a3a2a', hair: '#7a5030', scarf: '#2f6a4f' });
+    var my = y - 18.4 * CS;
+    g.fillStyle = '#5a3418'; g.strokeStyle = INK; g.lineWidth = 0.35;
+    [-1, 1].forEach(function (d) {
+      g.beginPath(); g.moveTo(x, my); g.bezierCurveTo(x + d * 4, my - 1.6, x + d * 9, my + 0.6, x + d * 11, my - 2.6);
+      g.bezierCurveTo(x + d * 12.6, my - 5, x + d * 10, my - 6.4, x + d * 9.4, my - 4.4);
+      g.bezierCurveTo(x + d * 10.6, my - 4.4, x + d * 10.8, my - 3, x + d * 9.6, my - 2.2);
+      g.bezierCurveTo(x + d * 7, my - 0.4, x + d * 3.6, my + 1.6, x, my + 1.2); g.closePath(); g.fill(); g.stroke();
+    });
+  }
+  function squareProps() {
+    rect(g, 18, 118, 24, 18, '#2f4a3a', 0.45); rect(g, 20, 120, 20, 14, '#f4f2ea');
+    rect(g, 21, 121, 18, 4, '#c0392b'); g.fillStyle = '#fff'; g.font = '700 2.4px Inter, sans-serif'; g.textAlign = 'center'; g.fillText('RAS GASGEN', 30, 123.6);
+    g.fillStyle = '#1c1733'; g.font = '700 2.2px Inter, sans-serif'; g.fillText('BARREL RACE', 30, 127.4); g.font = '500 1.8px Inter, sans-serif'; g.fillText('Boxing Day', 30, 130); g.fillText('Maes-y-Llan', 30, 132.2);
+    ellipse(g, 34, 131, 2, 2.6, '#7a5030', 0.2);
+    rect(g, 128, 112, 1.4, 54, '#3a3f52', 0.3);
+    rrect(g, 122.6, 106, 12, 8, 1, '#f2c84a', 0.35); g.fillStyle = '#1c1733'; g.font = '700 2.6px Inter, sans-serif'; g.fillText('BWS', 128.6, 109.6); g.fillText('BUS', 128.6, 112.6);
+    rrect(g, 96, 160, 10, 8, 1, '#e8bb3c', 0.4); rect(g, 95, 159, 12, 1.6, '#c99a2a', 0.3); ellipse(g, 101, 158.8, 5, 0.8, '#f5f8ff');
+    barrel(80, 158, false);
+  }
   /* ---------- Gethin's cutscene ---------- */
   function innOutside() {
     sky();
@@ -1770,6 +1793,24 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
   var BYE = function (t) { return { t: t, end: true }; };
 
   var TREES = {
+    urienSquare: function () {
+      var s = state;
+      if (s.act >= 5 && s.finale) return { start: { intro: [['Urien', 'Look at that. Best tree we have ever had.'], ['Urien', 'And a starfish on top. Nobody will ever believe me.']], opts: [BYE('Nadolig Llawen, Urien!')] } };
+      if (s.act >= 5) return { start: { intro: [['Urien', 'Back out in the cold? Any luck with that star?']], opts: [
+        { t: "What's in that mug?", once: true, say: [['Urien', 'Mulled wine. Namthip made it. There is chilli in it.'], ['Urien', 'There is chilli in everything this year.']] },
+        { t: 'Who actually moved the tree?', once: true, say: [['Urien', 'It was a democratic decision.'], ['You', 'Who voted?'], ['Urien', 'Me.']] },
+        { t: 'Any tips for lighting it?', say: [['Urien', 'Power and a star. The terrace has sockets. Somebody up there must have a star.']] },
+        BYE('Back to it.')
+      ] } };
+      return { start: { intro: [['Urien', 'Noswaith dda! Come to admire our tree?']], opts: [
+        { t: "Why is the tree dark?", do: function () { s.metUrien = true; }, say: [['Urien', 'We moved it this year to sort the power out.'], ['Urien', "It didn't sort the power out. And we've lost the star."], ['Urien', 'Without lights, Siôn Corn will fly straight past Dolwyddelan.']] },
+        { t: 'Where did it used to be?', once: true, say: [['Urien', 'Over there, in front of the terrace. Perfectly good spot.'], ['You', 'So why move it?'], ['Urien', 'Progress.']] },
+        { t: 'Are you ready for the barrel race?', once: true, say: [['Urien', 'Boxing Day, up Maes-y-Llan. We organise it.'], ['Urien', 'Namthip does the organising. I do the shouting.']] },
+        { t: 'Is it always this quiet out here?', once: true, say: [['Urien', 'Out here, yes. In there, no.'], ['Urien', 'Will has opened his Christmas cider. Everyone is pretending they are only having one.']] },
+        { t: "Shall we go in?", if: function () { return s.metUrien; }, after: function () { setScene('pub'); say([['Urien', 'In you go. Mind Ali, she is moving the furniture again.']]); } },
+        BYE('In a minute.')
+      ] } };
+    },
     urien: function () {
       var s = state;
       return { start: { intro: [['Urien', s.act >= 5 ? 'You look like you have seen a ghost. Several centuries of them.' : 'Noswaith dda! What can I get you?']], opts: [
@@ -2053,10 +2094,14 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
         { t: 'Could the tree run off your outside socket?', if: function () { return !s.metResident; }, do: function () { s.metResident = true; }, say: [['Terrace resident', 'Across the whole junction? Go on then.'], ['Terrace resident', "But my turkey's waiting at the butcher's in Llanrwst, and I can't get there."], ['Terrace resident', 'Bring me my turkey and the socket is yours. Train goes from the station. In theory.']] },
         { t: 'What do you think about the tree being moved?', once: true, say: [['Terrace resident', 'They moved it to fix the power. It did not fix the power.'], ['Terrace resident', 'I said that at the meeting. Nobody listens.']] },
         { t: 'Any news on the turkey?', if: function () { return s.metResident && !s.turkey; }, say: [['Terrace resident', "Still in Llanrwst. Probably having a nicer Christmas than me."]] },
+        { t: 'Could you help get a star on top of the tree?', if: function () { return !s.starOn && !s.climbAsked; }, next: 'climb' },
+        { t: 'That is quite a moustache.', once: true, say: [['Terrace resident', 'Thank you. It has its own comb. And its own drawer.'], ['Terrace resident', 'In winter it doubles as a scarf.']] },
         BYE('Nadolig Llawen!')
+      ] }, climb: { intro: [['Terrace resident', 'The tree? Easy! I will climb it myself.'], ['Terrace resident', 'I have ropes. Carabiners. Two winches. A pulley called Gwen.'], ['Terrace resident', 'Give me ten minutes and…'], ['', 'He stops. His moustache droops.'], ['Terrace resident', '…Ah. I have only just inventoried, safety-tested and catalogued the lot.'], ['Terrace resident', 'Every rope coiled, labelled and colour-coded. In a spreadsheet. With a backup spreadsheet.'], ['Terrace resident', 'If I use them now I will have to do it all again. Sorry, cariad. We will have to find another way.']], opts: [
+        { t: 'Another way… something that can fly, maybe?', do: function () { s.climbAsked = true; }, say: [['Terrace resident', 'Jason\u2019s hawk! She has been eyeing that tree all week.'], ['Terrace resident', 'Mind, she will want feeding first. She has standards.']] },
+        { t: 'Could you not just un-catalogue one rope?', do: function () { s.climbAsked = true; }, say: [['Terrace resident', 'One rope? And break the numbering?'], ['', 'He looks at you as if you have suggested setting fire to a library.']] }
       ] } };
-    }
-  };
+    },  };
   /* ---------- game state ---------- */
   var state;
   function freshState() {
@@ -2278,21 +2323,27 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
         setScene('pub');
       }));
       L.push(spot(254, 80, 64, 78, 'The Christmas tree', function () {
-        if (s.act === 1) { s.metUrien = true; say([['Urien', 'We moved the tree this year to sort the power out.'], ['Urien', "Didn't sort the power out. And we've no star. Siôn Corn will fly straight past us."], ['Urien', 'Come in and warm up. Will has opened his Christmas cider.']]); return; }
+        if (s.act === 1) { convo('urienSquare'); return; }
         if (!s.star || !s.power) say([['You', 'It needs ' + (!s.star && !s.power ? 'a star and some power.' : !s.star ? 'a star.' : 'power.')]]);
         else if (!s.starOn) say([['You', "Far too high to reach. Who's got wings?"]]);
       }, function (it) { if (it === 'star') say([['You', 'Far too high to reach. I need something with wings.']]); else nope(); }));
-      L.push(spot(116, 108, 16, 28, 'End terrace house', function () {
+      L.push(spot(s.act >= 5 ? 102 : 116, s.act >= 5 ? 122 : 108, 16, s.act >= 5 ? 32 : 28, s.act >= 5 ? 'Terrace resident' : 'End terrace house', function () {
         if (s.act < 5) { say([['Terrace resident', "Not now, love, I'm wrapping presents!"]]); return; }
         if (s.power) { say([['Terrace resident', 'Mind that lead on your way across!']]); return; }
         if (s.turkeyGiven) { say([['Terrace resident', 'Socket\u2019s all yours. Just need a lead long enough. Fifty metres, I reckon.']]); return; }
         convo('resident');
       }, function (it) {
         if (it === 'turkey') { take('turkey'); s.turkeyGiven = true; give('giblets'); say([['Terrace resident', 'My turkey! You star. The socket is yours.'], ['Terrace resident', 'Here, have the giblets. I never use them.'], ['Terrace resident', "Mind, my lead only reaches the gate. You'll want something fifty metres long to get across that junction."]]); return; }
+        if (it === 'star' || it === 'oldStar') { convo('resident', 'climb'); return; }
         if (it === 'reel' && !s.turkeyGiven) { say([['Terrace resident', "A lead? Lovely. But I'm not lending my socket to anyone who hasn't fetched my turkey."]]); return; }
         if (it === 'reel') { take('reel'); s.power = true; redraw(); sfx('powerup'); say([['', "You plug the school's reel into the socket and unroll it down the bank and right across the junction to the tree."], ['Terrace resident', 'If the council asks, I know nothing.']], checkFinale); }
         else nope();
       }));
+      L.push(spot(208, 122, 16, 32, 'Urien', function () { convo('urienSquare'); }));
+      L.push(spot(16, 116, 28, 22, 'Noticeboard', function () { say([['', 'RAS GASGEN · BARREL RACE. Boxing Day, up Maes-y-Llan to the square. Entries at Y Gwydyr.'], ['', 'Someone has written underneath: "Training every night at the bar."']]); }));
+      L.push(spot(120, 104, 16, 62, 'Bus stop', function () { say(s.turkey || s.act < 5 ? [['', 'A bus stop outside the pub. Buses are rare. Rail replacement buses, less so.']] : [['', 'A bus stop outside the pub.'], ['You', 'Why would a bus stop here? There\u2019s a station down the road.'], ['', 'Somewhere, a timetable chuckles.']]); }));
+      L.push(spot(94, 156, 14, 12, 'Grit bin', function () { say([['', 'The grit bin. Empty, naturally. It has been empty since the first snowflake.']]); }));
+      L.push(spot(78, 146, 14, 14, 'Practice barrel', function () { say([['', 'A barrel left out for race practice.'], ['Urien', 'Do not roll it into the road. We have lost three that way.']]); }));
       L.push(spot(245, 94, 15, 22, 'Pub sign', function () { say([['', 'The Gwydyr sign shows the castle, guarding the valley.']]); }));
       if (s.act >= 5) {
         L.push(spot(6, 140, 64, 34, "Medium Chris and Big Truck", function () { convo('chris'); }));
