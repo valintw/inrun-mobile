@@ -767,8 +767,25 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     if (!closed) innCrowdFront(); else dog(214, 126, '#4a4038');
     if (closed) { rrect(g, 60, 6, 48, 10, 1, '#e8dcc0', 0.4); g.fillStyle = INK; g.font = '700 5px Georgia, serif'; g.textAlign = 'center'; g.fillText('CLOSED', 84, 13); }
   }
+  function drawInnLife(t) {
+    var s = state, R = reduce ? 0 : 1;
+    if (!s.innClosed) {
+      var cyc = R ? (t % 4000) / 4000 : 0, slam = cyc > 0.82;
+      var x = 70, y = 112;
+      g.save(); g.beginPath(); g.rect(0, 0, W, 104); g.clip();
+      person(x, y, { coat: '#5a4a3a', apron: '#e8e2d6', hair: '#2a2420', scarf: '#b03a2e', armUp: !slam, glove: '#f1cfb0' });
+      if (!slam) { var rub = R ? Math.sin(t * 0.012) * 1.4 : 0, hx = x + 4.8 * CS, hy = y - 22.5 * CS; rrect(g, hx - 2, hy - 1, 5, 6, 1, '#a8a8b0', 0.35); rect(g, hx + 3, hy + 1, 1.6, 3, '#a8a8b0'); rrect(g, hx - 3 + rub, hy + 3, 6, 3, 1, '#f2f2ea', 0.25); }
+      g.restore();
+      if (slam) { rrect(g, 80, 99, 5, 6, 1, '#c9a24a', 0.3); ellipse(g, 82.5, 98.8, 3, 1, '#ffffff', 0.2); if (cyc < 0.86) { g.globalAlpha = 0.6; circle(g, 79, 97, 0.8, '#f4ecd0'); circle(g, 86, 96.4, 0.7, '#f4ecd0'); g.globalAlpha = 1; } }
+      var fb = R ? Math.sin(t * 0.03) * 3 : 0; g.strokeStyle = '#e8dcc0'; g.lineWidth = 0.6; g.beginPath(); g.moveTo(283 + fb, 131 + fb * 0.4); g.lineTo(299 + fb, 123 + fb * 0.4); g.stroke();
+      if (R) for (var n = 0; n < 3; n++) { var ph = (t * 0.0005 + n / 3) % 1; g.globalAlpha = 1 - ph; g.fillStyle = '#e8dcc0'; g.font = '700 5px Georgia, serif'; g.textAlign = 'center'; g.fillText(n % 2 ? '♫' : '♪', 294 + Math.sin(ph * 6) * 4, 108 - ph * 24); } g.globalAlpha = 1;
+      if (R && Math.floor(t / 2600) % 2 === 0 && (t % 2600) < 300) { rrect(g, 240, 136, 4, 2.6, 0.4, '#f2f2ea', 0.25); g.fillStyle = '#e8dcc0'; g.font = '700 4px Grandstander, sans-serif'; g.textAlign = 'center'; g.fillText('SLAP!', 242, 130); }
+    }
+    if (R) { var fl = 0.25 + Math.sin(t * 0.02) * 0.08 + Math.random() * 0.05; glow(g, 227, 110, 26, '255,150,60', s.innClosed ? fl * 0.3 : fl); }
+  }
   function innkeeper(closed) {
     var x = 70, y = 112;
+    if (!closed) return;
     person(x, y, { coat: '#5a4a3a', apron: '#e8e2d6', hair: '#2a2420', scarf: '#b03a2e', armUp: !closed, glove: '#f1cfb0' });
     if (!closed) { var hx = x + 4.8 * CS, hy = y - 22.5 * CS; rrect(g, hx - 2, hy - 1, 5, 6, 1, '#a8a8b0', 0.35); rect(g, hx + 3, hy + 1, 1.6, 3, '#a8a8b0'); rrect(g, hx - 3, hy + 3, 6, 3, 1, '#f2f2ea', 0.25); }
     else { g.beginPath(); g.arc(x, y - 18 * CS, 1.4 * CS, 0.2, Math.PI - 0.2, true); g.lineWidth = 0.5; g.strokeStyle = INK; g.stroke(); }
@@ -2001,6 +2018,9 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
         { t: 'Why is it called the Old Fish?', once: true, say: [['Innkeeper', 'My grandad caught a pike in the Lledr. Biggest anyone ever saw.'], ['Innkeeper', 'Then a clockmaker from Birmingham who owed me six months of ale put gears in it.'], ['Innkeeper', 'Now it bites people. For money. Progress!']] },
         { t: 'You look like someone I know.', once: true, say: [['Innkeeper', 'Handsome devil, is he?'], ['You', "He'll have his inn closed down one day. On television."], ['Innkeeper', 'On tele-what? Never! The Old Fish is forever.']] },
         { t: 'Ever thought of doing something else?', once: true, say: [['Innkeeper', 'The stage. I would be a natural.'], ['Innkeeper', "Mark my words, one day there'll be a play about me, and I'll be in it."], ['You', '…You have no idea how right you are.']] },
+        { t: 'Why do you keep slamming tankards down?', once: true, say: [['Innkeeper', 'Atmosphere.'], ['Innkeeper', 'Also it gets the froth to the top. Also I like the noise.']] },
+        { t: 'Who taught your fiddler?', once: true, say: [['Innkeeper', 'Nobody. That is the problem.'], ['Innkeeper', 'But the navvies dance, and dancing men are thirsty men.']] },
+        { t: 'Do you ever polish anything except that tankard?', once: true, say: [['Innkeeper', 'This is the good tankard. Mr Jones will drink from it when he finally visits.'], ['You', 'Oh, he will visit.']] },
         { t: "What's to eat?", once: true, say: [['Innkeeper', 'Bread. Cheese. Ale.'], ['Innkeeper', 'Or, for the discerning gentleman, cheese on bread with ale.']] },
         { t: 'Your customers should be at work.', once: true, say: [['Innkeeper', "Work? It's nearly Christmas."], ['Innkeeper', "Well. It's December."]] },
         { t: 'Do you know Gethin Jones?', once: true, say: [['Innkeeper', 'The boss with the hat? Never set foot in here.'], ['Innkeeper', 'I hear he writes poetry. Terrible business.']] },
@@ -3102,7 +3122,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
       }
     }
     if (sc === 'innOutside' && cut) drawCut(performance.now());
-    if (sc === 'inn') pikeClockwork(t);
+    if (sc === 'inn') { pikeClockwork(t); var svi = g; g = ctx; drawInnLife(t); g = svi; }
     if (sc === 'station') { var svs = g; g = ctx; drawJons(t); g = svs; }
     if (sc === 'churchIn') { var svc = g; g = ctx; updateVicar(performance.now()); drawChurchLife(t); g = svc; }
     if (sc === 'kitchen') { var svk = g; g = ctx; updateAliK(performance.now()); drawAliK(t); g = svk; }
