@@ -819,7 +819,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     mountain(100, 52, 0.018, 1, '#39417a', '#262d5a', 74, 1);
     mountain(128, 34, 0.031, 4, '#2a3266', '#1b2148', 104, 3);
     ground('none');
-    church(); farm();
+    church(); farm(); ruinedPub();
     stoneWall(250, 140, 50, 8, '#4a4752', 17);
     rect(g, 262, 139, 14, 9, '#7a6a5a', 0.4);
     for (var i = 0; i < 4; i++) rect(g, 263 + i * 3.6, 139, 1, 9, '#5a4a3a');
@@ -1261,6 +1261,32 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     rect(g, x - 1.4 * CS, y - 17.2 * CS, 2.8 * CS, 1.2 * CS, '#ffffff');
     if (era === 'none') { rect(g, x + 5 * CS, y - 19 * CS, 1.2 * CS, 5 * CS, '#f4ecd8'); glow(g, x + 5.6 * CS, y - 20 * CS, 7, '255,200,110', 0.6); }
   }
+  function ruinedPub() {
+    var x0 = 164, base = 140, w = 78, h = 34, top = base - h, st = rng(201);
+    ellipse(g, x0 + w / 2, base + 1, w / 2 + 6, 2.4, 'rgba(40,50,90,0.2)');
+    poly(g, [[x0, base], [x0, top], [x0 + 6, top - 12], [x0 + 12, top], [x0 + w - 12, top], [x0 + w - 6, top - 12], [x0 + w, top], [x0 + w, base]]); fs(g, '#bdbab0', 0.5);
+    g.save(); g.clip();
+    for (var i = 0; i < 70; i++) { g.globalAlpha = 0.45; rrect(g, x0 + st() * w, top - 10 + st() * (h + 10), 6, 3, 1, st() < 0.5 ? '#8f8b80' : '#d4d0c4'); }
+    g.globalAlpha = 0.35; for (var k = 0; k < 6; k++) rect(g, x0 + 4 + k * 13, top, 2, h, '#6e6a60'); g.globalAlpha = 1;
+    g.restore();
+    poly(g, [[x0 + 30, top], [x0 + 40, top + 6], [x0 + 50, top]]); fs(g, '#d7e0f4');
+    g.strokeStyle = '#3a2a1e'; g.lineWidth = 1.4;
+    g.beginPath(); g.moveTo(x0 + 6, top - 11); g.lineTo(x0 + 22, top - 2); g.moveTo(x0 + w - 6, top - 11); g.lineTo(x0 + w - 18, top - 4); g.moveTo(x0 + 6, top - 11); g.lineTo(x0 + 26, top - 8); g.stroke();
+    rect(g, x0 + 8, top - 18, 6, 8, '#9a968c', 0.4); rect(g, x0 + w - 14, top - 16, 6, 6, '#9a968c', 0.4);
+    [[x0 + 10, top + 8], [x0 + 56, top + 8], [x0 + 10, top + 21], [x0 + 56, top + 21]].forEach(function (wpos, n) {
+      rect(g, wpos[0], wpos[1], 11, 9, '#1a1d2e', 0.4);
+      g.strokeStyle = '#6a5a4a'; g.lineWidth = 0.6; g.beginPath(); g.moveTo(wpos[0], wpos[1] + (n % 2 ? 2 : 7)); g.lineTo(wpos[0] + 11, wpos[1] + (n % 2 ? 7 : 3)); g.stroke();
+    });
+    rect(g, x0 + 33, top + 14, 13, base - top - 14, '#141622', 0.45);
+    g.save(); g.translate(x0 + 46, top + 14); g.rotate(0.35); rect(g, 0, 0, 3, base - top - 16, '#5a4030', 0.35); g.restore();
+    g.strokeStyle = '#2a2a30'; g.lineWidth = 0.5; g.beginPath(); g.moveTo(x0 + w + 2, top + 2); g.lineTo(x0 + w + 12, top + 2); g.moveTo(x0 + w + 11, top + 2); g.lineTo(x0 + w + 11, top + 6); g.stroke();
+    g.save(); g.translate(x0 + w + 8, top + 6); g.rotate(0.45); rrect(g, -2, 0, 14, 9, 1, '#5a5048', 0.35); g.fillStyle = '#a8a090'; g.font = '700 2.4px Georgia, serif'; g.textAlign = 'center'; g.fillText('GWYDYR', 5, 4); g.fillText('A  MS', 5, 7); g.restore();
+    for (var v = 0; v < 60; v++) { var vx = x0 + (st() < 0.5 ? st() * 22 : w - st() * 26), vy = base - Math.pow(st(), 0.8) * (h + 6); circle(g, vx, vy, 1 + st() * 1.6, st() < 0.5 ? '#2c5638' : '#3b6c46'); }
+    g.strokeStyle = '#4a3a2a'; g.lineWidth = 1; g.beginPath(); g.moveTo(x0 + 40, top + 4); g.quadraticCurveTo(x0 + 42, top - 10, x0 + 38, top - 20); g.stroke();
+    ellipse(g, x0 + 38, top - 22, 7, 5, '#2c5638', 0.3); ellipse(g, x0 + 38, top - 25, 5, 1.2, '#f2f5ff');
+    g.fillStyle = '#f2f5ff'; g.fillRect(x0 + 12, top - 0.8, w - 24, 1.6);
+    for (var gr = 0; gr < 18; gr++) { var gx = x0 - 6 + st() * (w + 12); g.strokeStyle = '#7a8a6a'; g.lineWidth = 0.5; g.beginPath(); g.moveTo(gx, base + 1); g.lineTo(gx - 1, base - 4); g.moveTo(gx, base + 1); g.lineTo(gx + 1.2, base - 5); g.stroke(); }
+  }
   /* ---------- Gethin's cutscene ---------- */
   function innOutside() {
     sky();
@@ -1628,9 +1654,9 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     farmer: function () {
       var s = state;
       return { start: { intro: [['Farmer', "You're not from round here. Odd hat."]], opts: [
-        { t: "Where's the village?", say: [['Farmer', "Village? There's the church, my farm, and a lot of sheep."], ['Farmer', "That's your lot."]] },
-        { t: "Where's the pub?", say: [['Farmer', "Nearest is the Old Fish Inn, miles down the valley."], ['Farmer', "Full of navvies who never finished the bridge."]] },
-        { t: 'What bridge?', say: [['Farmer', "Gethin Jones's viaduct. His men drank instead of building, and the railway stopped dead."], ['You', 'So no railway, no village… no Y Gwydyr.'], ['Farmer', "Don't know what a Y Gwydyr is, but it sounds expensive."], ['You', 'The programme on the pub TV! Gethin was meant to close that inn…']] },
+        { t: "Where's the village?", say: [['Farmer', "Village? There's the church, my farm, a ruined pub and a lot of sheep."], ['Farmer', "That's your lot."]] },
+        { t: "What happened to the Gwydyr Arms?", say: [['Farmer', 'Built for the railway, that was. Fella was so sure the line was coming.'], ['Farmer', 'Railway never came. Customers never came. Roof came down in the end.'], ['Farmer', "Nearest drink now is the Old Fish Inn, miles down the valley. Full of navvies who never finished the bridge."]] },
+        { t: 'What bridge?', say: [['Farmer', "Gethin Jones's viaduct. His men drank instead of building, and the railway stopped dead."], ['You', 'So no railway, no village… no Y Gwydyr.'], ['Farmer', "Y Gwydyr? That old ruin? Sounds expensive, whatever it is."], ['You', 'The programme on the pub TV! Gethin was meant to close that inn…']] },
         { t: "That's a fine-looking sheep.", once: true, say: [['Farmer', "She's a nosy one. Stares at everybody."], ['Farmer', 'Mind, where she goes, the others follow.']] },
         { t: 'Can I help with anything?', if: function () { return !s.sheepPenned; }, say: [['Farmer', 'Get my sheep in the pen and there is a jar of my cider in it for you.']] },
         BYE('Hwyl fawr.')
@@ -2013,7 +2039,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     if (id === 'pint') {
       say([['Will', 'Iechyd da!'], ['', 'One pint becomes three. The room starts to sway…']], function () {
         card('The village that never was', 'Christmas Eve. Somewhere very familiar.', function () { state.act = 2; setScene('meadow'); }, function () {
-          say([['', 'You wake on a barrel in a snowy meadow, glass in hand. A sheep is staring at you.'], ['You', "Where's the pub? Where's… everything?"], ['', 'Just fields, a few cottages, Moel Siabod… and the old church, exactly where it should be.']]);
+          say([['', 'You wake on a barrel in a snowy meadow, glass in hand. A sheep is staring at you.'], ['', 'Behind you is the Gwydyr Arms. Or what is left of it: no roof, no windows, a tree growing out of the bar.'], ['You', "Where's the square? The terrace? Where's… everything?"], ['', 'Just fields, the ruined pub, a few cottages, Moel Siabod… and the old church, exactly where it should be.']]);
         });
       });
     } else if (id === 'jar') {
@@ -2129,7 +2155,8 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
         convo('farmer');
       }));
       L.push(spot(98, 104, 46, 36, "St Gwyddelan's church", function () { setScene('church'); }));
-      L.push(spot(192, 122, 16, 24, 'Barrel', function () { say([['', "The barrel you woke up on. Right where the pub should be."]]); }));
+      L.push(spot(192, 122, 16, 24, 'Barrel', function () { say([['', "The barrel you woke up on, in front of what should be the busiest pub in the valley."]]); }));
+      L.push(spot(160, 84, 96, 56, 'Ruined Gwydyr Arms', function () { say([['', 'The Gwydyr Arms: the same walls, the same gables… roofless, ivy-covered, and full of snow.'], ['', 'A sapling grows out of where the bar used to be. The sign hangs by one hook. GWYDYR A MS.'], ['You', 'No railway, no customers. It never stood a chance.']]); }));
       L.push(spot(250, 134, 50, 16, 'Sheep pen', function () { say([['', s.sheepPenned ? 'All penned.' : 'An empty pen. The sheep have other ideas.']]); }));
       sheepList.forEach(function (sh, i) {
         if (sh.penned) return;
@@ -2284,11 +2311,11 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     }
     else if (s.scene === 'villagemap') {
       var e = mapEra();
-      L.push(pinSpot(66, 36, e === '1870' ? 'The square, 1870s' : 'The square & Y Gwydyr', function () {
-        if (e === 'none') { say([['', 'Nothing there. Not even the pub.']]); return; }
+      L.push(pinSpot(66, 36, e === '1870' ? 'The square, 1870s' : e === 'none' ? 'The ruined pub' : 'The square & Y Gwydyr', function () {
+        if (e === 'none') { setScene('meadow'); say([['', 'The square was never built. Just the meadow, and the ruined Gwydyr Arms.']]); return; }
         if (s.act === 4) return;
         setScene(e === '1870' ? 'square1870' : 'square');
-      }, e === 'none'));
+      }));
       L.push(pinSpot(138, 82, "St Gwyddelan's church", function () { if (s.act === 1) { say([['You', "Later. There's a pint waiting."]]); return; } setScene('church'); }, s.act === 1));
       L.push(pinSpot(200, 66, 'The meadow', function () { if (s.act === 2) setScene('meadow'); else say([['', s.act === 3 ? 'Haymaking is over for the year.' : 'Sheep. Lots of sheep. One of them looks at you knowingly.']]); }));
       L.push(pinSpot(229, 140, 'The school', function () { if (e !== 'today') { say([['', 'Not built yet. Not for about seventy years.']]); return; } if (s.act === 1) { say([['You', "Locked for the holidays. And there's a pint waiting."]]); return; } setScene('school'); }, e !== 'today' || s.act === 1));
