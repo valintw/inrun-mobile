@@ -85,6 +85,21 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
 .intertitle.caption { place-items: end center; background: none; padding: 0 6% 3%; }
 .intertitle.caption .it-card { padding: 8px 16px; max-width: 520px; }
 .intertitle.caption .it-line { font-size: clamp(14px, 2.6vw, 20px); }
+.jaw .gear { transform-box: fill-box; transform-origin: center; animation: spin 5s linear infinite; }
+.jaw .gear.rev { animation-direction: reverse; animation-duration: 3.4s; }
+.jaw .piston { animation: pump 0.7s ease-in-out infinite alternate; }
+.jaw .piston.late { animation-delay: -0.35s; }
+.jaw .steam { animation: steam 1.6s ease-out infinite; }
+.jaw .needle { transform-origin: 296px 88px; animation: needle 1.2s ease-in-out infinite alternate; }
+.jaw .lever { transform-origin: 30px 117px; animation: lever 1.4s ease-in-out infinite alternate; }
+.jaw.tense .gear { animation-duration: 1s; }
+.jaw.tense .piston { animation-duration: 0.2s; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes pump { from { transform: translateY(0); } to { transform: translateY(8px); } }
+@keyframes steam { from { opacity: 0.8; transform: translateY(0); } to { opacity: 0; transform: translateY(-18px); } }
+@keyframes needle { from { transform: rotate(-30deg); } to { transform: rotate(60deg); } }
+@keyframes lever { from { transform: rotate(-6deg); } to { transform: rotate(10deg); } }
+@media (prefers-reduced-motion: reduce) { .jaw .gear, .jaw .piston, .jaw .steam, .jaw .needle, .jaw .lever { animation: none; } }
 @media (prefers-reduced-motion: reduce) { .veil, canvas, .jaw .upper { transition: none; } .jaw.tense .upper { animation: none; } }
 </style>
 
@@ -734,7 +749,6 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     poly(g, [[246, 35], [253, 39], [246, 43]]); fs(g, '#8a7a5a', 0.4);
     for (var t = 0; t < 7; t++) poly(g, [[240 + t * 1.6, 41], [241.6 + t * 1.6, 41], [240.8 + t * 1.6, 39.3]]), fs(g, '#fff');
     circle(g, 241, 36, 1.4, '#fff', 0.3); circle(g, 241, 36, 0.6, INK);
-    [[216, 34, 3.4], [226, 44, 2.6], [232, 33, 2.2]].forEach(function (gr) { circle(g, gr[0], gr[1], gr[2], '#c9a24a', 0.35); circle(g, gr[0], gr[1], gr[2] * 0.4, '#8a6a2a'); });
     rect(g, 14, 44, 30, 22, '#2a2a2e', 0.5); rect(g, 15.5, 45.5, 27, 19, '#3a3a40');
     if (!state.slate) { g.strokeStyle = '#e8e8e0'; g.lineWidth = 0.5; for (var r = 0; r < 4; r++) for (var m = 0; m < 5; m++) { g.beginPath(); g.moveTo(18 + m * 4.5, 48 + r * 4); g.lineTo(18 + m * 4.5, 51 + r * 4); g.stroke(); } }
     else { g.fillStyle = 'rgba(0,0,0,0.3)'; g.fillRect(14, 44, 30, 22); }
@@ -1133,23 +1147,36 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     person(124, 150, { coat: '#4a4a40', hat: 'cap', hatCol: '#2a2a28', s: 1 });
     ellipse(g, 124, 128, 4, 3.2, '#e8d6c0', 0.35);
   }
-  var ali = { x: 250, dir: 1, pause: 0, carry: 0, last: 0 };
+  var SLOTS = [200, 218, 236, 254, 272, 290];
+  var furn = [{ k: 'stool', s: 0 }, { k: 'table', s: 2 }, { k: 'stool', s: 3 }, { k: 'chair', s: 5 }];
+  var ali = { x: 250, mode: 'pause', pause: 1200, item: -1, dest: -1, carry: null, last: 0, dir: 1 };
+  var FY = 166;
+  function drawFurniture(k, x, y) {
+    if (k === 'stool') { ellipse(g, x, y - 12, 4.4, 1.4, '#2f6a4f', 0.35); rect(g, x - 0.6, y - 12, 1.2, 12, '#7a7f90'); rect(g, x - 3, y - 0.8, 6, 0.8, '#7a7f90'); }
+    else if (k === 'table') { ellipse(g, x, y - 10, 8, 2.2, '#5a3820', 0.4); rect(g, x - 0.8, y - 10, 1.6, 10, '#3a2414'); rect(g, x - 4, y - 0.8, 8, 0.8, '#3a2414'); }
+    else { rect(g, x - 3, y - 7, 6, 1.4, '#6b4630', 0.3); rect(g, x + 2, y - 15, 1.2, 15, '#6b4630'); rect(g, x - 3, y - 7, 1, 7, '#6b4630'); rect(g, x + 2, y - 15, 1.2, 15, '#6b4630'); rect(g, x - 1, y - 15, 3.6, 1.2, '#6b4630'); }
+  }
+  function freeSlot() { var used = furn.map(function (f) { return f.s; }).concat(ali.dest >= 0 ? [ali.dest] : []); var free = SLOTS.map(function (_, i) { return i; }).filter(function (i) { return used.indexOf(i) < 0; }); return free[Math.floor(Math.random() * free.length)]; }
   function updateAli(now) {
     var dt = Math.min(50, now - (ali.last || now)); ali.last = now;
     if (reduce) return;
-    if (ali.pause > 0) { ali.pause -= dt; if (ali.pause <= 0) ali.carry = (ali.carry + 1) % 3; return; }
-    ali.x += ali.dir * dt * 0.03;
-    if (ali.x > 296) { ali.x = 296; ali.dir = -1; ali.pause = 900; }
-    if (ali.x < 206) { ali.x = 206; ali.dir = 1; ali.pause = 900; }
+    if (ali.mode === 'chat') return;
+    if (ali.mode === 'pause') { ali.pause -= dt; if (ali.pause <= 0) { var cand = furn.map(function (_, i) { return i; }).filter(function (i) { return !furn[i].held; }); ali.item = cand[Math.floor(Math.random() * cand.length)]; ali.mode = 'fetch'; } return; }
+    var tx = ali.mode === 'fetch' ? SLOTS[furn[ali.item].s] : SLOTS[ali.dest];
+    var d = tx - ali.x; ali.dir = d >= 0 ? 1 : -1;
+    var step = dt * 0.032;
+    if (Math.abs(d) > step) { ali.x += ali.dir * step; return; }
+    ali.x = tx;
+    if (ali.mode === 'fetch') { furn[ali.item].held = true; ali.carry = furn[ali.item].k; ali.dest = freeSlot(); ali.mode = 'carry'; ali.pause = 0; }
+    else { furn[ali.item].s = ali.dest; furn[ali.item].held = false; ali.carry = null; ali.dest = -1; ali.mode = 'pause'; ali.pause = 1500 + Math.random() * 1500; }
   }
   function drawAli() {
-    var x = ali.x, y = 161, bob = ali.pause > 0 ? 0 : Math.abs(Math.sin(ali.x / 3)) * 0.8;
-    person(x, y - bob, { coat: '#7a5a9a', hair: '#5a3a2a', apron: '#f2e6d0' });
-    var cx = x + ali.dir * 6, cy = y - 16 - bob;
-    if (ali.carry === 0) { rect(g, cx - 3, cy - 4, 6, 1.2, '#6b4630', 0.3); rect(g, cx - 3, cy - 10, 1, 10, '#6b4630'); rect(g, cx + 2, cy - 4, 1, 6, '#6b4630'); rect(g, cx - 3, cy - 4, 1, 6, '#6b4630'); }
-    else if (ali.carry === 1) { ellipse(g, cx, cy - 4, 6, 1.6, '#5a3820', 0.35); rect(g, cx - 0.6, cy - 4, 1.2, 7, '#3a2414'); }
-    else { rrect(g, cx - 4, cy - 8, 8, 9, 1, '#2f6a4f', 0.35); circle(g, cx, cy - 3.5, 1.5, '#e2b65a'); }
+    furn.forEach(function (f) { if (!f.held) drawFurniture(f.k, SLOTS[f.s], FY); });
+    var x = ali.x, y = 161, walking = ali.mode === 'fetch' || ali.mode === 'carry', bob = walking ? Math.abs(Math.sin(ali.x / 3)) * 0.8 : 0;
+    person(x, y - bob, { coat: '#7a5a9a', hair: '#5a3a2a', apron: '#f2e6d0', armUp: !!ali.carry, glove: '#f1cfb0' });
+    if (ali.carry) { g.save(); g.translate(x + ali.dir * 3, y - 17 * CS - bob); drawFurniture(ali.carry, 0, 0); g.restore(); }
   }
+
   /* ---------- the school ---------- */
   function schoolOutside() {
     sky();
@@ -1922,8 +1949,9 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
       ] } };
     },
     ali: function () {
-      var lines = [['Ali', 'Just moving this table. Again.'], ['Ali', 'Just moving this chair. Again.'], ['Ali', 'Just moving this plant. It wanted to be by the fire.']];
-      return { start: { intro: [lines[ali.carry]], opts: [
+      var lines = { chair: ['Ali', 'Just moving this chair. Again.'], table: ['Ali', 'Just moving this table. Again.'], stool: ['Ali', 'Just moving this stool. It wanted to be nearer the fire.'] };
+      var line = ali.carry ? lines[ali.carry] : ['Ali', 'Hang on, I am deciding where that stool goes next.'];
+      return { start: { intro: [line], opts: [
         { t: 'Why do you keep moving the furniture?', say: [['Ali', 'It is not right yet.'], ['You', 'When will it be right?'], ['Ali', 'Never. That is the joy of it.']] },
         { t: "Don't you cook dinners at the school?", once: true, say: [['Ali', 'Thirty dinners before twelve, then I come here and rearrange the chairs.'], ['Ali', 'It relaxes me.']] },
         { t: 'Where should this chair go?', once: true, say: [['Ali', 'Exactly where it was.'], ['Ali', 'But a little bit to the left.']] },
@@ -2244,7 +2272,12 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
       }));
       L.push(spot(56, 50, 30, 50, 'Urien', function () { convo('urien'); }));
       L.push(spot(104, 84, 20, 22, 'Namthip', function () { convo('namthip'); }));
-      if (s.act < 5) L.push(spot(ali.x - 8, 134, 16, 28, 'Ali', function () { ali.pause = 4000; convo('ali'); }));
+      if (s.act < 5) {
+        L.push(spot(ali.x - 8, 134, 16, 28, 'Ali', function () { var prev = ali.mode; ali.mode = 'chat'; convo('ali'); setTimeout(function () { if (ali.mode === 'chat') ali.mode = prev === 'chat' ? 'pause' : prev; }, 6000); }));
+        furn.forEach(function (f) { if (f.held) return; var fx = SLOTS[f.s]; L.push(spot(fx - 6, FY - 16, 12, 16, f.k === 'stool' ? 'Free stool' : f.k === 'table' ? 'Spare table' : 'Empty chair', function () {
+          say([['', f.k === 'table' ? 'A little table, free for once.' : 'A free seat! You go to sit down.'], ['Ali', f.k === 'table' ? 'Ooh, not there. That table goes by the fire.' : 'Sorry, cariad, I need that one. It\u2019s going by the jukebox.'], ['', 'It is not going by the jukebox. It is going wherever Ali feels like on the day.']]);
+        })); });
+      }
       L.push(spot(140, 124, 16, 30, 'Pete', function () { convo('pete'); }));
       L.push(spot(216, 126, 15, 26, 'Edwin', function () { convo('edwin'); }));
       L.push(spot(236, 126, 16, 26, 'Liz', function () { convo('liz'); }));
@@ -2569,6 +2602,61 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     });
   }
 
+  /* ---------- steampunk pike clockwork ---------- */
+  function gearShape(c, x, y, r, n, rot, fill) {
+    c.beginPath();
+    for (var i = 0; i < n * 2; i++) {
+      var a0 = rot + i * Math.PI / n, a1 = rot + (i + 1) * Math.PI / n, rr = i % 2 ? r * 0.78 : r;
+      c.lineTo(x + Math.cos(a0 + 0.08) * rr, y + Math.sin(a0 + 0.08) * rr); c.lineTo(x + Math.cos(a1 - 0.08) * rr, y + Math.sin(a1 - 0.08) * rr);
+    }
+    c.closePath(); c.fillStyle = fill; c.fill(); c.lineWidth = 0.35; c.strokeStyle = INK; c.stroke();
+    circle(c, x, y, r * 0.42, '#7a5a2a', 0.25);
+    for (var sp = 0; sp < 4; sp++) { var sa = rot + sp * Math.PI / 2; c.beginPath(); c.moveTo(x + Math.cos(sa) * r * 0.42, y + Math.sin(sa) * r * 0.42); c.lineTo(x + Math.cos(sa) * r * 0.7, y + Math.sin(sa) * r * 0.7); c.lineWidth = 0.6; c.strokeStyle = '#8a6a2a'; c.stroke(); }
+    circle(c, x, y, r * 0.18, '#3a2a14');
+  }
+  function pikeClockwork(t) {
+    var spin = reduce ? 0 : t * 0.0012, c = ctx;
+    rrect(c, 210, 30.5, 26, 4, 1, '#b07a3a', 0.3);
+    for (var rv = 0; rv < 6; rv++) circle(c, 212 + rv * 4.4, 32.5, 0.45, '#e8c878');
+    gearShape(c, 216, 39, 4.2, 9, spin, '#d8b04a');
+    gearShape(c, 223.4, 41.2, 3, 7, -spin * 1.4 + 0.2, '#c99a3a');
+    gearShape(c, 230, 37.5, 2.6, 6, spin * 1.6, '#d8b04a');
+    var pb = reduce ? 0 : Math.sin(t * 0.006) * 1.2;
+    rect(c, 235, 30.4 + pb, 1, 4, '#c9ccd8'); rrect(c, 234, 33.6, 3, 4, 0.6, '#8a8f9e', 0.25);
+    rect(c, 238.5, 30.4 - pb, 1, 4, '#c9ccd8'); rrect(c, 237.5, 33.6, 3, 4, 0.6, '#8a8f9e', 0.25);
+    c.strokeStyle = '#b06a3a'; c.lineWidth = 0.9; c.beginPath(); c.moveTo(208, 44); c.quadraticCurveTo(212, 48, 220, 46.6); c.lineTo(234, 46.6); c.stroke();
+    var lv = reduce ? 0 : Math.sin(t * 0.004) * 0.25;
+    c.save(); c.translate(244, 40.5); c.rotate(-0.5 + lv); rect(c, 0, -0.5, 7, 1, '#c9a24a', 0.2); circle(c, 7, 0, 0.9, '#a8382a', 0.2); c.restore(); circle(c, 244, 40.5, 0.9, '#7a5a2a', 0.2);
+    circle(c, 206.5, 36, 2.4, '#f4ecd8', 0.35); c.beginPath(); c.moveTo(206.5, 36); c.lineTo(206.5 + Math.cos(-1 + lv * 3) * 1.8, 36 + Math.sin(-1 + lv * 3) * 1.8); c.lineWidth = 0.35; c.strokeStyle = '#a8382a'; c.stroke();
+    if (!reduce && Math.random() < 0.05) puffs.push({ x: 236.5, y: 29, a: 0.35, r: 0.8, vx: 0.02 });
+  }
+  function svgGear(cx, cy, r, n, cls) {
+    var d = '';
+    for (var i = 0; i < n * 2; i++) { var a0 = i * Math.PI / n, a1 = (i + 1) * Math.PI / n, rr = i % 2 ? r * 0.78 : r; d += (i ? 'L' : 'M') + (cx + Math.cos(a0 + 0.08) * rr).toFixed(1) + ' ' + (cy + Math.sin(a0 + 0.08) * rr).toFixed(1) + 'L' + (cx + Math.cos(a1 - 0.08) * rr).toFixed(1) + ' ' + (cy + Math.sin(a1 - 0.08) * rr).toFixed(1); }
+    return '<g class="' + cls + '"><path d="' + d + 'Z" fill="#d8b04a" stroke="#1b1832" stroke-width="2"/><circle cx="' + cx + '" cy="' + cy + '" r="' + (r * 0.42).toFixed(1) + '" fill="#7a5a2a" stroke="#1b1832" stroke-width="1.5"/>' +
+      [0, 1, 2, 3].map(function (k) { var a = k * Math.PI / 2; return '<line x1="' + (cx + Math.cos(a) * r * 0.42).toFixed(1) + '" y1="' + (cy + Math.sin(a) * r * 0.42).toFixed(1) + '" x2="' + (cx + Math.cos(a) * r * 0.72).toFixed(1) + '" y2="' + (cy + Math.sin(a) * r * 0.72).toFixed(1) + '" stroke="#8a6a2a" stroke-width="2"/>'; }).join('') +
+      '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r * 0.16).toFixed(1) + '" fill="#2a1a0a"/></g>';
+  }
+  function pikeSvgUpper() {
+    var rivets = ''; for (var k = 0; k < 9; k++) rivets += '<circle cx="' + (150 + k * 18) + '" cy="' + (49 + k * 2.4).toFixed(1) + '" r="2" fill="#f0d488" stroke="#1b1832" stroke-width="0.8"/>';
+    return '<path d="M22 112 Q30 36 140 38 L332 70 Q356 80 346 112 Z" fill="#8d7d5c" stroke="#1b1832" stroke-width="3"/>' +
+      '<path d="M138 40 L320 72 L318 84 L136 54 Z" fill="#b07a3a" stroke="#1b1832" stroke-width="2"/>' + rivets +
+      '<path d="M60 98 Q120 92 180 98 Q240 104 300 100" fill="none" stroke="#b06a3a" stroke-width="5" stroke-linecap="round"/><path d="M60 98 Q120 92 180 98 Q240 104 300 100" fill="none" stroke="#e0a070" stroke-width="1.5" stroke-linecap="round"/>' +
+      '<circle cx="104" cy="56" r="13" fill="#fff" stroke="#1b1832" stroke-width="3"/><circle cx="108" cy="56" r="6" fill="#1b1832"/><circle cx="104" cy="56" r="16" fill="none" stroke="#c9a24a" stroke-width="3"/>' +
+      svgGear(160, 76, 16, 10, 'gear') + svgGear(190, 84, 11, 8, 'gear rev') + svgGear(214, 74, 9, 7, 'gear') +
+      '<g class="piston"><rect x="244" y="54" width="5" height="22" fill="#c9ccd8" stroke="#1b1832" stroke-width="1.2"/></g><rect x="240" y="70" width="13" height="18" rx="2" fill="#8a8f9e" stroke="#1b1832" stroke-width="2"/>' +
+      '<g class="piston late"><rect x="266" y="58" width="5" height="22" fill="#c9ccd8" stroke="#1b1832" stroke-width="1.2"/></g><rect x="262" y="74" width="13" height="18" rx="2" fill="#8a8f9e" stroke="#1b1832" stroke-width="2"/>' +
+      '<circle cx="296" cy="88" r="9" fill="#f4ecd8" stroke="#1b1832" stroke-width="2"/><circle cx="296" cy="88" r="9" fill="none" stroke="#c9a24a" stroke-width="2"/><line class="needle" x1="296" y1="88" x2="301" y2="82" stroke="#a8382a" stroke-width="1.6" stroke-linecap="round"/>' +
+      '<g class="steam"><circle cx="246" cy="48" r="5" fill="#ffffff" opacity="0.7"/><circle cx="252" cy="40" r="4" fill="#ffffff" opacity="0.5"/></g>';
+  }
+  function pikeSvgLower() {
+    return '<path d="M22 122 Q24 178 120 180 L322 172 Q350 166 346 122 Z" fill="#8d7d5c" stroke="#1b1832" stroke-width="3"/>' +
+      '<path d="M40 150 Q140 168 320 156" fill="none" stroke="#cbb98a" stroke-width="10" stroke-linecap="round"/>' +
+      '<path d="M60 162 L300 158" stroke="#b07a3a" stroke-width="6" stroke-linecap="round"/>' +
+      [0, 1, 2, 3, 4, 5, 6, 7].map(function (k) { return '<circle cx="' + (70 + k * 32) + '" cy="' + (161.6 - k * 0.5).toFixed(1) + '" r="1.8" fill="#f0d488" stroke="#1b1832" stroke-width="0.7"/>'; }).join('') +
+      '<g class="lever"><line x1="30" y1="117" x2="8" y2="88" stroke="#c9a24a" stroke-width="4" stroke-linecap="round"/><circle cx="8" cy="88" r="5" fill="#a8382a" stroke="#1b1832" stroke-width="1.5"/></g><circle cx="30" cy="117" r="6" fill="#7a5a2a" stroke="#1b1832" stroke-width="2"/>' +
+      '<path d="M40 112 L40 122" stroke="#8a8f9e" stroke-width="3"/><path d="M36 112 Q40 106 44 112 Q40 118 36 112 Z" fill="none" stroke="#8a8f9e" stroke-width="1.6"/>';
+  }
   /* ---------- the pike comeback duel ---------- */
   var TAUNTS = [
     ["I've seen more fight in a pickled herring!", "Then you've been drinking with the herring again.", ['Herrings are very brave.', 'I prefer kippers.']],
@@ -2584,14 +2672,9 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     busy = true; itHide();
     var teeth = '';
     for (var i = 0; i < 10; i++) { var x = 66 + i * 25; teeth += '<polygon class="tooth" data-i="' + i + '" points="' + x + ',122 ' + (x + 18) + ',122 ' + (x + 9) + ',98"/>'; }
-    var svg = '<svg viewBox="0 -80 360 280" class="jaw" id="jaw" role="img" aria-label="Mechanical pike with teeth to press">' +
-      '<path d="M22 122 Q24 178 120 180 L322 172 Q350 166 346 122 Z" fill="#8d7d5c" stroke="#1b1832" stroke-width="3"/>' +
-      '<path d="M40 150 Q140 168 320 156" fill="none" stroke="#cbb98a" stroke-width="10" stroke-linecap="round"/>' +
+    var svg = '<svg viewBox="0 -80 360 280" class="jaw" id="jaw" role="img" aria-label="Mechanical pike with teeth to press">' + pikeSvgLower() +
       '<rect x="56" y="118" width="270" height="10" rx="5" fill="#d9707a"/>' + teeth +
-      '<g class="upper"><path d="M22 112 Q30 36 140 38 L332 70 Q356 80 346 112 Z" fill="#8d7d5c" stroke="#1b1832" stroke-width="3"/>' +
-      '<circle cx="104" cy="56" r="13" fill="#fff" stroke="#1b1832" stroke-width="3"/><circle cx="108" cy="56" r="6" fill="#1b1832"/>' +
-      '<circle cx="150" cy="72" r="12" fill="#c9a24a" stroke="#1b1832" stroke-width="2.5" stroke-dasharray="5 3"/><circle cx="150" cy="72" r="4" fill="#7a5a2a"/>' +
-      '<circle cx="182" cy="58" r="8" fill="#c9a24a" stroke="#1b1832" stroke-width="2" stroke-dasharray="4 2"/></g></svg>';
+      '<g class="upper">' + pikeSvgUpper() + '</g></svg>';
     var mg = $('mg');
     mg.innerHTML = '<h2>The Mechanical Pike: a battle of wits</h2><p id="mgMsg"></p><div class="choices" id="duelOpts"></div>' + svg + '<p id="mgNote" style="font-size:13px;color:var(--muted)">Win the exchange and he has to press a tooth. Lose it and you do.</p><div><button id="mgQuit">Give up</button></div>';
     $('overlay').hidden = false;
@@ -2782,6 +2865,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     setup(ctx);
     var saved = g; g = ctx;
     var sc = state.scene;
+    if (sc === 'inn') { puffs.forEach(function (p) { if (!reduce) { p.y -= 0.06; p.x += p.vx; p.a -= 0.004; p.r += 0.02; } }); puffs = puffs.filter(function (p) { return p.a > 0; }); puffs.forEach(function (p) { ctx.globalAlpha = p.a; circle(ctx, p.x, p.y, p.r, '#f4f4f8'); }); ctx.globalAlpha = 1; }
     if (sc === 'square' || sc === 'square1870' || sc === 'square1930') {
       if (!reduce && Math.random() < 0.04) { var old70 = sc === 'square1870', cx1 = old70 ? 152.5 : 160.5, cx2 = old70 ? 233.5 : 225.5, cy = old70 ? 33 : 31; puffs.push({ x: cx1, y: cy, a: 0.4, r: 1.2, vx: 0.03 + Math.random() * 0.06 }); puffs.push({ x: cx2, y: cy, a: 0.4, r: 1.2, vx: 0.03 + Math.random() * 0.06 }); if (sc === 'square1870') puffs.push({ x: 202, y: 128, a: 0.5, r: 1.6, vx: 0.05 }); }
       puffs.forEach(function (p) { if (!reduce) { p.y -= 0.09; p.x += p.vx; p.a -= 0.0022; p.r += 0.02; } });
@@ -2803,6 +2887,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
       }
     }
     if (sc === 'innOutside' && cut) drawCut(performance.now());
+    if (sc === 'inn') pikeClockwork(t);
     if (sc === 'pub' && state.act < 5) { updateAli(performance.now()); drawAli(); }
     if (sc === 'meadow' && !reduce && Math.random() < 0.03) { ctx.globalAlpha = 0.4; circle(ctx, 33, 108 - Math.random() * 6, 1.2 + Math.random(), '#cfd4e8'); ctx.globalAlpha = 1; }
     if (sc === 'meadow') sheepList.forEach(function (sh) { if (!reduce) { sh.x += (sh.tx - sh.x) * 0.04; sh.y += (sh.ty - sh.y) * 0.04; } else { sh.x = sh.tx; sh.y = sh.ty; } sheep(sh.x, sh.y); });
