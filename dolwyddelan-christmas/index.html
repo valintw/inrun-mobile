@@ -1393,14 +1393,34 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     if (era === 'today') { rect(g, 284, 100, 26, 22, oak, 0.5); rect(g, 284, 96, 26, 5, '#2a1e16', 0.4); for (var kk = 0; kk < 6; kk++) rect(g, 286 + kk * 4, 108, 3, 3, '#f4ecd8', 0.2); }
     if (dark) for (var sh = 0; sh < 3; sh++) sheep(214 + sh * 30, 100 + (sh % 2) * 4);
   }
-  function churchFolk() {
-    var era = churchEra(), x = 112, y = 150;
-    if (era === 'today') person(x, y, { coat: '#1f1f26', hair: '#8a8a90' });
+  function churchFolk() {}
+  var vic = { x: 112, dir: 1, mode: 'walk', pause: 0, last: 0 };
+  function updateVicar(now) {
+    var dt = Math.min(50, now - (vic.last || now)); vic.last = now;
+    if (reduce || vic.mode === 'chat') return;
+    if (vic.mode === 'pause') { vic.pause -= dt; if (vic.pause <= 0) vic.mode = 'walk'; return; }
+    vic.x += vic.dir * dt * 0.01;
+    if (vic.x >= 126) { vic.x = 126; vic.dir = -1; vic.mode = 'pause'; vic.pause = 1800; }
+    if (vic.x <= 100) { vic.x = 100; vic.dir = 1; vic.mode = 'pause'; vic.pause = 1800; }
+  }
+  function drawChurchLife(t) {
+    var era = churchEra(), x = vic.x, y = 150, sway = reduce ? 0 : Math.sin(t * 0.0025);
+    if (era === 'today') {
+      [[214, 118, '#7a3a5a', '#c8a878'], [234, 118, '#2f4a6a', '#4a3424'], [254, 118, '#4a6a3a', '#e8e8ea']].forEach(function (c, k) {
+        var sw = reduce ? 0 : Math.sin(t * 0.0025 + k) * 0.8;
+        person(c[0] + sw, c[1], { s: 0.85, coat: c[2], hair: c[3] }); rect(g, c[0] + sw - 3.4, c[1] - 22, 6.8, 4.4, '#f4ecd8', 0.3); rect(g, c[0] + sw - 0.2, c[1] - 22, 0.4, 4.4, '#a8a090');
+      });
+      if (!reduce) for (var n = 0; n < 3; n++) { var ph = (t * 0.0004 + n / 3) % 1; g.globalAlpha = 1 - ph; g.fillStyle = '#5a4a8a'; g.font = '700 5px Georgia, serif'; g.textAlign = 'center'; g.fillText(n % 2 ? '♫' : '♪', 220 + n * 18 + Math.sin(ph * 6) * 3, 92 - ph * 26); } g.globalAlpha = 1;
+    }
+    if (era === '1870') { var bx = 186 + (reduce ? 0 : Math.sin(t * 0.0008) * 10); person(bx, 166, { coat: '#2a2a33', hair: '#5a4a3a', s: 0.9 }); g.strokeStyle = '#8a6a3a'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(bx + 4, 146); g.lineTo(bx + 10 + sway * 3, 166); g.stroke(); ellipse(g, bx + 10 + sway * 3, 166, 3, 1, '#a88a4a'); }
+    if (era === 'today') person(x, y, { coat: '#1f1f26', hair: '#8a8a90', armUp: vic.mode === 'pause', glove: '#f1cfb0' });
     else if (era === '1870') person(x, y, { coat: '#14141a', hair: '#e8e8ea', beard: '#e8e8ea', hat: 'top', hatCol: '#14141a' });
     else person(x, y, { coat: '#2a2a33', hair: '#6a5040' });
     rect(g, x - 1.4 * CS, y - 17.2 * CS, 2.8 * CS, 1.2 * CS, '#ffffff');
+    if (era === 'today' && vic.mode === 'pause') { rect(g, x + 5.6 * CS, y - 30 * CS, 0.4 * CS, 8 * CS, '#c9a24a'); glow(g, x + 5.8 * CS, y - 30.4 * CS, 5, '255,210,120', 0.8); }
     if (era === 'none') { rect(g, x + 5 * CS, y - 19 * CS, 1.2 * CS, 5 * CS, '#f4ecd8'); glow(g, x + 5.6 * CS, y - 20 * CS, 7, '255,200,110', 0.6); }
   }
+
   function ruinedPub() {
     var x0 = 164, base = 140, w = 78, h = 34, top = base - h, st = rng(201);
     ellipse(g, x0 + w / 2, base + 1, w / 2 + 6, 2.4, 'rgba(40,50,90,0.2)');
@@ -2092,6 +2112,8 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
         { t: "What's the Plygain?", say: [['Vicar', 'Carols, sung before dawn on Christmas morning. Old Welsh ones, in three-part harmony.'], ['Vicar', 'Anyone can sing. Most people do. Some of them in tune.']] },
         { t: 'How old is this church?', once: true, say: [['Vicar', 'About 1500, built by Maredudd ab Ieuan.'], ['Vicar', 'And the bell is older still. Eight hundred-ish. AD, not o\u2019clock.']] },
         { t: 'Is that a dragon carved on the screen?', once: true, say: [['Vicar', 'Our famous dragon. Centuries old, tail in a knot.'], ['Vicar', 'Visitors photograph it. The dragon has never once smiled for them.']] },
+        { t: 'Can I join the Plygain?', once: true, say: [['Vicar', 'Of course! Six o\u2019clock tomorrow morning.'], ['You', 'In the morning?'], ['Vicar', 'Before dawn. That is rather the point.'], ['Vicar', 'Will usually arrives at about ten past, still singing from the night before.']] },
+        { t: "What are you lighting all the candles for?", once: true, say: [['Vicar', 'Tradition. The Plygain was sung by candlelight long before anyone had electricity.'], ['Vicar', 'Which, given the state of the village power, may be just as well.']] },
         { t: 'Does anything ever change in here?', once: true, say: [['Vicar', 'We got a new kettle in 2009. There were complaints.']] },
         { t: "Can you help me light the village tree?", once: true, say: [['Vicar', 'I can pray for it.'], ['Vicar', 'I would also try Medium Chris. He has tools. Prayer has fewer.']] },
         { t: "What's the strangest thing that's happened here?", once: true, say: [['Vicar', 'Last year someone swore they had seen a woman in a shawl hiding something by the stile.'], ['Vicar', 'In 1870s clothes. On Christmas Eve.'], ['You', '…Must have been the cider.']] },
@@ -2558,7 +2580,9 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     else if (s.scene === 'churchIn') {
       var ce = churchEra();
       L.push(exitSpot(4, 164, '← Outside', function () { setScene('church'); }));
-      L.push(spot(100, 116, 26, 40, 'The vicar', function () { convo(ce === 'today' ? 'vicarToday' : ce === '1870' ? 'vicar1870' : 'vicarNone'); }));
+      if (ce === 'today') L.push(spot(206, 92, 58, 30, 'Plygain choir', function () { say([['Choir', '\u266A Ar gyfer heddiw\u2019r bore\u2026 \u266A'], ['', 'Three voices, three harmonies, and at least two of them in tune.'], ['Choir member', 'Dawn tomorrow. Six o\u2019clock. Bring a torch and a strong voice.']]); }));
+      if (ce === '1870') L.push(spot(180, 140, 24, 30, 'Curate', function () { say([['Curate', 'Sweeping the aisle, sir. Again.'], ['Curate', 'The navvies walk mud in from the viaduct. Mud and, I suspect, ale.']]); }));
+      L.push(spot(vic.x - 14, 112, 28, 44, 'The vicar', function () { vic.mode = 'chat'; setTimeout(function () { if (vic.mode === 'chat') { vic.mode = 'pause'; vic.pause = 600; } }, 8000); convo(ce === 'today' ? 'vicarToday' : ce === '1870' ? 'vicar1870' : 'vicarNone'); }));
       L.push(spot(230, 56, 18, 22, 'Cloch Wyddelan', function () {
         sfx('handbell');
         if (ce === 'today') say([['', 'The ancient bronze handbell of St Gwyddelan, about 1,200 years old.'], ['', 'You give it the tiniest ring. It sounds like it has been waiting for someone to do that.'], ['Vicar', 'Not until the Plygain, please!']]);
@@ -3043,6 +3067,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     }
     if (sc === 'innOutside' && cut) drawCut(performance.now());
     if (sc === 'inn') pikeClockwork(t);
+    if (sc === 'churchIn') { var svc = g; g = ctx; updateVicar(performance.now()); drawChurchLife(t); g = svc; }
     if (sc === 'kitchen') { var svk = g; g = ctx; updateAliK(performance.now()); drawAliK(t); g = svk; }
     if (sc === 'viaduct') { var sv = g; g = ctx; viaductWorkers(t); g = sv; }
     if (sc === 'pub' && state.act < 5) { updateAli(performance.now()); drawAli(); }
