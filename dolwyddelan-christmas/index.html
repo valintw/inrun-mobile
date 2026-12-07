@@ -708,9 +708,25 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     g.fillStyle = vgrad(g, 0, 122, '#8a8070', '#6a6050'); g.fillRect(0, 0, W, 122);
     var st = rng(91); for (var i = 0; i < 160; i++) rrect(g, st() * W, st() * 120, 7, 4, 1.5, st() < 0.5 ? '#7a7060' : '#958a78');
     woodFloor(122, '#4a3424', '#6a4a30');
+    for (var sd = 0; sd < 140; sd++) { g.globalAlpha = 0.35; circle(g, st() * W, 124 + st() * 56, 0.35, '#d8c08a'); } g.globalAlpha = 1;
     for (var b = 0; b < 3; b++) rect(g, 0, 4 + b * 12, W, 7, '#3a2618', 0.4);
+    g.fillStyle = '#e8d8a8'; g.font = '700 5px Georgia, serif'; g.textAlign = 'left'; g.fillText('THE OLD FISH INN · EST. 1868', 8, 33.6);
+    g.strokeStyle = 'rgba(200,190,160,0.7)'; g.lineWidth = 0.35;
+    for (var nx = 0; nx < 14; nx++) { g.beginPath(); g.moveTo(130 + nx * 5, 11); g.quadraticCurveTo(132 + nx * 5, 20, 130 + nx * 5 + (nx % 2 ? 2 : -2), 26); g.stroke(); }
+    g.beginPath(); g.moveTo(128, 13); g.quadraticCurveTo(165, 26, 200, 13); g.moveTo(128, 18); g.quadraticCurveTo(165, 30, 200, 18); g.stroke();
+    for (var ck = 0; ck < 6; ck++) circle(g, 134 + ck * 12, 14 + Math.sin(ck) * 3 + (ck > 1 && ck < 4 ? 6 : 2), 1.2, '#c97a3a', 0.25);
+    [[40, 11], [52, 11]].forEach(function (h) { rect(g, h[0], h[1], 0.6, 5, '#2a2a30'); ellipse(g, h[0] + 0.3, h[1] + 10, 3, 5, '#a8603a', 0.35); ellipse(g, h[0] + 0.3, h[1] + 7, 2, 1, '#f0e0c0'); });
+    rect(g, 114, 38, 34, 24, '#4a3424', 0.5); g.fillStyle = vgrad(g, 40, 60, '#1d2450', '#3a4070'); g.fillRect(116, 40, 30, 20);
+    g.fillStyle = '#e8eefb'; g.fillRect(116, 55, 30, 5);
+    rect(g, 118, 46, 26, 2.4, '#7a7680'); for (var ar = 0; ar < 3; ar++) { g.beginPath(); g.arc(122 + ar * 9, 55, 3.4, Math.PI, 0); g.fillStyle = '#7a7680'; g.fill(); }
+    for (var sc = 0; sc < 4; sc++) rect(g, 120 + sc * 7, 48, 0.6, 7, '#5a4a3a');
+    g.strokeStyle = '#4a3424'; g.lineWidth = 1; g.beginPath(); g.moveTo(131, 40); g.lineTo(131, 60); g.moveTo(116, 50); g.lineTo(146, 50); g.stroke();
+    rect(g, 60, 40, 40, 24, '#2a2a2e', 0.5); rect(g, 61.5, 41.5, 37, 21, '#33333a');
+    g.fillStyle = '#ecebe4'; g.font = '700 3.2px Georgia, serif'; g.textAlign = 'center';
+    g.fillText('ALE ............ 1d', 80, 47.5); g.fillText('MORE ALE ..... 1d', 80, 52); g.fillText('FISH ......... ASK', 80, 56.5); g.fillText('NO NAVVIES ON TICK', 80, 61);
+    g.beginPath(); g.moveTo(66, 61.6); g.lineTo(94, 58.4); g.lineWidth = 0.4; g.strokeStyle = '#ecebe4'; g.stroke();
     rect(g, 196, 60, 62, 62, '#4a4440', 0.5); rect(g, 206, 92, 42, 30, '#140e0a', 0.5);
-    if (!closed) glow(g, 227, 112, 24, '255,150,60', 0.55);
+    if (!closed) { glow(g, 227, 112, 24, '255,150,60', 0.55); for (var fl = 0; fl < 3; fl++) poly(g, [[218 + fl * 8, 121], [222 + fl * 8, 121], [220 + fl * 8, 110 + (fl % 2) * 3]]), fs(g, '#ffb347'); }
     rect(g, 192, 56, 70, 5, '#3a2618', 0.5);
     rrect(g, 196, 24, 64, 30, 2, '#5a3a20', 0.5); rect(g, 199, 27, 58, 24, '#cfd6d0');
     ellipse(g, 226, 39, 22, 7, '#7a8a6a', 0.5);
@@ -722,18 +738,27 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     rect(g, 14, 44, 30, 22, '#2a2a2e', 0.5); rect(g, 15.5, 45.5, 27, 19, '#3a3a40');
     if (!state.slate) { g.strokeStyle = '#e8e8e0'; g.lineWidth = 0.5; for (var r = 0; r < 4; r++) for (var m = 0; m < 5; m++) { g.beginPath(); g.moveTo(18 + m * 4.5, 48 + r * 4); g.lineTo(18 + m * 4.5, 51 + r * 4); g.stroke(); } }
     else { g.fillStyle = 'rgba(0,0,0,0.3)'; g.fillRect(14, 44, 30, 22); }
-    person(70, 112, { coat: '#5a4a3a', apron: '#e8e2d6', hair: '#6a5040', s: 0.92 });
+    for (var k = 0; k < 3; k++) { var bx = 62 + k * 18; ellipse(g, bx, 80, 7, 9, '#7a5030', 0.4); rect(g, bx - 7, 77, 14, 1, '#2a2a30'); rect(g, bx - 7, 83, 14, 1, '#2a2a30'); rect(g, bx - 1, 86, 2, 3, '#c9a24a'); }
+    rect(g, 4, 72, 46, 1.4, '#3a2618'); for (var tk = 0; tk < 6; tk++) { rect(g, 7 + tk * 7, 72, 0.6, 2, '#2a2a30'); rrect(g, 5.4 + tk * 7, 74, 4, 5, 1, tk % 2 ? '#8a8a92' : '#a8a8b0', 0.3); }
+    innkeeper(closed);
+    if (!closed) person(104, 112, { coat: '#5a3a3a', apron: '#e8e2d6', hat: 'bonnet', hatCol: '#e8e2d6', s: 0.9 });
     poly(g, [[0, 104], [150, 104], [156, 112], [0, 112]]); fs(g, '#2e1e12', 0.5);
     rect(g, 0, 112, 156, 46, '#5a3a22', 0.5);
-    for (var k = 0; k < 3; k++) { var bx = 62 + k * 18; ellipse(g, bx, 80, 7, 9, '#7a5030', 0.4); rect(g, bx - 7, 77, 14, 1, '#2a2a30'); rect(g, bx - 7, 83, 14, 1, '#2a2a30'); }
+    for (var pn = 0; pn < 6; pn++) { g.strokeStyle = 'rgba(30,15,5,0.35)'; g.lineWidth = 0.5; g.strokeRect(4 + pn * 25, 116, 21, 38); }
+    if (!closed) { rrect(g, 44, 101, 4, 4, 0.6, '#c9a24a', 0.25); rrect(g, 116, 101, 4, 4, 0.6, '#c9a24a', 0.25); ellipse(g, 46, 101, 2, 0.6, '#fff'); }
     rrect(g, 160, 118, 40, 4, 1, '#5a3a22', 0.4); rect(g, 164, 122, 2, 14, '#3a2618'); rect(g, 194, 122, 2, 14, '#3a2618');
-    for (var c = 0; c < 3; c++) { rect(g, 100 + c * 40, 60, 1.6, 4, '#f4ecd8'); glow(g, 100.8 + c * 40, 58.5, 5, '255,200,110', 0.5); }
+    for (var c = 0; c < 2; c++) { var cx = c ? 176 : 102; rect(g, cx, 60, 1.6, 4, '#f4ecd8'); glow(g, cx + 0.8, 58.5, 5, '255,200,110', 0.5); }
     if (!closed) innCrowd();
     if (!closed) { person(168, 136, { coat: '#5a4a3a', hat: 'cap', hatCol: '#3a3028' }); person(190, 136, { coat: '#4a4a3a', hat: 'cap', hatCol: '#2a2a28', beard: '#5a4a3a' }); rrect(g, 176, 114, 3, 4, 0.6, '#c9a24a'); rrect(g, 183, 114, 3, 4, 0.6, '#c9a24a'); }
     if (!closed) innCrowdFront(); else dog(214, 126, '#4a4038');
     if (closed) { rrect(g, 60, 6, 48, 10, 1, '#e8dcc0', 0.4); g.fillStyle = INK; g.font = '700 5px Georgia, serif'; g.textAlign = 'center'; g.fillText('CLOSED', 84, 13); }
   }
-
+  function innkeeper(closed) {
+    var x = 70, y = 112;
+    person(x, y, { coat: '#5a4a3a', apron: '#e8e2d6', hair: '#2a2420', scarf: '#b03a2e', armUp: !closed, glove: '#f1cfb0' });
+    if (!closed) { var hx = x + 4.8 * CS, hy = y - 22.5 * CS; rrect(g, hx - 2, hy - 1, 5, 6, 1, '#a8a8b0', 0.35); rect(g, hx + 3, hy + 1, 1.6, 3, '#a8a8b0'); rrect(g, hx - 3, hy + 3, 6, 3, 1, '#f2f2ea', 0.25); }
+    else { g.beginPath(); g.arc(x, y - 18 * CS, 1.4 * CS, 0.2, Math.PI - 0.2, true); g.lineWidth = 0.5; g.strokeStyle = INK; g.stroke(); }
+  }
   function viaductScene() {
     sky();
     mountain(100, 52, 0.018, 1, '#39417a', '#262d5a', 74, 1);
@@ -1097,7 +1122,6 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     pint(141, 104);
   }
   function innCrowd() {
-    person(104, 112, { coat: '#5a3a3a', apron: '#e8e2d6', hat: 'bonnet', hatCol: '#e8e2d6', s: 0.9 });
     dog(214, 126, '#4a4038');
     person(232, 150, { s: 0.9, coat: '#5a4a3a', hat: 'cap', hatCol: '#3a3028' });
     person(252, 150, { s: 0.9, coat: '#4a4a40', hat: 'cap', hatCol: '#2a2a28', beard: '#5a4a3a' });
@@ -1768,11 +1792,20 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     innkeeper: function () {
       var s = state;
       return { start: { intro: [['Innkeeper', 'Welcome to the Old Fish! Finest ale this side of the Lledr.'], ['Innkeeper', 'Only ale this side of the Lledr.']], opts: [
-        { t: 'You look like someone I know.', once: true, say: [['Innkeeper', 'Handsome devil, is he?'], ['You', "He'll have his inn closed down one day."], ['Innkeeper', 'Never! The Old Fish is forever.']] },
-        { t: 'Your customers should be at work.', once: true, say: [['Innkeeper', "Work? It's nearly Christmas."], ['Innkeeper', 'Well. It’s December.']] },
+        { t: 'Why is it called the Old Fish?', once: true, say: [['Innkeeper', 'My grandad caught a pike in the Lledr. Biggest anyone ever saw.'], ['Innkeeper', 'Then a clockmaker from Birmingham who owed me six months of ale put gears in it.'], ['Innkeeper', 'Now it bites people. For money. Progress!']] },
+        { t: 'You look like someone I know.', once: true, say: [['Innkeeper', 'Handsome devil, is he?'], ['You', "He'll have his inn closed down one day. On television."], ['Innkeeper', 'On tele-what? Never! The Old Fish is forever.']] },
+        { t: 'Ever thought of doing something else?', once: true, say: [['Innkeeper', 'The stage. I would be a natural.'], ['Innkeeper', "Mark my words, one day there'll be a play about me, and I'll be in it."], ['You', '…You have no idea how right you are.']] },
+        { t: "What's to eat?", once: true, say: [['Innkeeper', 'Bread. Cheese. Ale.'], ['Innkeeper', 'Or, for the discerning gentleman, cheese on bread with ale.']] },
+        { t: 'Your customers should be at work.', once: true, say: [['Innkeeper', "Work? It's nearly Christmas."], ['Innkeeper', "Well. It's December."]] },
+        { t: 'Do you know Gethin Jones?', once: true, say: [['Innkeeper', 'The boss with the hat? Never set foot in here.'], ['Innkeeper', 'I hear he writes poetry. Terrible business.']] },
         { t: "What's that slate on the wall?", say: [['Innkeeper', "My tally slate. Every man's tab. I'd guard it with my life."], ['Innkeeper', "Mind, I can never resist a game on the pike. That's my weakness."]] },
         { t: 'Fancy a game on the pike?', say: [['Innkeeper', 'Ha! Nobody plays the pike in silence here. Every tooth comes with an insult.'], ['Innkeeper', 'Out-talk me, and I press. Fail, and you press.']], after: function () { pikeDuel(function (win) { s.innkeeperBusy = true; say((win ? [['Innkeeper', 'OW! Beaten by a stranger in a woolly hat!']] : [['Innkeeper', 'Ha! The pike never lies.']]).concat([['', "Then the pike's jaw jams with a clank. The innkeeper climbs up and starts cranking the gears."], ['', 'He has his back to the bar.']])); }); } },
         BYE('Just looking.')
+      ] }, closed: { intro: [['Innkeeper', 'Closed. Licence gone. Sign in the river. Happy now?']], opts: [
+        { t: "I'm sorry about your inn.", once: true, say: [['Innkeeper', 'No you are not.'], ['You', 'No. But I am sorry about your sign. It was a lovely starfish.']] },
+        { t: 'What will you do now?', once: true, say: [['Innkeeper', 'Go up the valley. There is a respectable place there, the Gwydyr Arms.'], ['Innkeeper', 'Maybe they want a barman with experience of insulting people.'], ['You', 'They will, one day. Trust me.']] },
+        { t: 'Can I still play the pike?', once: true, say: [['Innkeeper', 'The pike is in mourning.'], ['', 'The pike does look a bit sad.']] },
+        BYE('Look after yourself.')
       ] } };
     },
     workers: function () {
@@ -2281,7 +2314,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     }
     else if (s.scene === 'inn') {
       L.push(spot(56, 54, 30, 48, s.innClosed ? 'The innkeeper (sulking)' : 'The innkeeper', function () {
-        if (s.innClosed) { say([['Innkeeper', 'Closed. Licence gone. Sign in the river. Happy now?']]); return; }
+        if (s.innClosed) { convo('innkeeper', 'closed'); return; }
         if (s.innkeeperBusy) { say([['Innkeeper', "Hang on, the pike's jammed again…"]]); return; }
         convo('innkeeper');
       }));
@@ -2290,6 +2323,11 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
         if (!s.innkeeperBusy) { say([['Innkeeper', 'Oi! Hands off my tally slate.']]); return; }
         s.slate = true; give('slate'); redraw(); say([['', 'While he wrestles the pike, you lift the tally slate off the wall. Every worker’s tab.']]);
       }));
+      L.push(spot(112, 36, 38, 28, 'Window', function () { say([['', 'Through the frosty glass: the half-built viaduct, its scaffolding empty.'], ['', s.innClosed ? 'Now there are lanterns moving on it. The men are back at work.' : 'Every single worker who should be on it is in here.']]); }));
+      L.push(spot(58, 38, 44, 28, 'Chalkboard', function () { say([['', 'ALE, 1d. MORE ALE, 1d. FISH: ASK.'], ['', 'Somebody has crossed out NO NAVVIES ON TICK. Several times.']]); }));
+      L.push(spot(126, 8, 76, 24, 'Fishing net', function () { say([['', 'An old fishing net strung across the beams, full of cork floats, dust and one very old sock.']]); }));
+      L.push(spot(4, 28, 112, 8, 'Painted beam', function () { say([['', 'THE OLD FISH INN · EST. 1868, painted in gold on the beam.'], ['You', 'Eleven years. It will not make twelve.']]); }));
+      L.push(spot(2, 70, 50, 12, 'Tankards', function () { say([['', 'Pewter tankards on hooks, each with a name scratched on. Most of them say "Dai".']]); }));
       L.push(spot(194, 22, 68, 34, 'The mechanical pike', function () { say([['', 'A stuffed pike rebuilt with brass gears and a snapping jaw. The Victorian crocodile.']]); }));
       if (!s.innClosed) L.push(spot(156, 100, 48, 36, 'Viaduct workers', function () { convo('workers'); }));
       if (!s.innClosed) {
