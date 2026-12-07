@@ -1924,7 +1924,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
   }
   /* ---------- conversations with choices ---------- */
   function convo(name, nodeName) {
-    var tree = TREES[name](), node = tree[nodeName || 'start'];
+    var key = nodeName || 'start', tree = TREES[name](), node = tree[key]; node.id = key;
     say(node.intro || [], function () { convoOpts(name, tree, node); });
   }
   function convoOpts(name, tree, node) {
@@ -1937,8 +1937,8 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
         say([['You', o.t]].concat(o.say || []), function () {
           if (o.after) { o.after(); return; }
           if (o.end) return;
-          var fresh = TREES[name]();
-          convoOpts(name, fresh, fresh[o.next || node.id || 'start']);
+          var fresh = TREES[name](), nk = o.next || node.id || 'start', nn = fresh[nk]; nn.id = nk;
+          convoOpts(name, fresh, nn);
         });
       } };
     }));
