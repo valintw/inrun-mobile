@@ -1691,7 +1691,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
       var s = state;
       return { start: { intro: [['Farmer', "You're not from round here. Odd hat."]], opts: [
         { t: "Where's the village?", say: [['Farmer', "Village? There's the church, my farm, a ruined pub and a lot of sheep."], ['Farmer', "That's your lot."]] },
-        { t: "What happened to the Gwydyr Arms?", say: [['Farmer', 'Built for the railway, that was. Fella was so sure the line was coming.'], ['Farmer', 'Railway never came. Customers never came. Roof came down in the end.'], ['Farmer', "Nearest drink now is the Old Fish Inn, miles down the valley. Full of navvies who never finished the bridge."]] },
+        { t: "What happened to the Gwydyr Arms?", say: [['Farmer', 'Built in anticipation of a railway that never came, that was. Fella was so sure the line was coming.'], ['Farmer', 'Railway never came. Customers never came. Roof came down in the end.'], ['Farmer', "Nearest drink now is the Old Fish Inn, miles down the valley. Full of navvies who never finished the bridge."]] },
         { t: 'What bridge?', say: [['Farmer', "Gethin Jones's viaduct. His men drank instead of building, and the railway stopped dead."], ['You', 'So no railway, no village… no Y Gwydyr.'], ['Farmer', "Y Gwydyr? That old ruin? Sounds expensive, whatever it is."], ['You', 'The programme on the pub TV! Gethin was meant to close that inn…']] },
         { t: "That's a fine-looking sheep.", once: true, say: [['Farmer', "She's a nosy one. Stares at everybody."], ['Farmer', 'Mind, where she goes, the others follow.']] },
         { t: 'Can I help with anything?', if: function () { return !s.sheepPenned; }, say: [['Farmer', 'Get my sheep in the pen and there is a jar of my cider in it for you.']] },
@@ -2193,7 +2193,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
       }));
       L.push(spot(98, 104, 46, 36, "St Gwyddelan's church", function () { setScene('church'); }));
       L.push(spot(192, 122, 16, 24, 'Barrel', function () { say([['', "The barrel you woke up on, in front of what should be the busiest pub in the valley."]]); }));
-      L.push(spot(160, 84, 96, 56, 'Ruined Gwydyr Arms', function () { say([['', 'The Gwydyr Arms: the same walls, the same gables… roofless, ivy-covered, and full of snow.'], ['', 'A sapling grows out of where the bar used to be. The sign hangs by one hook. GWYDYR A MS.'], ['You', 'No railway, no customers. It never stood a chance.']]); }));
+      L.push(spot(160, 84, 96, 56, 'Ruined Gwydyr Arms', function () { say([['', 'The Gwydyr Arms: the same walls, the same gables… roofless, ivy-covered, and full of snow.'], ['', 'A sapling grows out of where the bar used to be. The sign hangs by one hook. GWYDYR A MS.'], ['You', 'Built in anticipation of a railway that never came…']]); }));
       L.push(spot(250, 134, 50, 16, 'Sheep pen', function () { say([['', s.sheepPenned ? 'All penned.' : 'An empty pen. The sheep have other ideas.']]); }));
       sheepList.forEach(function (sh, i) {
         if (sh.penned) return;
