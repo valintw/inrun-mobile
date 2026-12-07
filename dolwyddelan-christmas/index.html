@@ -879,16 +879,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     rect(g, 140, 114, 1.2, 22, '#4a4a54'); rect(g, 138, 132, 5, 1.2, '#4a4a54');
     rrect(g, 136.6, 110, 8, 6, 1, '#f2c84a', 0.35); g.fillStyle = '#1c1733'; g.font = '700 2px Inter, sans-serif'; g.fillText('HELP', 140.6, 113.8);
   }
-  function stationFolk() {
-    var s = state, armA = !s.flag && !s.turkey;
-    person(176, 150, { coat: '#3a6a3a', hat: 'bobble', hatCol: '#2a4a8a', scarf: '#c9a24a', armUp: armA, glove: '#d8c8a8' });
-    person(198, 150, { coat: '#3a5a8a', hat: 'cap', hatCol: '#2a2a2a', scarf: '#c0392b', armUp: armA, glove: '#d8c8a8' });
-    rrect(g, 182, 128, 4, 5, 0.6, '#f4f2ea', 0.3); rrect(g, 192, 128, 4, 5, 0.6, '#f4f2ea', 0.3);
-    rect(g, 211, 140, 3.4, 9, '#8a8f9e', 0.3); rrect(g, 210.6, 139, 4.2, 1.6, 0.6, '#2a2a30');
-    var tx = 226; g.strokeStyle = '#2a2a30'; g.lineWidth = 0.6; g.beginPath(); g.moveTo(tx, 136); g.lineTo(tx - 4, 150); g.moveTo(tx, 136); g.lineTo(tx + 4, 150); g.moveTo(tx, 136); g.lineTo(tx, 150); g.stroke();
-    rrect(g, tx - 4, 131, 8, 5, 1, '#2a2a30', 0.3); circle(g, tx + 4, 133.5, 1.6, '#4a5a7a', 0.25);
-    if (!s.flag && !s.turkey) { rect(g, 216, 128, 0.8, 12, '#6b4630'); rect(g, 216.8, 128, 6, 4, '#c0392b', 0.2); }
-  }
+
   function meadowScene() {
     sky();
     mountain(100, 52, 0.018, 1, '#39417a', '#262d5a', 74, 1);
@@ -1042,11 +1033,35 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     g.strokeStyle = '#a8a4a0'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(0, 144); g.lineTo(W, 144); g.moveTo(0, 150); g.lineTo(W, 150); g.stroke();
     g.fillStyle = vgrad(g, 154, 180, '#dfe7f6', '#f1f5fd'); g.fillRect(0, 154, W, 26);
   }
-  function station1879People() {
-    person(96, 136, { coat: '#1f2a4a', hat: 'cap', hatCol: '#1f2a4a', beard: '#6a5a4a', waistcoat: '#c9a24a' });
-    person(206, 136, { coat: '#3a3a44', hat: 'top', beard: '#4a3a2a' });
-    person(222, 136, { coat: '#44403a', hat: 'top', hair: '#2a2a2a' });
+  function stationFolk() {
+    var s = state;
+    rect(g, 211, 140, 3.4, 9, '#8a8f9e', 0.3); rrect(g, 210.6, 139, 4.2, 1.6, 0.6, '#2a2a30');
+    var tx = 226; g.strokeStyle = '#2a2a30'; g.lineWidth = 0.6; g.beginPath(); g.moveTo(tx, 136); g.lineTo(tx - 4, 150); g.moveTo(tx, 136); g.lineTo(tx + 4, 150); g.moveTo(tx, 136); g.lineTo(tx, 150); g.stroke();
+    rrect(g, tx - 4, 131, 8, 5, 1, '#2a2a30', 0.3); circle(g, tx + 4, 133.5, 1.6, '#4a5a7a', 0.25);
+    if (!s.flag && !s.turkey) { rect(g, 216, 128, 0.8, 12, '#6b4630'); rect(g, 216.8, 128, 6, 4, '#c0392b', 0.2); }
   }
+  function drawJons(t) {
+    var s = state, arguing = !s.flag && !s.turkey;
+    var beat = Math.floor(t / 1400) % 4, phase = reduce ? 0 : beat;
+    var a1 = arguing ? phase % 2 === 0 : phase === 1, a2 = arguing ? phase % 2 === 1 : phase === 3;
+    var lean1 = arguing && a1 && !reduce ? 1.2 : 0, lean2 = arguing && a2 && !reduce ? -1.2 : 0;
+    person(176 + lean1, 150, { coat: '#3a6a3a', hat: 'bobble', hatCol: '#2a4a8a', scarf: '#c9a24a', armUp: a1, glove: '#d8c8a8' });
+    person(198 + lean2, 150, { coat: '#3a5a8a', hat: 'cap', hatCol: '#2a2a2a', scarf: '#c0392b', armUp: a2, glove: '#d8c8a8' });
+    if (!arguing && a1) { circle(g, 176 + 4.8 * CS, 150 - 22.5 * CS, 1.6, '#e8d070', 0.3); }
+    if (!arguing && a2) { rrect(g, 198 + 3.6 * CS, 150 - 24 * CS, 3, 4, 0.6, '#c0c4cc', 0.25); if (!reduce && Math.random() < 0.15) { ctx.globalAlpha = 0.4; circle(ctx, 198 + 5 * CS, 150 - 27 * CS - Math.random() * 3, 1, '#ffffff'); ctx.globalAlpha = 1; } }
+    rrect(g, 176 + lean1 + 5, 128, 4, 5, 0.6, '#f4f2ea', 0.3); rrect(g, 198 + lean2 - 7, 128, 4, 5, 0.6, '#f4f2ea', 0.3);
+    if (arguing && !reduce) { bubble(a1 ? 178 : 196, 112, a1 ? 'ONE!' : 'TWO!'); }
+    var rb = reduce ? 0 : (Math.floor(t / 2200) % 3 === 0 ? -1 : 0);
+    ellipse(g, 40, 141 + rb, 3, 2.4, '#6a4a30', 0.3); circle(g, 42.4, 139 + rb, 1.6, '#6a4a30', 0.3); ellipse(g, 41.6, 141 + rb, 1.6, 1.4, '#d8502a'); circle(g, 43, 138.6 + rb, 0.35, INK); poly(g, [[43.8, 139 + rb], [45.2, 139.3 + rb], [43.8, 139.8 + rb]]); fs(g, '#e8b040'); rect(g, 37, 140 + rb, 1, 2.6, '#4a3020');
+  }
+  function station1879People() {
+    var t = performance.now(), up = !reduce && Math.floor(t / 900) % 2 === 0;
+    person(96, 136, { coat: '#1f2a4a', hat: 'cap', hatCol: '#1f2a4a', beard: '#6a5a4a', waistcoat: '#c9a24a', armUp: !state.trainArrived && up, glove: '#f1cfb0' });
+    person(206, 136, { coat: '#3a3a44', hat: 'top', beard: '#4a3a2a', armUp: up, glove: '#f1cfb0' });
+    person(222, 136, { coat: '#44403a', hat: 'top', hair: '#2a2a2a', armUp: !up, glove: '#f1cfb0' });
+    if (up) circle(g, 206 + 4.8 * CS, 136 - 22.5 * CS, 1.5, '#e8d070', 0.3); else circle(g, 222 + 4.8 * CS, 136 - 22.5 * CS, 1.5, '#e8d070', 0.3);
+  }
+
   function trainAt(x) {
     g.save(); g.translate(x, 32);
     rrect(g, 0, 112, 42, 20, 2, '#2a3a2a', 0.5);
@@ -2003,6 +2018,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
       var s = state;
       return { start: { intro: [['Jon R', 'Good morning.'], ['Jon R', 'Morning.']], opts: [
         { t: 'Which of you is Jon?', once: true, say: [['Jon R', 'Me.'], ['Jon R', 'Me.'], ['You', 'Right.']] },
+        { t: 'What are the stopwatches for?', once: true, say: [['Jon R', 'Timing the first train.'], ['Jon R', 'To the second.'], ['Jon R', 'Somebody must keep records for future generations.'], ['You', 'Trust me. Somebody will.']] },
         { t: 'Excited?', once: true, say: [['Jon R', 'Moderately.'], ['Jon R', 'Very moderately.']] },
         { t: "What's so special about this train?", say: [['Jon R', 'First through the new viaduct.'], ['Jon R', 'First stop at Dolwyddelan. Ever.'], ['Jon R', 'We have waited our whole lives.'], ['Jon R', 'Since about Tuesday.']] },
         { t: 'Shall we celebrate?', if: function () { return s.trainArrived && !s.flaskGot; }, do: function () { s.flaskGot = true; }, say: [['Jon R', 'On time.'], ['Jon R', 'To the second.'], ['Jon R', 'This calls for a celebration.'], ['', 'They hand you a hip flask.']], after: function () { give('flask'); } },
@@ -2013,6 +2029,9 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
       var s = state;
       return { start: { intro: [s.flag ? ['Jon R', 'Wave it like you mean it.'] : ['Jon R', 'Two tracks!'], s.flag ? ['Jon R', 'With conviction.'] : ['Jon R', 'One track!']], opts: [
         { t: 'What are you two arguing about?', if: function () { return !s.flag; }, say: [['Jon R', 'He says there was only ever one track through Dolwyddelan.'], ['Jon R', 'He says there were two. Which is absurd.'], ['Jon R', 'There is a photograph.'], ['Jon R', 'The photograph is ambiguous.']], next: 'arg' },
+        { t: "What's in the notebooks?", once: true, say: [['Jon R', 'Every train since 1994.'], ['Jon R', 'And every rail replacement bus.'], ['Jon R', 'His notebook is mostly buses.'], ['Jon R', 'So is yours.']] },
+        { t: "What's in the flask?", once: true, say: [['Jon R', 'Tea.'], ['Jon R', 'Tea.'], ['', 'They both say it a fraction too quickly.']] },
+        { t: 'What is your favourite train?', once: true, say: [['Jon R', 'The 17:05.'], ['Jon R', 'You have never seen the 17:05.'], ['Jon R', 'That is what makes it my favourite.']] },
         { t: 'Has a train ever been late here?', once: true, say: [['Jon R', 'Once. In 1987.'], ['Jon R', '1986.'], ['Jon R', 'We do not talk about it.']] },
         { t: 'Which of you is Jon?', once: true, say: [['Jon R', 'Me.'], ['Jon R', 'Me.'], ['Jon R', 'We get that a lot.']] },
         { t: 'Did you know two Jon Rs met the very first train?', once: true, if: function () { return s.saw1879; }, say: [['Jon R', 'In 1879?'], ['Jon R', 'Top hats?'], ['You', 'And stopwatches.'], ['Jon R', 'Family tradition, then.'], ['Jon R', 'Obviously.']] },
@@ -2641,6 +2660,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
       L.push(spot(134, 108, 12, 28, 'Help point', function () { say([['', 'You press the help button.'], ['Help point', '*crackle* Your call is important to us. Please wait for the next available rail replacement.']]); }));
       L.push(spot(20, 52, 42, 44, 'White house', function () { say([['', 'The old station house, white-washed, with a picket fence along the line.']]); }));
       L.push(spot(220, 128, 14, 24, "Jon R's camera", function () { say([['', 'A camera on a tripod, aimed precisely at where the 17:05 will appear.'], ['Jon R', 'Do not touch the tripod.'], ['Jon R', 'It is calibrated.']]); }));
+      L.push(spot(34, 134, 14, 10, 'Robin', function () { say([['', 'A robin on the railings, watching the line with professional interest.'], ['Jon R', 'He is here every day.'], ['Jon R', 'He has never once seen a train either.']]); }));
       L.push(spot(0, 138, 62, 22, 'Red railings', function () { say([['', 'Red railings down the ramp. Somebody has hung a bauble on one.']]); }));
     }
     else if (s.scene === 'villagemap') {
@@ -3067,6 +3087,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     }
     if (sc === 'innOutside' && cut) drawCut(performance.now());
     if (sc === 'inn') pikeClockwork(t);
+    if (sc === 'station') { var svs = g; g = ctx; drawJons(t); g = svs; }
     if (sc === 'churchIn') { var svc = g; g = ctx; updateVicar(performance.now()); drawChurchLife(t); g = svc; }
     if (sc === 'kitchen') { var svk = g; g = ctx; updateAliK(performance.now()); drawAliK(t); g = svk; }
     if (sc === 'viaduct') { var sv = g; g = ctx; viaductWorkers(t); g = sv; }
