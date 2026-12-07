@@ -835,10 +835,28 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     rect(g, 44, 136, 22, 2, '#6b4630', 0.35); rect(g, 46, 138, 1.4, 12, '#4a3020'); rect(g, 63, 138, 1.4, 12, '#4a3020'); g.beginPath(); g.moveTo(46, 150); g.lineTo(50, 138); g.moveTo(64, 150); g.lineTo(60, 138); g.lineWidth = 0.8; g.strokeStyle = '#4a3020'; g.stroke();
     rect(g, 45, 132.6, 18, 3.6, '#2f4a7a', 0.25); g.strokeStyle = '#dfe8f4'; g.lineWidth = 0.3; for (var pa = 0; pa < 4; pa++) { g.beginPath(); g.arc(48 + pa * 4.2, 135.6, 1.8, Math.PI, 0); g.stroke(); }
     circle(g, 62, 132, 1.1, '#1a1a20'); rect(g, 61.6, 128, 0.4, 4, '#e8e8f0');
-    person(31, 150, { coat: '#2a2a33', hat: 'top', beard: '#5a4a3a', waistcoat: '#8a3a2a' });
     if (!state.boathook) { g.strokeStyle = '#5a3a20'; g.lineWidth = 1.1; g.beginPath(); g.moveTo(116, 140); g.lineTo(124, 104); g.stroke(); g.beginPath(); g.arc(124.5, 102.5, 1.6, Math.PI * 1.2, Math.PI * 0.4); g.lineWidth = 0.8; g.strokeStyle = '#6a6a72'; g.stroke(); }
     if (!done) { person(150, 56, { s: 0.5, coat: '#5a4a3a', hat: 'cap', hatCol: '#3a3028' }); g.fillStyle = '#e8eefb'; g.font = '700 4px Grandstander, sans-serif'; g.textAlign = 'left'; g.fillText('z z', 156, 40); }
     if (state.innClosed && !state.starfishPiece) { rrect(g, 182, 147, 10, 3, 0.6, '#8a6a44', 0.3); rrect(g, 230, 152, 8, 2.5, 0.6, '#8a6a44', 0.3); g.save(); starfish(g, 212, 150, 3); g.restore(); }
+  }
+  var geth = { x: 31, dir: 1, mode: 'walk', pause: 0, last: 0, beat: 0 };
+  function updateGethin(now) {
+    var dt = Math.min(50, now - (geth.last || now)); geth.last = now;
+    if (reduce || geth.mode === 'chat' || state.innClosed) return;
+    if (geth.mode === 'pause') { geth.pause -= dt; if (geth.pause <= 0) geth.mode = 'walk'; return; }
+    geth.x += geth.dir * dt * 0.016;
+    if (geth.x >= 40) { geth.x = 40; geth.dir = -1; geth.mode = 'pause'; geth.pause = 1600; geth.beat++; }
+    if (geth.x <= 20) { geth.x = 20; geth.dir = 1; geth.mode = 'pause'; geth.pause = 1600; geth.beat++; }
+  }
+  function drawGethin(t) {
+    var s = state, x = s.innClosed ? 30 : geth.x, y = 150, walking = geth.mode === 'walk' && !s.innClosed && !reduce;
+    var bob = walking ? Math.abs(Math.sin(t * 0.012)) * 0.8 : 0;
+    var nod = s.innClosed && !reduce ? Math.max(0, Math.sin(t * 0.003)) * 0.8 : 0;
+    var act = geth.beat % 3, paused = geth.mode === 'pause' && !s.innClosed;
+    person(x, y - bob + nod, { coat: '#2a2a33', hat: 'top', beard: '#5a4a3a', waistcoat: '#8a3a2a', armUp: paused && act !== 2, glove: '#f1cfb0' });
+    if (paused && act === 0) circle(g, x + 4.8 * CS, y - 22.5 * CS, 1.8, '#e8d070', 0.3);
+    if (paused && act === 1) { circle(g, x + 4.8 * CS, y - 23 * CS, 1.8, '#f1cfb0', 0.3); bubble(x + 2, 102, ['Where ARE they?', 'Loyal, my foot!', 'Navvies!'][Math.floor(geth.beat / 3) % 3]); }
+    if (s.innClosed && !reduce && Math.floor(t / 4000) % 3 === 2) { rect(g, 44, 128, 6, 4, '#f4ecd8', 0.2); g.strokeStyle = '#2a2a30'; g.lineWidth = 0.3; g.beginPath(); g.moveTo(45, 129.4 + (t % 4000) / 4000); g.lineTo(48.4, 129.4 + (t % 4000) / 4000); g.stroke(); }
   }
   function lantern(x, y, lit) { rect(g, x - 0.3, y - 6, 0.6, 6, '#2a2a30'); rrect(g, x - 1.6, y, 3.2, 4, 0.6, lit ? '#ffd27a' : '#6a6a72', 0.3); if (lit) glow(g, x, y + 2, 7, '255,210,120', 0.45); }
   function viaductWorkers(t) {
@@ -1999,6 +2017,8 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
         { t: 'I hear you write poetry.', once: true, say: [['Gethin Jones', 'I do. Would you like to hear my latest?'], ['You', '…Go on.'], ['Gethin Jones', 'O bridge of stone, O arches grand, / Why are my men not close at hand?'], ['You', 'Moving.'], ['Gethin Jones', 'It is a work in progress. Like the bridge.']] },
         { t: 'What happens if the viaduct is never finished?', once: true, say: [['Gethin Jones', 'No railway, no trade, no town. Just sheep.'], ['You', "I've seen that future. It's very quiet."]] },
         { t: 'Nice hat.', once: true, say: [['Gethin Jones', 'It adds six inches of authority.']] },
+        { t: 'Why do you keep pacing up and down?', once: true, say: [['Gethin Jones', 'It is either pace or throw my watch in the river.'], ['Gethin Jones', 'And it is a very good watch.']] },
+        { t: 'Who will cross your viaduct when it is done?', once: true, say: [['Gethin Jones', 'Quarrymen. Farmers. Tourists, heaven help us.'], ['You', 'And one day, two men called Jon with stopwatches.'], ['Gethin Jones', 'Excellent. A bridge should be timed.']] },
         { t: 'Gosh, you remind me of someone I went to school with…', once: true, say: [['Gethin Jones', 'Impossible. There is only one Gethin Jones.'], ['You', 'He was called Niall. He played you in a TV programme.'], ['Gethin Jones', 'A what programme?'], ['You', 'Never mind. He was very good. Very shouty.'], ['Gethin Jones', 'Then he was clearly studying the master.']] },
         { t: "Your men are in the Old Fish Inn. I've seen them.", if: function () { return s.visitedInn && !s.toldGethin; }, do: function () { s.toldGethin = true; }, say: [['Gethin Jones', 'Nonsense. My men are loyal.'], ['Gethin Jones', 'Bring me proof, or leave me be.']] },
         { t: 'What sort of proof?', if: function () { return s.toldGethin; }, say: [['Gethin Jones', 'Something in writing. I trust chalk and paper more than people.']] },
@@ -2008,6 +2028,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
         after: { intro: [['Gethin Jones', "Back to work, the lot of them. She'll be finished by spring."]], opts: [
           { t: 'Do you feel bad about the inn?', once: true, say: [['Gethin Jones', 'Bad? I feel magnificent.'], ['Gethin Jones', 'A little bad about the sign. It was well painted.']] },
           { t: 'When will the railway reach Dolwyddelan?', once: true, say: [['Gethin Jones', 'Within the year, if these men stay sober.'], ['Gethin Jones', 'Within the decade, if they do not.']] },
+          { t: 'What are you scribbling?', once: true, say: [['Gethin Jones', 'Notes for the stonemason. And a rhyme for "viaduct".'], ['You', 'Is there one?'], ['Gethin Jones', 'Not yet. I suspect I shall have to build one.']] },
           { t: 'Got a new poem?', once: true, say: [['Gethin Jones', 'O bridge of stone, O arches grand, / Now my men are close at hand.'], ['You', 'Happy ending.'], ['Gethin Jones', 'I am rather pleased with it.']] },
           BYE('Good luck with the bridge, Mr Jones.')
         ] } };
@@ -2595,7 +2616,8 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
       L.push(exitSpot(4, 164, '← Back to the viaduct', function () { setScene('viaduct'); }));
     }
     else if (s.scene === 'viaduct') {
-      L.push(spot(20, 112, 22, 38, 'Gethin Jones', function () {
+      L.push(spot((s.innClosed ? 30 : geth.x) - 12, 112, 24, 40, 'Gethin Jones', function () {
+        geth.mode = 'chat'; setTimeout(function () { if (geth.mode === 'chat') { geth.mode = 'pause'; geth.pause = 600; } }, 8000);
         if (s.innClosed) { convo('gethin', 'after'); return; }
         s.metGethin = true;
         convo('gethin');
@@ -3126,7 +3148,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     if (sc === 'station') { var svs = g; g = ctx; drawJons(t); g = svs; }
     if (sc === 'churchIn') { var svc = g; g = ctx; updateVicar(performance.now()); drawChurchLife(t); g = svc; }
     if (sc === 'kitchen') { var svk = g; g = ctx; updateAliK(performance.now()); drawAliK(t); g = svk; }
-    if (sc === 'viaduct') { var sv = g; g = ctx; viaductWorkers(t); g = sv; }
+    if (sc === 'viaduct') { var sv = g; g = ctx; viaductWorkers(t); updateGethin(performance.now()); drawGethin(t); g = sv; }
     if (sc === 'pub' && state.act < 5) { updateAli(performance.now()); drawAli(); }
     if (sc === 'meadow' && !reduce && Math.random() < 0.03) { ctx.globalAlpha = 0.4; circle(ctx, 33, 108 - Math.random() * 6, 1.2 + Math.random(), '#cfd4e8'); ctx.globalAlpha = 1; }
     if (sc === 'meadow') { var svm = g; g = ctx; drawMeadowLife(t); g = svm; }
