@@ -2143,7 +2143,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
       return { start: { intro: [['Chris', 'Alright? Need something shifting?']], opts: [
         { t: 'Thanks, Big Chris.', once: true, say: [['Chris', 'Medium Chris, if you don\u2019t mind.'], ['Chris', 'Lost three stone. Big Chris has retired. Medium Chris is the new, improved model.']] },
         { t: 'What do we call the truck now?', once: true, say: [['Chris', 'Still Big Truck.'], ['Chris', 'Some things are sacred.']] },
-        { t: 'Got anything for lifting a heavy slate step?', if: function () { return !s.crowbar && !s.star; }, do: function () { s.crowbar = true; }, say: [['Chris', 'Have I got a crowbar? Course I have.'], ['Chris', 'Bring it back. It has sentimental value.']], after: function () { give('crowbar'); } },
+        { t: 'Got anything for easing out something stuck?', if: function () { return !s.crowbar && !s.star; }, do: function () { s.crowbar = true; }, say: [['Chris', 'Have I got a crowbar? Course I have.'], ['Chris', 'Bring it back. It has sentimental value.']], after: function () { give('crowbar'); } },
         { t: "That's a big truck.", once: true, say: [['Chris', 'Biggest in the valley.'], ['Chris', "Don't tell the council."]] },
         { t: 'Your great-great-grandad drove a traction engine.', once: true, say: [['Chris', 'Did he? That explains the oil in my blood.'], ['Chris', 'And the forearms.']] },
         BYE('Cheers, Chris.')
@@ -2229,7 +2229,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
         { t: "What are you lighting all the candles for?", once: true, say: [['Vicar', 'Tradition. The Plygain was sung by candlelight long before anyone had electricity.'], ['Vicar', 'Which, given the state of the village power, may be just as well.']] },
         { t: 'Does anything ever change in here?', once: true, say: [['Vicar', 'We got a new kettle in 2009. There were complaints.']] },
         { t: "Can you help me light the village tree?", once: true, say: [['Vicar', 'I can pray for it.'], ['Vicar', 'I would also try Medium Chris. He has tools. Prayer has fewer.']] },
-        { t: "What's the strangest thing that's happened here?", once: true, say: [['Vicar', 'Last year someone swore they had seen a woman in a shawl hiding something by the stile.'], ['Vicar', 'In 1870s clothes. On Christmas Eve.'], ['You', '…Must have been the cider.']] },
+        { t: "What's the strangest thing that's happened here?", once: true, say: [['Vicar', 'Last year someone swore they had seen a woman in a shawl hiding something behind the dragon carving.'], ['Vicar', 'In 1870s clothes. On Christmas Eve.'], ['You', '…Must have been the cider.']] },
         BYE('See you at the Plygain!')
       ] } };
     },
@@ -2599,14 +2599,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
       }));
       L.push(spot(142, 96, 30, 36, 'Church door', function () { setScene('churchIn'); }));
       L.push(spot(14, 116, 42, 48, 'Lychgate', function () { say([['', 'The lychgate, with its little timber roof.']]); }, function (it) { if (it === 'oldStar') say([['You', 'That roof will be mended a dozen times. Somewhere more permanent.']]); else nope(); }));
-      L.push(spot(264, 146, 36, 18, 'Stile steps', function () {
-        if (era === 'today' && s.star) { say([['', 'An empty hollow under the step. 150 years of hiding, done.']]); return; }
-        say([['', 'Slate steps built into the churchyard wall. Worn smooth by a few hundred years of boots.']]);
-      }, function (it) {
-        if (it === 'oldStar' && era === '1870') { take('oldStar'); s.starHidden = true; sfx('chime'); say([['You', 'The church never changes. These steps will still be here.'], ['', 'You wrap the star in cloth and tuck it under the loose bottom step.'], ['You', 'Now, home. The innkeeper’s cider should do it.']]); }
-        else if (it === 'crowbar' && era === 'today' && !s.star) { sfx('scrape'); take('crowbar'); s.star = true; give('star'); say([['', 'You lever up the bottom step. Underneath, wrapped in old cloth…'], ['', 'The starfish, painted gold. Still shining after 150 years.']]); }
-        else nope();
-      }));
+      L.push(spot(264, 146, 36, 18, 'Stile steps', function () { say([['', 'Slate steps built into the churchyard wall. Worn smooth by a few hundred years of boots.']]); }, function (it) { if (it === 'oldStar') say([['You', 'Steps get worn and replaced. It needs somewhere inside, somewhere nobody would ever change.']]); else nope(); }));
       L.push(spot(92, 128, 180, 18, 'Gravestones', function () { say([['', 'Slate headstones, names in Welsh, frosted with snow.']]); }, function (it) { if (it === 'oldStar') say([['You', "I'm not hiding it in somebody's grave."]]); else nope(); }));
     }
     else if (s.scene === 'square1870') {
@@ -2704,9 +2697,16 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
         else say([['', 'The same ancient bell. Even here, even now, it hangs from the same beam.'], ['You', 'The church never changes.']]);
       }));
       L.push(spot(108, 45, 102, 9, 'Carved dragon', function () {
+        if (ce === 'today' && s.act >= 5 && !s.star) { say([['', 'The carved dragon. One end of the panel wobbles very slightly.'], ['You', 'Still loose, after all these years. Something is wedged behind it.'], ['You', 'I need something to ease it out. Gently.']]); return; }
+        if (ce === '1870' && s.starMade && !s.starHidden) { say([['', 'The carved dragon panel. One end is slightly loose in the beam.'], ['You', 'There is a gap behind it. Just big enough for a star.']]); return; }
         if (ce === 'none') say([['', 'The carved dragon, tail tied in a knot, still prowling along the screen.'], ['You', 'Even the dragon never changes.']]);
         else if (ce === '1870') say([['', 'A dragon carved into the oak, tail tied in a knot.'], ['Vicar', 'Older than anyone can remember. Some say it is the oldest Welsh dragon in Wales.'], ['Vicar', 'It is certainly the grumpiest.']]);
         else say([['', 'Carved into the screen: a Welsh dragon, centuries old, its tail tied in a knot and a wing folded on its back.'], ['', 'People come from all over to see it. It is said to be one of the oldest carvings of y Ddraig Goch anywhere.'], ['You', 'It looks a bit like Will\u2019s crocodile.'], ['Vicar', 'Please never say that again in this building.']]);
+      }, function (it) {
+        if (it === 'oldStar' && ce === '1870') { take('oldStar'); s.starHidden = true; sfx('chime'); say([['', 'Very, very carefully, you ease the loose end of the dragon panel out of the beam.'], ['', 'You wrap the star in cloth and slide it into the gap behind.'], ['', 'Then you press the dragon back exactly as it was. Not a splinter out of place. It is a piece of history.'], ['You', 'The church never changes. In 150 years, it will still be right here.'], ['You', "Now, home. The innkeeper's cider should do it."]]); return; }
+        if (it === 'oldStar') { say([['You', 'Not here. Not now.']]); return; }
+        if (it === 'crowbar' && ce === 'today' && s.act >= 5 && !s.star) { take('crowbar'); say([['Vicar', 'NOT WITH A CROWBAR!'], ['Vicar', 'That dragon is five hundred years old!'], ['You', "There's something behind it. Something that's been waiting since the 1870s."], ['Vicar', '…Since the 1870s?'], ['', 'The vicar fetches a butter knife from the vestry and, with enormous care, eases the panel out.'], ['', 'Behind it, wrapped in old cloth: the starfish, painted gold. Still shining.'], ['', 'The dragon goes back exactly as it was.'], ['Vicar', "I'll give your crowbar back to Chris. Far, far away from here."]], function () { s.star = true; give('star'); }); return; }
+        nope();
       }));
       L.push(spot(20, 24, 280, 30, 'The rood screen and loft', function () { say([['', 'The great carved oak screen with its loft and gallery, five hundred years old.'], ['', 'Every era you visit, it is exactly the same. Down to the woodworm.']]); }));
       L.push(spot(130, 56, 60, 52, 'Altar and east window', function () { say([['', ce === 'none' ? 'Moonlight through the east window. No candles tonight: there is nobody to light them for.' : 'Candles on the altar and a little brass cross. Simple and lovely.']]); }));
@@ -3028,11 +3028,11 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
       if (!s.innClosed) return 'Take your tally slate to Gethin: tap it, then tap him.';
       if (!s.starfishPiece) return s.boathook ? 'Use the boathook on the river.' : 'There is a boathook leaning on the scaffolding.';
       if (!s.starMade) return 'Map back to the village and give the starfish to the woman at the longhouse.';
-      if (!s.starHidden) return 'What never changes? Take the star to the church (Map) and try the stile steps.';
+      if (!s.starHidden) return 'What never changes? Take the star inside the church (Map) and look at the carved dragon.';
       return "Drink the innkeeper's last cider.";
     }
     if (s.act === 4) return s.trainArrived ? 'Talk to the two Jon Rs, then drink from their flask.' : 'Wait for the train.';
-    if (!s.star) return s.crowbar ? 'Map to the church and use the crowbar on the stile steps.' : "Big Chris's truck is in the square. Ask him for something to lift a step.";
+    if (!s.star) return s.crowbar ? 'Go inside the church and use the crowbar on the carved dragon. Carefully.' : "The dragon carving is stuck. Medium Chris's truck is in the square: ask him for a tool.";
     if (!s.power && s.turkeyGiven) return s.reel ? 'Use the extension reel on the end terrace house.' : 'Ali has a long extension reel in the school kitchen (Map → the school).';
     if (!s.power && s.metResident && !s.turkey && !s.flag) return 'Map to the station. Settle the Jon Rs\u2019 argument: you saw the platform in 1879.';
     if (!s.power && s.metResident && !s.turkey) return 'Use the signal flag on the railway line to stop the train.';
