@@ -1286,10 +1286,36 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     rect(g, 282, 64, 34, 62, '#c9ccd8', 0.5); rect(g, 284, 66, 30, 28, '#dfe3ea', 0.3); rect(g, 284, 96, 30, 28, '#dfe3ea', 0.3); rect(g, 286, 76, 1.2, 8, '#6a707e'); rect(g, 286, 104, 1.2, 8, '#6a707e');
     g.fillStyle = '#2a2a30'; g.font = '700 3px Inter, sans-serif'; g.fillText('CUSTARD', 287, 72);
   }
+  function kitchenExtras() {
+    var cols = ['#c0392b', '#2f8a4a', '#e8bb3c', '#3a7ab0'];
+    for (var ch = 0; ch < 2; ch++) { for (var lk = 0; lk < 26; lk++) { var lx = 4 + lk * 6 + ch * 160, ly = 10 + Math.sin(lk / 25 * Math.PI) * 6; ellipse(g, lx, ly, 2.6, 1.5, cols[lk % 4], 0.2); } }
+    rect(g, 126, 52, 20, 12, '#3a3f4a', 0.4); circle(g, 131, 58, 3, '#9aa0ad', 0.25); for (var gl = 0; gl < 4; gl++) rect(g, 136 + gl * 2, 55, 1, 6, '#2a2a30'); rect(g, 140, 46, 0.6, 6, '#9aa0ad');
+    rect(g, 286, 6, 28, 50, '#2a2a2e', 0.4); rect(g, 288, 8, 24, 46, '#33333a');
+    g.fillStyle = '#ecebe4'; g.font = '700 2.6px Grandstander, sans-serif'; g.textAlign = 'center'; g.fillText('BWYDLEN', 300, 13);
+    g.font = '500 1.9px Inter, sans-serif'; ['Llun: Cinio', 'Nadolig', 'Mawrth: Pwdin', 'Mercher: Pwdin', 'Iau: Pwdin', 'Gwener: ?'].forEach(function (t, k) { g.fillText(t, 300, 18 + k * 5.4); });
+    rect(g, 202, 72, 1, 30, '#5a3d28'); for (var ch2 = 0; ch2 < 3; ch2++) { rect(g, 156 + ch2 * 14, 100, 5, 1.2, '#3a7ab0'); }
+    rect(g, 284, 128, 26, 3, '#b8bcc8', 0.35); rect(g, 286, 131, 1.4, 18, '#8a8f9e'); rect(g, 306, 131, 1.4, 18, '#8a8f9e'); rect(g, 284, 140, 26, 2, '#b8bcc8', 0.3); for (var pl = 0; pl < 4; pl++) ellipse(g, 290 + pl * 5, 127, 2.4, 0.8, '#f4f4f8', 0.2);
+    circle(g, 288.6, 150, 1.4, '#2a2a30'); circle(g, 305, 150, 1.4, '#2a2a30');
+    rect(g, 136, 112, 2, 14, '#e8e2d6'); rect(g, 135, 112, 4, 1, '#c0392b');
+  }
+  var aliK = { x: 112, dir: 1, mode: 'walk', pause: 0, tray: true, last: 0, ding: 0 };
+  function updateAliK(now) {
+    var dt = Math.min(50, now - (aliK.last || now)); aliK.last = now;
+    if (reduce || aliK.mode === 'chat') return;
+    if (aliK.mode === 'pause') { aliK.pause -= dt; if (aliK.pause <= 0) { aliK.mode = 'walk'; aliK.tray = !aliK.tray; } return; }
+    aliK.x += aliK.dir * dt * 0.012;
+    if (aliK.x >= 130) { aliK.x = 130; aliK.dir = -1; aliK.mode = 'pause'; aliK.pause = 1400; }
+    if (aliK.x <= 102) { aliK.x = 102; aliK.dir = 1; aliK.mode = 'pause'; aliK.pause = 1400; aliK.ding++; if (aliK.ding % 3 === 0) sfx('chime'); }
+  }
+  function drawAliK(t) {
+    var x = aliK.x, y = 154, bob = aliK.mode === 'walk' ? Math.abs(Math.sin(x * 0.9)) * 0.6 : 0;
+    person(x, y - bob, { coat: '#f2f2f6', hair: '#5a3a2a', apron: '#7a5a9a', armUp: aliK.tray && aliK.mode !== 'chat', glove: '#f1cfb0' });
+    rrect(g, x - 3.6, y - 37 - bob, 7.2, 5, 2, '#ffffff', 0.35); ellipse(g, x, y - 37.5 - bob, 5, 2.2, '#ffffff', 0.35);
+    if (aliK.tray && aliK.mode !== 'chat') { var tx = x + aliK.dir * 2, ty = y - 32 * 1.0 - bob; rect(g, tx - 8, ty, 16, 1.4, '#9aa0ad', 0.3); for (var p = 0; p < 3; p++) { g.beginPath(); g.arc(tx - 5 + p * 5, ty, 2.2, Math.PI, 0); g.closePath(); fs(g, '#4a2a1a', 0.25); ellipse(g, tx - 5 + p * 5, ty - 1.8, 1.4, 0.6, '#f4ecd8'); } }
+    if (!reduce && Math.random() < 0.08) puffs.push({ x: 24 + Math.floor(Math.random() * 3) * 36, y: 50, a: 0.35, r: 1.4, vx: (Math.random() - 0.5) * 0.06 });
+  }
   function kitchenFolk() {
-    var ax = 116;
-    person(ax, 154, { coat: '#f2f2f6', hair: '#5a3a2a', apron: '#7a5a9a' });
-    rrect(g, ax - 3.6, 154 - 37, 7.2, 5, 2, '#ffffff', 0.35); ellipse(g, ax, 154 - 37.5, 5, 2.2, '#ffffff', 0.35);
+    kitchenExtras();
     if (!state.tableMoved) { rect(g, 210, 134, 46, 3, '#8a6a44', 0.45); rect(g, 213, 137, 2, 16, '#6b4630'); rect(g, 251, 137, 2, 16, '#6b4630'); }
     else { rect(g, 196, 134, 46, 3, '#8a6a44', 0.45); rect(g, 199, 137, 2, 16, '#6b4630'); rect(g, 237, 137, 2, 16, '#6b4630'); }
     for (var c = 0; c < 3; c++) { var cx = (state.tableMoved ? 200 : 214) + c * 14; rect(g, cx, 146, 8, 1.6, '#3a7ab0', 0.3); rect(g, cx, 140, 1.2, 14, '#3a7ab0'); rect(g, cx + 0.5, 147, 1, 6, '#3a7ab0'); rect(g, cx + 7, 147, 1, 6, '#3a7ab0'); }
@@ -2093,6 +2119,9 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
       var s = state;
       return { start: { intro: [['Ali', s.reel ? 'Bring that reel back by the summer fair!' : 'Forty-two puddings. Thirty dinners tomorrow… oh no, it\u2019s Christmas. Habit.']], opts: [
         { t: 'Could I borrow that extension reel?', if: function () { return !s.reel; }, say: s.tableMoved ? [] : [['Ali', 'The school one? Fifty metres, that is.'], ['Ali', "You can have it if you help me with this table. It's not right."]], next: s.tableMoved ? 'give' : 'table' },
+        { t: "What's on the school menu?", once: true, say: [['Ali', 'Christmas dinner on Monday. Then pudding until the pudding runs out.'], ['Ali', 'Last year it lasted until February.']] },
+        { t: 'Is there a coin in the puddings?', once: true, say: [['Ali', 'One sixpence in one pudding. Every year.'], ['Ali', 'Every year Will finds it. I have never once worked out how.']] },
+        { t: 'Does Will help in the kitchen?', once: true, say: [['Ali', 'Will is not allowed in my kitchen.'], ['Ali', 'He once tried to add cider to the custard. For the flavour.']] },
         { t: 'Why are you here on Christmas Eve?', once: true, say: [['Ali', 'The ovens are bigger than mine.'], ['Ali', "And nobody minds if I move the tables. Well. Nobody's here to mind."]] },
         { t: 'Do the children like your dinners?', once: true, say: [['Ali', 'They love the roast. They tolerate the sprouts.'], ['Ali', 'One of them painted me holding a ladle like a sword. I have it framed.']] },
         { t: 'Weren\u2019t you just in the pub moving chairs?', once: true, say: [['Ali', 'That was a different set of chairs.'], ['Ali', 'I like to spread myself around.']] },
@@ -2562,7 +2591,12 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     }
     else if (s.scene === 'kitchen') {
       L.push(exitSpot(4, 164, '← Outside', function () { setScene('school'); }));
-      L.push(spot(104, 112, 24, 44, 'Ali', function () { convo('aliSchool'); }));
+      L.push(spot(aliK.x - 14, 112, 28, 44, 'Ali', function () { aliK.mode = 'chat'; convo('aliSchool'); setTimeout(function () { if (aliK.mode === 'chat') { aliK.mode = 'pause'; aliK.pause = 800; } }, 8000); }));
+      L.push(spot(284, 4, 32, 54, 'Menu board', function () { say([['', 'BWYDLEN. Monday: Christmas dinner. Tuesday: pudding. Wednesday: pudding. Thursday: pudding. Friday: ?'], ['Ali', 'Friday depends on how much pudding is left.']]); }));
+      L.push(spot(124, 44, 24, 22, 'Radio', function () { say([['', 'A paint-spattered radio playing carols. It is tuned slightly off the station, so every carol sounds like it is coming from 1953.']]); }));
+      L.push(spot(150, 70, 52, 30, 'Hatch to the dining hall', function () { say([['', 'Through the hatch: the dining hall, rows of tiny chairs in perfectly straight lines.'], ['Ali', 'Do not touch those. They are finally right.']]); }));
+      L.push(spot(282, 124, 30, 30, 'Plate trolley', function () { say([['', 'A trolley stacked with plates. One wheel squeaks in a way that every child in the school can recognise from three rooms away.']]); }));
+      L.push(spot(0, 2, 320, 16, 'Paper chains', function () { say([['', 'Paper chains made by the children, stapled together with great enthusiasm and very little accuracy.']]); }));
       if (!s.reel) L.push(spot(96, 30, 16, 18, 'Extension reel', function () { say([['Ali', s.tableMoved ? 'Take it, cariad. Bring it back by the summer fair.' : "That's the school's. Ask nicely."]]); }));
       L.push(spot(8, 70, 130, 42, 'Ovens', function () { say([['', 'Three ovens, all full of Christmas puddings. Ali has a timer for each, and a fourth timer for the timers.']]); }));
       L.push(spot(150, 86, 52, 12, 'Christmas puddings', function () { say([['Ali', "Hands off. They're counted."], ['Ali', 'Forty-two. I know because I counted them twice.']]); }));
@@ -2986,7 +3020,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     setup(ctx);
     var saved = g; g = ctx;
     var sc = state.scene;
-    if (sc === 'inn') { puffs.forEach(function (p) { if (!reduce) { p.y -= 0.06; p.x += p.vx; p.a -= 0.004; p.r += 0.02; } }); puffs = puffs.filter(function (p) { return p.a > 0; }); puffs.forEach(function (p) { ctx.globalAlpha = p.a; circle(ctx, p.x, p.y, p.r, '#f4f4f8'); }); ctx.globalAlpha = 1; }
+    if (sc === 'inn' || sc === 'kitchen') { puffs.forEach(function (p) { if (!reduce) { p.y -= 0.06; p.x += p.vx; p.a -= 0.004; p.r += 0.02; } }); puffs = puffs.filter(function (p) { return p.a > 0; }); puffs.forEach(function (p) { ctx.globalAlpha = p.a; circle(ctx, p.x, p.y, p.r, '#f4f4f8'); }); ctx.globalAlpha = 1; }
     if (sc === 'square' || sc === 'square1870' || sc === 'square1930') {
       if (!reduce && Math.random() < 0.04) { var old70 = sc === 'square1870', cx1 = old70 ? 152.5 : 160.5, cx2 = old70 ? 233.5 : 225.5, cy = old70 ? 33 : 31; puffs.push({ x: cx1, y: cy, a: 0.4, r: 1.2, vx: 0.03 + Math.random() * 0.06 }); puffs.push({ x: cx2, y: cy, a: 0.4, r: 1.2, vx: 0.03 + Math.random() * 0.06 }); if (sc === 'square1870') puffs.push({ x: 202, y: 128, a: 0.5, r: 1.6, vx: 0.05 }); }
       puffs.forEach(function (p) { if (!reduce) { p.y -= 0.09; p.x += p.vx; p.a -= 0.0022; p.r += 0.02; } });
@@ -3009,6 +3043,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     }
     if (sc === 'innOutside' && cut) drawCut(performance.now());
     if (sc === 'inn') pikeClockwork(t);
+    if (sc === 'kitchen') { var svk = g; g = ctx; updateAliK(performance.now()); drawAliK(t); g = svk; }
     if (sc === 'viaduct') { var sv = g; g = ctx; viaductWorkers(t); g = sv; }
     if (sc === 'pub' && state.act < 5) { updateAli(performance.now()); drawAli(); }
     if (sc === 'meadow' && !reduce && Math.random() < 0.03) { ctx.globalAlpha = 0.4; circle(ctx, 33, 108 - Math.random() * 6, 1.2 + Math.random(), '#cfd4e8'); ctx.globalAlpha = 1; }
