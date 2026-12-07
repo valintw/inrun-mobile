@@ -714,7 +714,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     circle(g, 54, 99.5, 1, '#fff'); circle(g, 54, 99.5, 0.45, INK);
     [[176, 132], [196, 140]].forEach(function (s2) { rect(g, s2[0] - 0.6, s2[1] - 18, 1.2, 18, '#7a7f90'); ellipse(g, s2[0], s2[1] - 18, 5, 1.6, '#2f6a4f', 0.4); });
     g.beginPath(); g.arc(171, 64, 4, 0, Math.PI * 2); g.lineWidth = 2.2; g.strokeStyle = '#2f7a4c'; g.stroke();
-    pubCrowd();
+    pubCrowd(); willCorner();
     person(176, 152, { coat: '#7a3a2a', hair: '#6a5040', beard: '#7a6050', scarf: '#e8bb3c' });
     pubCrowdFront();
   }
@@ -1450,6 +1450,18 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
       g.bezierCurveTo(x + d * 7, my - 0.4, x + d * 3.6, my + 1.6, x, my + 1.2); g.closePath(); g.fill(); g.stroke();
     });
   }
+  function willCorner() {
+    ellipse(g, 132, 103.6, 12, 1.4, 'rgba(0,0,0,0.25)');
+    rrect(g, 122, 88, 20, 15, 4, '#8a5a30', 0.45);
+    rect(g, 122, 91, 20, 1.4, '#3a3a40'); rect(g, 122, 98.6, 20, 1.4, '#3a3a40');
+    rect(g, 124, 101, 1.6, 3, '#3a2414'); rect(g, 138.4, 101, 1.6, 3, '#3a2414');
+    rect(g, 127, 92.8, 10, 5.4, '#f4ecd0', 0.25);
+    g.fillStyle = '#7a1f1f'; g.font = '700 1.7px Georgia, serif'; g.textAlign = 'center'; g.fillText("WILL'S XMAS", 132, 94.8); g.fillText('CIDER', 132, 96.6); g.fillStyle = '#1c1733'; g.font = '700 1.3px Inter, sans-serif'; g.fillText('CAUTION: TIME', 132, 98);
+    rect(g, 141, 95, 3, 1.4, '#c9a24a', 0.2); rect(g, 143.4, 95, 1, 3, '#c9a24a');
+    rrect(g, 148, 160, 22, 11, 1, '#9a6a3a', 0.45); for (var sl = 0; sl < 3; sl++) rect(g, 148, 162 + sl * 3.4, 22, 0.6, '#6a4220');
+    var ap = rng(404); for (var a = 0; a < 9; a++) { var ax = 150.5 + (a % 5) * 4.2, ay = 159 - Math.floor(a / 5) * 2.6; circle(g, ax, ay, 1.7, ap() < 0.6 ? '#b8322a' : '#7aa83a', 0.25); }
+    rect(g, 152, 165, 14, 4, '#f4ecd0', 0.2); g.fillStyle = '#1c1733'; g.font = '700 1.6px Inter, sans-serif'; g.fillText('WINDFALLS', 159, 167.4); g.font = '500 1.3px Inter, sans-serif'; g.fillText('(CHURCHYARD)', 159, 168.8);
+  }
   function squareProps() {
     rect(g, 18, 118, 24, 18, '#2f4a3a', 0.45); rect(g, 20, 120, 20, 14, '#f4f2ea');
     rect(g, 21, 121, 18, 4, '#c0392b'); g.fillStyle = '#fff'; g.font = '700 2.4px Inter, sans-serif'; g.textAlign = 'center'; g.fillText('RAS GASGEN', 30, 123.6);
@@ -1828,12 +1840,17 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
       var s = state;
       if (s.act >= 5) return { start: { intro: [['Will', 'You went a funny colour after that third pint.']], opts: [
         { t: 'Your cider sent me back to the 1870s.', once: true, say: [['Will', 'Happens. Did you see Gethin Jones?'], ['You', 'He smashed your sign.'], ['Will', "Still not over it. Forty years and I'm still not over it."]] },
+        { t: 'I met an innkeeper who looked exactly like you.', once: true, say: [['Will', 'Handsome devil?'], ['You', 'He said there would be a play about him one day, and he would be in it.'], ['Will', '…That is genuinely unsettling.']] },
+        { t: 'Those churchyard apples. Do you know what they do?', once: true, say: [['Will', 'Make a lovely cider.'], ['You', 'They send people through time.'], ['Will', 'Lovely AND educational. I should put that on the label.'], ['Will', 'Oh. I did.']] },
         { t: 'Rematch on the crocodile?', after: function () { crocGame(false, function () { say([['Will', "Beginner's luck. Again."]]); }); } },
         BYE('Later, Will.')
       ] } };
       return { start: { intro: [['Will', 'Christmas batch. Brewed it myself. Mostly with apples.']], opts: [
         { t: "What's in it?", once: true, say: [['Will', 'Apples, mostly.'], ['Will', 'And a few windfalls from the old tree by the church. Funny tasting, those.'], ['You', 'Funny how?'], ['Will', 'Last fella who drank three pints said he woke up in 1953.']] },
+        { t: 'Why does the label say CAUTION: TIME?', once: true, say: [['Will', 'Legal advice.'], ['You', 'From who?'], ['Will', 'From the last fella. In 1953.']] },
         { t: 'I hear you were an actor.', once: true, say: [['Will', 'Innkeeper. Aged eleven. Got my inn closed down on national telly.'], ['Will', "Gethin Jones smashed my sign in front of me. I've never fully recovered."]] },
+        { t: 'What else do you do, apart from cider?', once: true, say: [['Will', 'I make silly games.'], ['Will', 'One about a car. One about a village at Christmas, with a talking sheep.'], ['You', 'Is there a man with a moustache in it?'], ['Will', 'Obviously.']] },
+        { t: "Where's Ali?", once: true, say: [['Will', 'Somewhere behind you, moving a table.'], ['Will', "She's moved my stool four times since I sat down. I'm now technically in the car park."]] },
         { t: 'Is that crocodile safe?', once: true, say: [['Will', "It's bitten everyone in the village. Twice."], ['Will', "It's basically a tradition at this point."]] },
         { t: 'Can I have a pint?', say: [['Will', 'Beat me at the crocodile first. Loser buys.']], next: 'game' },
         BYE('Maybe later.')
@@ -2380,6 +2397,8 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
       L.push(spot(197, 112, 12, 22, 'Couple by the fire', function () { say([['Fireside regular', 'We moved the tree to fix the power, you know.'], ['Other regular', 'Did it fix the power?'], ['Fireside regular', 'It did not.']]); }));
       L.push(spot(200, 144, 14, 12, 'Edwin\u2019s dog', function () { say([['', 'The dog looks at you with total confidence that you have a sausage roll.'], ['', 'You do not have a sausage roll.']]); }));
       L.push(spot(258, 134, 18, 28, 'Dancer', function () { say([['Dancer', 'This jukebox only knows four songs and I love all of them!']]); }));
+      L.push(spot(120, 86, 24, 18, "Will's cider cask", function () { say([['', "A small cask on the bar, labelled in Will's handwriting: WILL'S XMAS CIDER. CAUTION: TIME."], ['', 'Somebody has added a question mark after TIME. Then a second one.']]); }));
+      L.push(spot(146, 154, 26, 18, 'Crate of apples', function () { say([['', 'A crate of windfall apples, labelled (CHURCHYARD).'], ['', s.act >= 5 ? 'Now you know exactly what they do, they look slightly menacing.' : 'They look like perfectly ordinary apples. Suspiciously ordinary.']]); }));
       L.push(spot(32, 92, 28, 14, 'Crocodile game', function () { say([['', 'The famous crocodile. Press a tooth. Pray.']]); }));
       L.push(spot(274, 64, 38, 70, 'Jukebox', function () { say([['', 'Playing a Christmas song for the 400th time today.']]); }));
     }
