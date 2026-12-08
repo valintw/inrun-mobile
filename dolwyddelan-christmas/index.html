@@ -2272,7 +2272,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     },
     resident: function () {
       var s = state;
-      return { start: { intro: [['Terrace resident', 'Alright, butt? Everything in order?'], ['', 'He strokes his moustache. It takes a while.']], opts: [
+      return { start: { intro: [['Terrace resident', "'Ello mate. Everything in order?"], ['', 'He strokes his moustache. It takes a while.']], opts: [
         { t: 'Could the tree run off your outside socket?', if: function () { return !s.metResident; }, do: function () { s.metResident = true; }, say: [['Terrace resident', 'Across the whole junction? Go on then.'], ['Terrace resident', "But my turkey's waiting at the butcher's in Llanrwst, and I can't get there."], ['Terrace resident', 'Bring me my turkey and the socket is yours. Train goes from the station. In theory.']] },
         { t: 'What do you think about the tree being moved?', once: true, say: [['Terrace resident', 'They moved it to fix the power. It did not fix the power.'], ['Terrace resident', 'I said that at the meeting. Nobody listens.']] },
         { t: 'Any news on the turkey?', if: function () { return s.metResident && !s.turkey; }, say: [['Terrace resident', "Still in Llanrwst. Probably having a nicer Christmas than me."]] },
