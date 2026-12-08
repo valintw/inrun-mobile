@@ -2272,14 +2272,14 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     },
     resident: function () {
       var s = state;
-      return { start: { intro: [['Terrace resident', 'Oh, hello, love. Everything alright?']], opts: [
+      return { start: { intro: [['Terrace resident', 'Alright, butt? Everything in order?'], ['', 'He strokes his moustache. It takes a while.']], opts: [
         { t: 'Could the tree run off your outside socket?', if: function () { return !s.metResident; }, do: function () { s.metResident = true; }, say: [['Terrace resident', 'Across the whole junction? Go on then.'], ['Terrace resident', "But my turkey's waiting at the butcher's in Llanrwst, and I can't get there."], ['Terrace resident', 'Bring me my turkey and the socket is yours. Train goes from the station. In theory.']] },
         { t: 'What do you think about the tree being moved?', once: true, say: [['Terrace resident', 'They moved it to fix the power. It did not fix the power.'], ['Terrace resident', 'I said that at the meeting. Nobody listens.']] },
         { t: 'Any news on the turkey?', if: function () { return s.metResident && !s.turkey; }, say: [['Terrace resident', "Still in Llanrwst. Probably having a nicer Christmas than me."]] },
         { t: 'Could you help get a star on top of the tree?', if: function () { return !s.starOn && !s.climbAsked; }, next: 'climb' },
         { t: 'That is quite a moustache.', once: true, say: [['Terrace resident', 'Thank you. It has its own comb. And its own drawer.'], ['Terrace resident', 'In winter it doubles as a scarf.']] },
         BYE('Nadolig Llawen!')
-      ] }, climb: { intro: [['Terrace resident', 'The tree? Easy! I will climb it myself.'], ['Terrace resident', 'I have ropes. Carabiners. Two winches. A pulley called Gwen.'], ['Terrace resident', 'Give me ten minutes and…'], ['', 'He stops. His moustache droops.'], ['Terrace resident', '…Ah. I have only just inventoried, safety-tested and catalogued the lot.'], ['Terrace resident', 'Every rope coiled, labelled and colour-coded. In a spreadsheet. With a backup spreadsheet.'], ['Terrace resident', 'If I use them now I will have to do it all again. Sorry, cariad. We will have to find another way.']], opts: [
+      ] }, climb: { intro: [['Terrace resident', 'The tree? Easy! I will climb it myself.'], ['Terrace resident', 'I have ropes. Carabiners. Two winches. A pulley called Gwen.'], ['Terrace resident', 'Give me ten minutes and…'], ['', 'He stops. His moustache droops.'], ['Terrace resident', '…Ah. I have only just inventoried, safety-tested and catalogued the lot.'], ['Terrace resident', 'Every rope coiled, labelled and colour-coded. In a spreadsheet. With a backup spreadsheet.'], ['Terrace resident', 'If I use them now I will have to do it all again. Sorry, pal. We will have to find another way.']], opts: [
         { t: 'Another way… something that can fly, maybe?', do: function () { s.climbAsked = true; }, say: [['Terrace resident', 'Jason\u2019s hawk! She has been eyeing that tree all week.'], ['Terrace resident', 'Mind, she will want feeding first. She has standards.']] },
         { t: 'Could you not just un-catalogue one rope?', do: function () { s.climbAsked = true; }, say: [['Terrace resident', 'One rope? And break the numbering?'], ['', 'He looks at you as if you have suggested setting fire to a library.']] }
       ] } };
@@ -2510,14 +2510,14 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
         else if (!s.starOn) say([['You', "Far too high to reach. Who's got wings?"]]);
       }, function (it) { if (it === 'star') say([['You', 'Far too high to reach. I need something with wings.']]); else nope(); }));
       L.push(spot(s.act >= 5 ? 102 : 116, s.act >= 5 ? 122 : 108, 16, s.act >= 5 ? 32 : 28, s.act >= 5 ? 'Terrace resident' : 'End terrace house', function () {
-        if (s.act < 5) { say([['Terrace resident', "Not now, love, I'm wrapping presents!"]]); return; }
+        if (s.act < 5) { say([['Terrace resident', "Not now, I'm wrapping presents! Badly. With a spirit level."]]); return; }
         if (s.power) { say([['Terrace resident', 'Mind that lead on your way across!']]); return; }
         if (s.turkeyGiven) { say([['Terrace resident', 'Socket\u2019s all yours. Just need a lead long enough. Fifty metres, I reckon.']]); return; }
         convo('resident');
       }, function (it) {
         if (it === 'turkey') { take('turkey'); s.turkeyGiven = true; give('giblets'); say([['Terrace resident', 'My turkey! You star. The socket is yours.'], ['Terrace resident', 'Here, have the giblets. I never use them.'], ['Terrace resident', "Mind, my lead only reaches the gate. You'll want something fifty metres long to get across that junction."]]); return; }
         if (it === 'star' || it === 'oldStar') { convo('resident', 'climb'); return; }
-        if (it === 'reel' && !s.turkeyGiven) { say([['Terrace resident', "A lead? Lovely. But I'm not lending my socket to anyone who hasn't fetched my turkey."]]); return; }
+        if (it === 'reel' && !s.turkeyGiven) { say([['Terrace resident', "A lead? Grand. But I'm not lending my socket to anyone who hasn't fetched my turkey."]]); return; }
         if (it === 'reel') { take('reel'); s.power = true; redraw(); sfx('powerup'); say([['', "You plug the school's reel into the socket and unroll it down the bank and right across the junction to the tree."], ['Terrace resident', 'If the council asks, I know nothing.']], checkFinale); }
         else nope();
       }));
