@@ -975,7 +975,20 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     ground(era);
     treeline();
     if (era === '1870') { longhouse(); pub('1870'); lamp(true); tractionEngine(198, 172); return; }
-    if (era === '1930') { terrace(); pub1930(); lamp(true); telegraphPole(304); vintageCar(236, 160); return; }
+    if (era === '1930') {
+      terrace(); pub1930(); lamp(true); telegraphPole(304); vintageCar(236, 160);
+      if (state.in1930 && !state.montage) {
+        g.strokeStyle = '#8a6a3a'; g.lineWidth = 1.1; g.beginPath(); g.moveTo(132, 156); g.lineTo(124, 96); g.moveTo(138, 156); g.lineTo(130, 96); g.stroke();
+        g.lineWidth = 0.7; for (var rg = 0; rg < 8; rg++) { var ry = 150 - rg * 7.4; g.beginPath(); g.moveTo(132 - rg * 1, ry); g.lineTo(138 - rg * 1, ry); g.stroke(); }
+        g.strokeStyle = '#2a2a30'; g.lineWidth = 0.5; g.beginPath(); g.moveTo(131, 104); g.quadraticCurveTo(200, 70, 304, 44); g.stroke();
+        person(130, 132, { coat: '#2f4a6a', hat: 'cap', hatCol: '#1f2a3a', armUp: true, glove: '#6a6a72' });
+        rrect(g, 140, 150, 9, 6, 1, '#5a3a22', 0.35); rect(g, 141, 148.6, 7, 1.4, '#3a2414');
+        moustacheMan(98, 156, { coat: '#3a3a44', hair: '#3a2a1a', scarf: '#8a2a2a', waistcoat: '#6a5a3a' });
+        if (state.socketFitted) { rrect(g, 117, 120, 4.4, 5, 0.6, '#c9a24a', 0.35); rect(g, 116, 126, 6.6, 2.4, '#f4ecd8', 0.2); g.fillStyle = '#1c1733'; g.font = '700 1.6px Inter, sans-serif'; g.textAlign = 'center'; g.fillText('No. 1', 119.3, 127.8); }
+        person(262, 148, { coat: '#6a5a4a', hat: 'cap', hatCol: '#3a3028', s: 0.95 }); ellipse(g, 262, 116, 3.4, 1.1, '#2a2a30');
+      }
+      return;
+    }
     garden(); terrace(); pub('today'); pubSign(); lamp(false); squareProps();
     if (state.act >= 5 && !state.montage) moustacheMan(110, 152);
     tree(state.power);
@@ -1580,8 +1593,9 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
       if (R && !s.metUrien) bubble(x, 104, ['Any minute now…', 'Come on, lights…', 'Brrr!'][Math.floor(t / 6000) % 3]);
     }
   }
-  function moustacheMan(x, y) {
-    person(x, y, { coat: '#6a3a2a', hair: '#7a5030', scarf: '#2f6a4f' });
+  function moustacheMan(x, y, o) {
+    o = o || {};
+    person(x, y, { coat: o.coat || '#6a3a2a', hair: o.hair || '#7a5030', scarf: o.scarf || '#2f6a4f', hat: o.hat, hatCol: o.hatCol, waistcoat: o.waistcoat });
     var my = y - 18.4 * CS;
     g.fillStyle = '#5a3418'; g.strokeStyle = INK; g.lineWidth = 0.35;
     [-1, 1].forEach(function (d) {
@@ -2251,6 +2265,31 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
         BYE('Bless you, Vicar.')
       ] } };
     },
+    electrician: function () {
+      var s = state;
+      return { start: { intro: [['Electricity man', s.socketFitted ? 'Socket Number One, fitted and tested. Lovely job, if I say so myself.' : 'Wiring the whole square for the electric! First in the valley, near enough.']], opts: [
+        { t: 'Could you fit an outside socket on that end house?', if: function () { return !s.socketFitted && !s.residentOK; }, say: [['Electricity man', 'Outside? Nobody needs electric outside. What would you plug in, a sheep?'], ['Electricity man', 'Anyway, it is not my wall. Ask the householder.']] },
+        { t: 'The householder says yes to an outside socket.', if: function () { return !s.socketFitted && s.residentOK; }, do: function () { s.socketFitted = true; sfx('powerup'); redraw(); }, say: [['Electricity man', 'He said yes? Well I never. Right you are.'], ['', 'He screws a little brass socket beside the front door, wires it in, and tests it with a bulb. It glows.'], ['Electricity man', 'There. Socket Number One. First outdoor socket in Dolwyddelan.'], ['You', 'Somebody will be very grateful for that one Christmas.']] },
+        { t: 'How does electricity work?', once: true, say: [['Electricity man', 'Marvellously.'], ['Electricity man', 'Nobody knows exactly how. Including me. But it does.']] },
+        { t: 'Will the power ever go off?', once: true, say: [['Electricity man', 'Go off? The electric? Never.'], ['You', 'You would be surprised.']] },
+        { t: 'Nice ladder.', once: true, say: [['Electricity man', 'Borrowed it off the hotel. They want it back by Christmas.'], ['Electricity man', 'Which Christmas, they did not say.']] },
+        BYE('Carry on.')
+      ] } };
+    },
+    resident1930: function () {
+      var s = state;
+      return { start: { intro: [['Resident', 'Mind my new wall. Built last month. Every stone numbered.']], opts: [
+        { t: 'Could you have an outside socket fitted?', if: function () { return !s.residentOK; }, next: 'persuade' },
+        { t: "That's a fine moustache.", once: true, say: [['Resident', 'Third generation.'], ['Resident', 'My grandson will have a finer one still, mark my words.'], ['You', 'Oh, he will.']] },
+        { t: 'Do you like your new house?', once: true, say: [['Resident', 'Splendid. Indoor everything.'], ['Resident', 'I have catalogued the cupboards. In a ledger. With a backup ledger.']] },
+        BYE('Good day.')
+      ] }, persuade: { intro: [['Resident', 'An outside socket? On my new wall? Whatever for?']], opts: [
+        { t: 'For Christmas tree lights, one day.', say: [['Resident', 'Electric lights? On a tree? It would catch fire.'], ['Resident', 'Next you will tell me they will put the tree in the wrong place.']], next: 'persuade' },
+        { t: 'Your grandson will thank you.', say: [['Resident', 'Grandson? I am not even courting.']], next: 'persuade' },
+        { t: 'It could be numbered. Socket No. 1. Entered in your ledger.', do: function () { s.residentOK = true; }, say: [['Resident', '…Socket Number One.'], ['Resident', 'In the ledger. With a label. And a backup label.'], ['Resident', 'Tell the electric man he has my blessing.']], next: 'start' },
+        BYE('Never mind.')
+      ] } };
+    },
     aliSchool: function () {
       var s = state;
       return { start: { intro: [['Ali', s.reel ? 'Bring that reel back by the summer fair!' : 'Forty-two puddings. Thirty dinners tomorrow… oh no, it\u2019s Christmas. Habit.']], opts: [
@@ -2277,6 +2316,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
         { t: 'What do you think about the tree being moved?', once: true, say: [['Terrace resident', 'They moved it to fix the power. It did not fix the power.'], ['Terrace resident', 'I said that at the meeting. Nobody listens.']] },
         { t: 'Any news on the turkey?', if: function () { return s.metResident && !s.turkey; }, say: [['Terrace resident', "Still in Llanrwst. Probably having a nicer Christmas than me."]] },
         { t: 'Could you help get a star on top of the tree?', if: function () { return !s.starOn && !s.climbAsked; }, next: 'climb' },
+        { t: 'Where did that outside socket come from?', once: true, if: function () { return s.socketFitted; }, say: [['Terrace resident', 'Grandad had it put in, in the thirties. Socket Number One.'], ['Terrace resident', 'It is still in his ledger. With a label. And a backup label.']] },
         { t: 'That is quite a moustache.', once: true, say: [['Terrace resident', 'Thank you. It has its own comb. And its own drawer.'], ['Terrace resident', 'In winter it doubles as a scarf.']] },
         BYE('Nadolig Llawen!')
       ] }, climb: { intro: [['Terrace resident', 'The tree? Easy! I will climb it myself.'], ['Terrace resident', 'I have ropes. Carabiners. Two winches. A pulley called Gwen.'], ['Terrace resident', 'Give me ten minutes and…'], ['', 'He stops. His moustache droops.'], ['Terrace resident', '…Ah. I have only just inventoried, safety-tested and catalogued the lot.'], ['Terrace resident', 'Every rope coiled, labelled and colour-coded. In a spreadsheet. With a backup spreadsheet.'], ['Terrace resident', 'If I use them now I will have to do it all again. Sorry, pal. We will have to find another way.']], opts: [
@@ -2306,6 +2346,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     star: { name: 'The starfish star', look: '150 years under a step, and still shining.' },
     reel: { name: 'Extension reel', look: "The school's 50-metre extension reel. Labelled 'SCHOOL FAIR ONLY'. It's Christmas, it counts." },
     giblets: { name: 'Bag of giblets', look: 'Turkey giblets in a paper bag. Not for human consumption. Possibly not for any consumption.' },
+    bottle1930: { name: 'Bottle of 1930s cider', drink: true, look: "A stone bottle. The label says it's brewed from the old churchyard tree. Of course it is." },
     flag: { name: 'Signal flag', look: "The Jon Rs' red flag. For emergencies, request stops and winning arguments." },
     turkey: { name: 'Christmas turkey', look: 'Collected from Llanrwst by rail replacement bus. It has had a journey.' }
   };
@@ -2404,6 +2445,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
       if (!s.starHidden) return 'Hide the star somewhere that will last 150 years';
       return "Drink the innkeeper’s last cider";
     }
+    if (s.act === 4 && s.in1930) return !s.socketFitted ? 'Get an outside socket fitted on the new terrace' : !s.bottleGot ? 'See the terrace resident about it' : 'Drink the 1930s cider and head home';
     if (s.act === 4) return s.trainArrived ? 'Celebrate with the Jon Rs, then head home' : 'See if the railway is really here';
     if (s.finale) return 'Nadolig Llawen!';
     var need = []; if (!s.star) need.push('find the star'); if (!s.power) need.push(s.turkeyGiven ? 'find a long enough lead' : 'get power'); if (s.star && !s.starOn) need.push(s.hawkFed ? 'get the star on top' : 'get the hawk on side');
@@ -2461,7 +2503,13 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
         });
       });
     } else if (id === 'flask') {
-      say([['Jon R', 'Steady!'], ['Jon R', 'Steady!']], montage);
+      say([['Jon R', 'Steady!'], ['Jon R', 'Steady!']], function () {
+        card('The 1930s', 'Not quite home. The terrace is brand new, and the electric is coming to the village.', function () { state.in1930 = true; setScene('square1930'); }, function () {
+          say([['', 'You come round in the square. The pub has GWYDYR HOTEL boards on its roof, a motor car is parked outside, and the terrace still smells of fresh mortar.'], ['', 'A man up a ladder is running a cable along the end house.'], ['You', 'Overshot. Or undershot. Either way, not home yet.']]);
+        });
+      });
+    } else if (id === 'bottle1930') {
+      say([['', 'Apples, mortar dust and electricity.']], montage);
     }
   }
   function veil(text, dark, ms, mid, end) { card(text, '', mid, end, ms); }
@@ -2469,7 +2517,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
 
   function montage() {
     var v = $('veil'); busy = true; state.act = 5; state.montage = true; sfx('warp');
-    var steps = [['1870s', 'The railway arrives, and the village begins to grow around it.', 'square1870'],
+    var steps = state.in1930 ? [['Christmas Eve, today', 'Y Gwydyr. The terrace, with Socket No. 1. The square. Home.', 'square']] : [['1870s', 'The railway arrives, and the village begins to grow around it.', 'square1870'],
       ['1930s', 'The Gwydyr Hotel gets its signs on the roof. A motor car pulls up in the square.', 'square1930'],
       ['Christmas Eve, today', 'Y Gwydyr. The terrace. The square. Home.', 'square']];
     var i = 0;
@@ -2684,6 +2732,14 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
         if (s.flaskGot) { say([['Jon R', 'Bottoms up.'], ['Jon R', 'Bottoms up.']]); return; }
         convo('jons1879');
       }));
+    }
+    else if (s.scene === 'square1930') {
+      L.push(spot(120, 94, 22, 40, 'Electricity board man', function () { convo('electrician'); }));
+      L.push(spot(88, 124, 22, 34, 'Terrace resident (1930s)', function () { if (s.socketFitted && !s.bottleGot) { s.bottleGot = true; give('bottle1930'); say([['Resident', 'Socket Number One. In the ledger, with a label. Splendid.'], ['Resident', 'Here. Have a bottle of my cider to celebrate. Churchyard apples.'], ['You', 'Of course it is.']]); return; } convo('resident1930'); }));
+      L.push(spot(226, 132, 56, 30, 'Motor car', function () { say([['', 'A gleaming open-top motor car. The driver is polishing the headlamps.'], ['Driver', 'Came up from Llandudno. Took all morning. Mostly sheep.']]); }));
+      L.push(spot(10, 84, 104, 56, 'Brand-new terrace', function () { say([['', 'The terrace, freshly built. Not a chip in the slate, not a scuff on a step.'], ['You', 'Somebody will move a Christmas tree in front of this one day. And then move it again.']]); }));
+      L.push(spot(144, 60, 98, 80, 'The Gwydyr Hotel', function () { say([['', 'The Gwydyr Hotel, with its name in big letters on the roof. Very modern.']]); }));
+      L.push(spot(296, 30, 16, 120, 'Telegraph pole', function () { say([['', 'A brand-new telegraph pole. The wires hum. The whole village seems quietly thrilled.']]); }));
     }
     else if (s.scene === 'churchIn') {
       var ce = churchEra();
@@ -3032,6 +3088,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
       if (!s.starHidden) return 'What never changes? Take the star inside the church (Map) and look at the carved dragon.';
       return "Drink the innkeeper's last cider.";
     }
+    if (s.act === 4 && s.in1930) return !s.residentOK ? 'Talk to the moustached resident about a socket. He loves numbering and cataloguing things.' : !s.socketFitted ? 'Now tell the electricity man up the ladder.' : !s.bottleGot ? 'Talk to the resident again.' : 'Drink the 1930s cider.';
     if (s.act === 4) return s.trainArrived ? 'Talk to the two Jon Rs, then drink from their flask.' : 'Wait for the train.';
     if (!s.star) return s.crowbar ? 'Go inside the church and use the crowbar on the carved dragon. Carefully.' : "The dragon carving is stuck. Medium Chris's truck is in the square: ask him for a tool.";
     if (!s.power && s.turkeyGiven) return s.reel ? 'Use the extension reel on the end terrace house.' : 'Ali has a long extension reel in the school kitchen (Map → the school).';
@@ -3050,6 +3107,7 @@ button:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--accent);
     church: { y0: 168, y1: 178, x0: 10, x1: 310, start: [160, 174] },
     inn: { y0: 162, y1: 176, x0: 10, x1: 310, start: [40, 170] },
     viaduct: { y0: 164, y1: 178, x0: 10, x1: 310, start: [70, 172] },
+    square1930: { y0: 158, y1: 176, x0: 8, x1: 312, start: [180, 168] },
     square1870: { y0: 146, y1: 176, x0: 8, x1: 312, start: [150, 166] },
     station1879: { y0: 126, y1: 138, x0: 20, x1: 300, start: [150, 134] },
     station: { y0: 150, y1: 176, x0: 10, x1: 310, start: [80, 166] },
